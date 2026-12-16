@@ -1,0 +1,93 @@
+@import "@invitestudio/ui/styles.css";
+
+/* App-level composition. Direction: Kolam & Ink — paper, ink, terracotta.
+   No generic gradients; every colour comes from tokens. */
+
+:root {
+  --font-display: var(--fraunces), "Noto Serif Tamil", Georgia, serif;
+  --font-sans: var(--inter), "Noto Sans Tamil", system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--is-color-paper-50);
+  color: var(--is-color-ink-900);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-tamil {
+  font-family: var(--is-font-family-tamil);
+  line-height: 1.9;
+}
+
+/* Kolam-inspired dot grid used sparingly as texture (marketing only) */
+.kolam-dots {
+  background-image: radial-gradient(circle, rgba(31, 26, 20, 0.14) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+
+/* Hairline rule used across sections */
+.rule {
+  border-top: 1px solid rgba(31, 26, 20, 0.14);
+}
+
+/* Scroll-reveal (purposeful: marks section entry; disabled under reduced motion) */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 500ms var(--is-motion-easing-out),
+    transform 500ms var(--is-motion-easing-out);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* 3D hero (CSS-only; no Three.js on this route — guest pages stay light) */
+.hero-stage {
+  perspective: 1200px;
+}
+.envelope {
+  transform-style: preserve-3d;
+  transition: transform 700ms var(--is-motion-easing-in-out);
+}
+.envelope:hover {
+  transform: rotateX(8deg) rotateY(-10deg) translateY(-4px);
+}
+.envelope-flap {
+  transform-origin: top center;
+  transition: transform 900ms var(--is-motion-easing-in-out);
+}
+.envelope.is-open .envelope-flap {
+  transform: rotateX(160deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .envelope,
+  .envelope-flap {
+    transition: none;
+  }
+  .envelope:hover {
+    transform: none;
+  }
+}

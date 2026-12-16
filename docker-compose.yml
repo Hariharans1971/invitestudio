@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: invitestudio
+      POSTGRES_PASSWORD: invitestudio
+      POSTGRES_DB: invitestudio
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invitestudio"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mail:
+    image: mailpit/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  pgdata:
