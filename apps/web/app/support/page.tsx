@@ -16,7 +16,7 @@ export default function SupportPage() {
         <div className="mt-8 rounded-[16px] border border-[var(--is-color-ink-800)]/12 bg-[var(--is-color-paper-0)] p-6 shadow-[0_6px_22px_rgba(20,16,12,0.04)]">
           <p className="eyebrow">Email</p>
           <p className="font-display mt-1 text-2xl text-[var(--is-color-maroon-800)]">
-            support@invitestudio.invalid
+            support@invitestudio.com
           </p>
           <p className="mt-4 text-sm leading-relaxed text-[var(--is-color-ink-700)]">
             Typical response: within two working days. For event-day emergencies, put

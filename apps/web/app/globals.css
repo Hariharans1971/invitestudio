@@ -37,6 +37,16 @@ body {
 .font-tamil {
   font-family: var(--is-font-family-tamil);
   line-height: 1.9;
+  /* Prevent Tamil text overflow on mobile (HC-10, HC-15) */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Utility class for any container with bilingual content */
+.bilingual-text {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
 }
 
 /* Kolam-inspired dot grid used sparingly as texture (marketing only) */

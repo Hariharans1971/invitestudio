@@ -20,7 +20,13 @@ from ..db import get_db
 from ..models import Entitlement, Invitation, Invoice, Order, PaymentAttempt, User, VerifiedPayment
 from ..security import audit, require_user
 from ..services.invoice import generate_test_invoice_pdf
-from ..services.payments import get_mock_provider, get_provider
+from ..services.payments import (
+    MIN_ORDER_AMOUNT_PAISE,
+    PaymentProviderError,
+    ProviderAuthError,
+    get_mock_provider,
+    get_provider,
+)
 
 router = APIRouter(prefix="/api/commerce", tags=["commerce"])
 
@@ -79,8 +85,33 @@ def create_order(body: CreateOrder, user: User = Depends(require_user), db: Sess
         db.commit()
         db.refresh(order)
 
-    provider = get_provider()
-    checkout = provider.create_order(db, order)
+    # Server-owned price guard: Razorpay (and every provider) requires >= 100 paise.
+    # A sub-minimum price is a deployment misconfiguration, not client input — fail
+    # loudly with a clear message instead of an opaque provider error.
+    if order.amount_paise < MIN_ORDER_AMOUNT_PAISE:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Server price configuration is below the payment provider minimum ({MIN_ORDER_AMOUNT_PAISE} paise)",
+        )
+
+    try:
+        provider = get_provider()
+        checkout = provider.create_order(db, order)
+    except ProviderAuthError as exc:
+        # Provider rejected our API credentials (Razorpay 401/403 or missing keys).
+        # This is a SERVER configuration issue — surfaced as 502, not 401, because
+        # 401 in this API means "caller session invalid" and would mislead clients.
+        audit(db, user.id, "payment.provider_auth_failed", order.id, str(exc)[:200])
+        raise HTTPException(
+            status_code=502,
+            detail="Payment provider rejected our API credentials (server configuration). Please contact support.",
+        ) from exc
+    except PaymentProviderError as exc:
+        audit(db, "system", "payment.provider_error", order.id, str(exc)[:200])
+        raise HTTPException(
+            status_code=502,
+            detail="Payment provider is unavailable. Your draft is safe — please try again shortly.",
+        ) from exc
     return {
         "order": _serialize_order(order),
         "checkout": checkout,

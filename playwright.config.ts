@@ -19,7 +19,9 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   snapshotPathTemplate: "{snapshotDir}/{projectName}/{testFileName}/{arg}{ext}",
   use: {
-    baseURL: "http://localhost:3000",
+    // E2E_BASE_URL lets the same specs run against a deployed environment,
+    // e.g. E2E_BASE_URL=https://invitestudio-web.vercel.app
+    baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },

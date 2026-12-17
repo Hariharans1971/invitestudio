@@ -31,6 +31,24 @@ from ..models import Order
 
 RAZORPAY_API_BASE = "https://api.razorpay.com"
 
+# Razorpay requires a minimum order amount of 100 paise (₹1.00). The product price
+# is server-owned (INVITESTUDIO_PRICE_PAISE, default 9900), so this is a
+# defense-in-depth guard against misconfiguration — not user input.
+MIN_ORDER_AMOUNT_PAISE = 100
+
+
+class PaymentProviderError(RuntimeError):
+    """Raised when the payment provider call fails (network, 5xx, bad response).
+
+    Messages are sanitized for safe surfacing/auditing: they never contain
+    credentials. Routers map this to a clean 502 instead of an opaque 500.
+    """
+
+
+class ProviderAuthError(PaymentProviderError):
+    """Provider rejected our API credentials (Razorpay 401/403) — server-side
+    configuration problem. Distinct so routers can audit it separately."""
+
 
 def checkout_signature(order_id: str, payment_id: str, secret: str) -> str:
     """HMAC-SHA256 hex of `order_id|payment_id` — the documented payment-signature scheme."""
@@ -107,7 +125,12 @@ class RazorpayProvider:
     def __init__(self) -> None:
         settings = get_settings()
         if not settings.razorpay_key_id or not settings.razorpay_key_secret:
-            raise RuntimeError("Razorpay test keys not configured (server-side env only)")
+            # ProviderAuthError so routers surface a clean 502 (configuration issue)
+            # instead of an opaque 500. Never includes key material in the message.
+            raise ProviderAuthError(
+                "Razorpay keys not configured (set INVITESTUDIO_RAZORPAY_KEY_ID / "
+                "INVITESTUDIO_RAZORPAY_KEY_SECRET server-side only)"
+            )
         self.settings = settings
 
     def _request(self, method: str, path: str, payload: dict | None = None) -> dict:
@@ -129,9 +152,21 @@ class RazorpayProvider:
                 detail = json.loads(exc.read().decode()).get("error", {}).get("description", "")
             except Exception:
                 detail = ""
-            raise RuntimeError(f"Razorpay API {method} {path} failed ({exc.code}): {detail}") from exc
+            message = f"Razorpay API {method} {path} failed ({exc.code}): {detail}"
+            if exc.code in (401, 403):
+                raise ProviderAuthError(message) from exc
+            raise PaymentProviderError(message) from exc
+        except urllib.error.URLError as exc:  # network/DNS/timeout — no response body
+            raise PaymentProviderError(f"Razorpay API {method} {path} unreachable: {exc.reason}") from exc
 
     def create_order(self, db: Session, order: Order) -> dict:
+        # Provider minimum (Razorpay: 100 paise). Server-owned price misconfiguration
+        # must fail loudly here rather than as an opaque provider error downstream.
+        if order.amount_paise < MIN_ORDER_AMOUNT_PAISE:
+            raise PaymentProviderError(
+                f"Order amount {order.amount_paise} paise is below the provider minimum "
+                f"({MIN_ORDER_AMOUNT_PAISE} paise); check INVITESTUDIO_PRICE_PAISE"
+            )
         resp = self._request(
             "POST",
             "/v1/orders",
