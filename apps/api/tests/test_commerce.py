@@ -148,6 +148,7 @@ def test_invoice_marks_test_document():
     try:
         invoice = db.query(Invoice).first()
         assert invoice is not None
+        assert invoice.storage_key == f"{invoice.reference}-v{invoice.version}.pdf"
         from app.services.storage import invoice_path
 
         pdf = invoice_path(invoice.storage_key).read_bytes()
@@ -159,6 +160,12 @@ def test_invoice_marks_test_document():
         text = "".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(pdf)).pages)
         assert "TEST DOCUMENT" in text
         assert "NOT A TAX INVOICE" in text
+        assert invoice.reference in text
         assert "99.00" in text
     finally:
         db.close()
+
+    # Dashboard invitation details returns invoice id + reference for recovery
+    details = c.get(f"/api/dashboard/invitations/{inv['id']}").json()
+    assert details["invoices"][0]["id"]
+    assert details["invoices"][0]["reference"] == invoice.reference

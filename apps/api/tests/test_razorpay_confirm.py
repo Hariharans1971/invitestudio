@@ -79,12 +79,18 @@ def test_confirm_valid_signature_settles_idempotently_with_one_invoice():
 
     r = c.post("/api/commerce/confirm", json=payload)
     assert r.status_code == 200, r.text
-    assert r.json()["status"] == "paid"
+    body = r.json()
+    assert body["status"] == "paid"
+    assert body["invoice"]["id"]
+    assert body["invoice"]["reference"].startswith("TI-")
+    assert body["invoice"]["status"] == "generated"
 
-    # Duplicate confirm (retry / double click) must not double-settle
+    # Duplicate confirm (retry / double click) must not double-settle and still returns invoice
     r2 = c.post("/api/commerce/confirm", json=payload)
     assert r2.status_code == 200
     assert r2.json()["status"] == "paid"
+    assert r2.json()["invoice"]["id"] == body["invoice"]["id"]
+    assert r2.json()["invoice"]["reference"] == body["invoice"]["reference"]
 
     db = SessionLocal()
     try:

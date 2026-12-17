@@ -68,7 +68,7 @@ def invitation_details(invitation_id: str, user: User = Depends(require_user), d
             for o in orders
         ],
         "invoices": [
-            {"reference": i.reference, "version": i.version, "status": i.status} for i in invoices
+            {"id": i.id, "reference": i.reference, "version": i.version, "status": i.status} for i in invoices
         ],
     }
 

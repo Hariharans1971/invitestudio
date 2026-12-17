@@ -181,6 +181,7 @@ class RazorpayProvider:
                 "amount": order.amount_paise,  # subunits; server-owned snapshot (CBR-01)
                 "currency": order.currency,
                 "receipt": order.reference,
+                "payment_capture": True,
                 "notes": {"internal_order_id": order.id},
             },
         )
@@ -207,7 +208,26 @@ class RazorpayProvider:
 
     def fetch_payment_status(self, provider_order_id: str, provider_payment_id: str) -> dict:
         if not provider_payment_id:
-            return {"status": "unknown", "captured": False}
+            if not provider_order_id:
+                return {"status": "unknown", "captured": False}
+            try:
+                resp = self._request("GET", f"/v1/orders/{provider_order_id}/payments")
+                items = resp.get("items") or []
+                captured_item = next(
+                    (p for p in items if p.get("status") == "captured" and p.get("captured")),
+                    items[0] if items else None,
+                )
+                if captured_item:
+                    return {
+                        "status": captured_item.get("status"),
+                        "captured": bool(captured_item.get("captured")),
+                        "amount": captured_item.get("amount"),
+                        "currency": captured_item.get("currency"),
+                        "provider_payment_id": captured_item.get("id"),
+                    }
+                return {"status": "unknown", "captured": False}
+            except RuntimeError:
+                return {"status": "unknown", "captured": False}
         try:
             resp = self._request("GET", f"/v1/payments/{provider_payment_id}")
             return {

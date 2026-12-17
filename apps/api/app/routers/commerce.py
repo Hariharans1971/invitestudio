@@ -202,9 +202,18 @@ def confirm_payment(body: ConfirmPayment, user: User = Depends(require_user), db
             amount_paise=status.get("amount"),
             currency=status.get("currency"),
         )
-        return {"status": "paid", "order": _serialize_order(order), "invoice": result}
+        return result
     if status.get("status") == "failed":
         return {"status": "failed"}
+    # Record authorized/pending attempt so /verify reconciliation knows the payment_id
+    existing_attempt = (
+        db.query(PaymentAttempt)
+        .filter(PaymentAttempt.order_id == order.id, PaymentAttempt.provider_payment_id == body.razorpay_payment_id)
+        .first()
+    )
+    if existing_attempt is None:
+        db.add(PaymentAttempt(order_id=order.id, provider_payment_id=body.razorpay_payment_id, status="pending"))
+        db.commit()
     return {"status": "pending", "order": _serialize_order(order)}
 
 
@@ -249,10 +258,27 @@ async def webhook(request: Request, db: Session = Depends(get_db)):
 
 # ---- shared settlement logic (idempotent) ----
 
+def _paid_order_response(db: Session, order: Order, *, idempotent: bool = False) -> dict:
+    entitlement = (
+        db.query(Entitlement)
+        .filter(Entitlement.order_id == order.id)
+        .first()
+    ) or (
+        db.query(Entitlement)
+        .filter(Entitlement.owner_id == order.owner_id, Entitlement.invitation_id == order.invitation_id)
+        .first()
+    )
+    invoice_result = _ensure_invoice(db, order, entitlement) if entitlement is not None else None
+    out = {"status": "paid", "order": _serialize_order(order), "invoice": invoice_result}
+    if idempotent:
+        out["idempotent"] = True
+    return out
+
+
 def _reconcile(db: Session, order: Order) -> dict:
     provider = get_provider()
     if order.status == "paid":
-        return {"status": "paid", "order": _serialize_order(order)}
+        return _paid_order_response(db, order)
     if order.provider_order_id is None:
         return {"status": "open", "order": _serialize_order(order)}
     # Find the most recent attempt to reconcile against
@@ -275,7 +301,7 @@ def _settle(db: Session, order: Order, *, provider_payment_id: str, provider_eve
             amount_paise: int | None, currency: str | None) -> dict:
     """Idempotent settlement: verified payment -> entitlement -> order paid -> invoice."""
     if order.status == "paid":
-        return {"status": "paid", "order": _serialize_order(order), "idempotent": True}
+        return _paid_order_response(db, order, idempotent=True)
 
     # FR-PMV-007: amount & currency must match the snapshot
     if amount_paise is not None and int(amount_paise) != order.amount_paise:
@@ -301,10 +327,9 @@ def _settle(db: Session, order: Order, *, provider_payment_id: str, provider_eve
     except IntegrityError:
         # Duplicate webhook / repeated settlement (FR-PMV-009)
         db.rollback()
-        existing = db.query(VerifiedPayment).filter(VerifiedPayment.order_id == order.id).first()
         order.status = "paid"
         db.commit()
-        return {"status": "paid", "order": _serialize_order(order), "idempotent": True}
+        return _paid_order_response(db, order, idempotent=True)
 
     # FR-PMV-012: at most one entitlement per (owner, invitation)
     existing_entitlement = (
@@ -355,9 +380,11 @@ def _ensure_invoice(db: Session, order: Order, entitlement: Entitlement) -> dict
             tamil_title = (content.get("names") or {}).get("ta") or ""
         except (ValueError, TypeError):
             tamil_title = ""
+    ref = invoice.reference if invoice else f"TI-{secrets.token_hex(4).upper()}"
+    next_version = (invoice.version if invoice else 0) + 1
     try:
         pdf = generate_test_invoice_pdf(
-            invoice_ref=(invoice.reference if invoice else f"TI-{secrets.token_hex(4).upper()}"),
+            invoice_ref=ref,
             order_ref=order.reference,
             payment_ref=payment_ref,
             customer_email=user.email if user else "",
@@ -371,14 +398,19 @@ def _ensure_invoice(db: Session, order: Order, entitlement: Entitlement) -> dict
         )
         from ..services.storage import save_invoice_pdf
 
-        key = f"{(invoice.reference if invoice else 'TI')}-v{(invoice.version if invoice else 0) + 1}.pdf"
+        key = f"{ref}-v{next_version}.pdf"
         save_invoice_pdf(key, pdf)
         if invoice is None:
-            invoice = Invoice(entitlement_id=entitlement.id, reference=f"TI-{secrets.token_hex(4).upper()}",
-                              version=1, status="generated", storage_key=key)
+            invoice = Invoice(
+                entitlement_id=entitlement.id,
+                reference=ref,
+                version=next_version,
+                status="generated",
+                storage_key=key,
+            )
             db.add(invoice)
         else:
-            invoice.version += 1
+            invoice.version = next_version
             invoice.status = "generated"
             invoice.storage_key = key
         db.commit()
@@ -386,8 +418,12 @@ def _ensure_invoice(db: Session, order: Order, entitlement: Entitlement) -> dict
     except Exception as exc:  # FR-INV-006: generation failure must not invalidate payment
         db.rollback()
         if invoice is None:
-            invoice = Invoice(entitlement_id=entitlement.id, reference=f"TI-{secrets.token_hex(4).upper()}",
-                              version=1, status="generation_failed")
+            invoice = Invoice(
+                entitlement_id=entitlement.id,
+                reference=ref,
+                version=next_version,
+                status="generation_failed",
+            )
             db.add(invoice)
         else:
             invoice.status = "generation_failed"
