@@ -1,0 +1,28 @@
+# Heavy local artifacts — Vercel reinstalls deps itself during build
+node_modules
+**/node_modules
+.venv
+**/.venv
+.next
+**/.next
+dist
+**/dist
+.turbo
+artifacts
+playwright-report
+test-results
+coverage
+__pycache__
+**/__pycache__
+.pytest_cache
+*.log
+*.db
+*.sqlite*
+storage
+
+# Not part of the Vercel-deployed Next.js apps
+apps/api
+e2e
+docs
+.github
+.opencode
