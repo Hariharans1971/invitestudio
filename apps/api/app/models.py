@@ -33,7 +33,7 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(80), default="")
     password_hash: Mapped[str | None] = mapped_column(String(256), nullable=True)
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(DateTime(), default=_now)
 
     invitations: Mapped[list["Invitation"]] = relationship(back_populates="owner")
 
@@ -44,10 +44,10 @@ class OtpCode(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
     email: Mapped[str] = mapped_column(String(254), index=True)
     code_hash: Mapped[str] = mapped_column(String(128))
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime())
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     consumed: Mapped[bool] = mapped_column(Boolean, default=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(DateTime(), default=_now)
 
 
 class Session(Base):
@@ -55,8 +55,8 @@ class Session(Base):
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)  # signed token id
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime())
+    created_at: Mapped[datetime] = mapped_column(DateTime(), default=_now)
 
 
 class Invitation(Base):
@@ -71,11 +71,11 @@ class Invitation(Base):
     status: Mapped[str] = mapped_column(String(24), default="draft")  # draft|published|unpublished|expired|deleted
     slug: Mapped[str | None] = mapped_column(String(32), unique=True, nullable=True, index=True)
     password_hash: Mapped[str | None] = mapped_column(String(128), nullable=True)
-    first_published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    first_published_at: Mapped[datetime | None] = mapped_column(DateTime(), nullable=True)
     entitlement_end: Mapped[str | None] = mapped_column(String(10), nullable=True)  # ISO date
     rsvp_deadline: Mapped[str | None] = mapped_column(String(16), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+    created_at: Mapped[datetime] = mapped_column(DateTime(), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(), default=_now, onupdate=_now)
 
     owner: Mapped["User"] = relationship(back_populates="invitations")
     orders: Mapped[list["Order"]] = relationship(back_populates="invitation")
@@ -92,7 +92,7 @@ class MediaObject(Base):
     width_px: Mapped[int] = mapped_column(Integer, default=0)
     height_px: Mapped[int] = mapped_column(Integer, default=0)
     size_bytes: Mapped[int] = mapped_column(Integer, default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(DateTime(), default=_now)
 
 
 class Order(Base):
@@ -108,9 +108,12 @@ class Order(Base):
     status: Mapped[str] = mapped_column(String(16), default="open")  # open|paid|cancelled|expired
     provider: Mapped[str] = mapped_column(String(16), default="mock")
     provider_order_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    draft_revision: Mapped[int] = mapped_column(Integer, default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+    # Snapshot of the draft's updated_at (ISO-8601) at order time. SQLite's
+    # dynamic typing hid this as a string-in-integer; Postgres rejects it, so
+    # the column type now matches what commerce.py actually writes.
+    draft_revision: Mapped[str] = mapped_column(String(64), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(), default=_now, onupdate=_now)
 
     invitation: Mapped["Invitation"] = relationship(back_populates="orders")
     attempts: Mapped[list["PaymentAttempt"]] = relationship(back_populates="order")
@@ -130,7 +133,7 @@ class PaymentAttempt(Base):
     provider_payment_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     status: Mapped[str] = mapped_column(String(16), default="attempted")  # attempted|pending|verified|failed|cancelled
     outcome_detail: Mapped[str] = mapped_column(String(200), default="")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(DateTime(), default=_now)
 
     order: Mapped["Order"] = relationship(back_populates="attempts")
 
@@ -145,7 +148,7 @@ class VerifiedPayment(Base):
     provider_event_id: Mapped[str] = mapped_column(String(96), unique=True)  # idempotency key
     amount_paise: Mapped[int] = mapped_column(Integer)
     currency: Mapped[str] = mapped_column(String(3))
-    verified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    verified_at: Mapped[datetime] = mapped_column(DateTime(), default=_now)
 
     order: Mapped["Order"] = relationship(back_populates="payment")
     entitlement: Mapped["Entitlement | None"] = relationship(back_populates="payment")
@@ -164,7 +167,7 @@ class Entitlement(Base):
     owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     invitation_id: Mapped[str] = mapped_column(ForeignKey("invitations.id"), index=True)
     status: Mapped[str] = mapped_column(String(16), default="active")  # active|expired|revoked
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(DateTime(), default=_now)
 
     order: Mapped["Order"] = relationship(back_populates="entitlement")
     payment: Mapped["VerifiedPayment"] = relationship(back_populates="entitlement")
@@ -180,7 +183,7 @@ class Invoice(Base):
     version: Mapped[int] = mapped_column(Integer, default=1)
     status: Mapped[str] = mapped_column(String(16), default="generated")  # generated|generation_failed
     storage_key: Mapped[str | None] = mapped_column(String(160), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(DateTime(), default=_now)
 
     entitlement: Mapped["Entitlement"] = relationship(back_populates="invoice")
 
@@ -197,8 +200,8 @@ class RsvpSubmission(Base):
     attendee_count: Mapped[int] = mapped_column(Integer, default=1)
     attendance_json: Mapped[str] = mapped_column(Text, default="[]")  # [{ceremonyId, count}]
     message: Mapped[str] = mapped_column(String(500), default="")
-    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(), default=_now, onupdate=_now)
 
 
 class AuditEvent(Base):
@@ -209,7 +212,7 @@ class AuditEvent(Base):
     action: Mapped[str] = mapped_column(String(64))
     target: Mapped[str] = mapped_column(String(128), default="")
     detail: Mapped[str] = mapped_column(String(500), default="")  # never sensitive payloads
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(DateTime(), default=_now)
 
 
 class ContentReport(Base):
@@ -219,4 +222,4 @@ class ContentReport(Base):
     invitation_id: Mapped[str] = mapped_column(ForeignKey("invitations.id"), index=True)
     reason: Mapped[str] = mapped_column(String(300), default="")
     status: Mapped[str] = mapped_column(String(16), default="open")  # open|resolved|dismissed
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(DateTime(), default=_now)
