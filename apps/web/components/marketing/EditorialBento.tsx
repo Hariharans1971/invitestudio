@@ -179,8 +179,8 @@ export function EditorialBento() {
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                       healthSimulatedIssue
-                        ? "bg-[#fde8e6] text-[var(--is-color-semantic-danger)]"
-                        : "bg-[#e3f2e9] text-[var(--is-color-semantic-success)]"
+                        ? "bg-[#fde8e6] text-[#9b2219]"
+                        : "bg-[#e3f2e9] text-[#1d5735]"
                     }`}
                   >
                     {healthSimulatedIssue ? "Blocking · Jump to Venues" : "Passed"}
@@ -190,7 +190,7 @@ export function EditorialBento() {
                   <span className="font-medium text-[var(--is-color-ink-900)]">
                     HC-09 · WCAG AA contrast &amp; Tamil fit
                   </span>
-                  <span className="rounded-full bg-[#e3f2e9] px-2.5 py-0.5 text-[11px] font-medium text-[var(--is-color-semantic-success)]">
+                  <span className="rounded-full bg-[#e3f2e9] px-2.5 py-0.5 text-[11px] font-medium text-[#1d5735]">
                     Passed
                   </span>
                 </div>
@@ -310,13 +310,13 @@ export function EditorialBento() {
               <div className="mt-4 space-y-2 rounded-[12px] border border-[var(--is-color-gold-500)]/45 bg-[var(--is-color-paper-0)] p-3.5 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="font-medium text-[var(--is-color-ink-900)]">Live URL + QR</span>
-                  <span className="rounded-full bg-[#e3f2e9] px-2 py-0.5 text-[10px] font-semibold text-[var(--is-color-semantic-success)]">
+                  <span className="rounded-full bg-[#e3f2e9] px-2 py-0.5 text-[10px] font-semibold text-[#1d5735]">
                     /i/slug Active
                   </span>
                 </div>
                 <div className="flex items-center justify-between border-t border-[var(--atelier-rule)] pt-2">
                   <span className="font-medium text-[var(--is-color-ink-900)]">Test Invoice PDF</span>
-                  <span className="rounded-full bg-[#f7edd6] px-2 py-0.5 text-[10px] font-semibold text-[var(--is-color-semantic-warning)]">
+                  <span className="rounded-full bg-[#f7edd6] px-2 py-0.5 text-[10px] font-semibold text-[#6b4506]">
                     TI-XXXX · Ready
                   </span>
                 </div>

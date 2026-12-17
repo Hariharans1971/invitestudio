@@ -138,7 +138,7 @@ export function PublishSuccessCard({
               {orderRef ? ` · Order ${orderRef}` : ""}
             </p>
           </div>
-          <span className="rounded-full bg-[#f7edd6] px-2.5 py-0.5 text-[10px] font-medium text-[var(--is-color-semantic-warning)]">
+          <span className="rounded-full bg-[#f7edd6] px-2.5 py-0.5 text-[10px] font-medium text-[#6b4506]">
             TEST DOCUMENT
           </span>
         </div>

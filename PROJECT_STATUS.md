@@ -284,4 +284,31 @@ half-finished migration in the working tree:
 - Push changes and deploy updated `apps/web` & `apps/api` to staging/production hosting; run `alembic upgrade head` against hosted PostgreSQL.
 - Multi-tenant B2B agency workspaces/brand kits, private shared post-event photo albums (beyond guest wishes), and scheduled 90-day retention worker remain post-MVP extensions.
 - Freeform drag-and-drop canvas Advanced Studio remains deferred per `AGENTS.md` (form-based Quick Studio + PNG/JPG/Print-PDF export are shipped).
-- Complete interactive Razorpay test card OTP in a headed/non-headless browser with live staging webhook URL, plus run Lighthouse CI budgets & multi-engine Firefox/WebKit Playwright suites and `--update-snapshots` for `visual.spec.ts`.
+- Run Lighthouse CI budgets & multi-engine Firefox/WebKit Playwright suites and `--update-snapshots` for `visual.spec.ts` after the landing-page upgrades.
+
+## Razorpay Test Payment, Invoice Delivery & Landing Redesign — 2026-12-17
+
+- **Payment & Invoice Pipeline Fixes (`apps/api/app/routers/commerce.py`, `apps/api/app/services/payments.py`, `apps/api/app/routers/dashboard.py`)**:
+  - Fixed `POST /api/commerce/confirm` double-nested `"invoice"` wrapper so Razorpay checkout returns top-level `invoice.id` and `invoice.reference` directly to the client.
+  - Fixed `_ensure_invoice` reference/storage-key mismatch so the PDF content, database `Invoice.reference`, and `storage_key` (`{ref}-v{version}.pdf`) match and never collide across orders.
+  - Included `"invoice"` in idempotent `_reconcile` / `_settle` responses and `"id"` in `GET /api/dashboard/invitations/{id}` invoices so paid-unpublished and published checkout views always recover the invoice PDF link.
+  - Enabled `"payment_capture": True` on Razorpay `POST /v1/orders` and added `GET /v1/orders/{id}/payments` fallback in `fetch_payment_status`.
+- **Checkout & Post-Publish Hub (`apps/web/app/(host)/checkout/[invitationId]/page.tsx`, `apps/web/components/publishing/PublishSuccessCard.tsx`)**:
+  - Added Razorpay test-mode payment instructions (UPI `success@razorpay`, Netbanking → Success, Domestic Card `4100 2800 0000 1007` + OTP `123456`) and clear deliverables checklist on Checkout.
+  - Upgraded `PublishSuccessCard` with a dedicated **Test Payment Receipt** card (Order ref, Invoice ref, `TEST DOCUMENT` badge, primary PDF download CTA) alongside the live `/i/<slug>` link, QR PNG, and WhatsApp share.
+- **Landing Pages Redesign (`EditorialBento.tsx`, `GuestPassPreview.tsx`, `/how-it-works`, `/pricing`, `docs/design-references.md`)**:
+  - Researched luxury digital stationery & modern SaaS/editorial sites (`blissandbone.com`, `greenvelope.com`, `paperlesspost.com`, `invoria.online`, `linear.app`, `attio.com`, `awwwards.com`, `lapa.ninja`) and documented original Kolam & Ink mappings in `docs/design-references.md`.
+  - Added `EditorialBento` (interactive EN/Tamil script pairing, 17-rule Health Check simulator, 4 design-system swatch switcher, living-link update toggle, ₹99 publish output card) and `GuestPassPreview` (4-stage mobile guest walkthrough: Sealed envelope, Living card, Elder high-contrast mode, Family QR entry pass).
+
+### Verified test results (2026-12-17, post-final-edit)
+
+| Suite | Result |
+|---|---|
+| `invitation-core` Vitest | **29/29 passed** (`pnpm --filter @invitestudio/invitation-core test`) |
+| API Pytest | **64/64 passed** (`cd apps/api; uv run pytest -q`) |
+| TypeScript (`web` + `design-system`) | **PASS** (`tsc --noEmit --typeRoots ./node_modules/@types,../../node_modules/@types` exit 0 on both apps) |
+| Production builds (`web` + `design-system`) | **PASS** (`next build --no-lint` with `INVITESTUDIO_BUILD_DIR=.next-verify`: 36 routes on `web`, 13 routes on `design-system`) |
+| Live Razorpay TEST order (`scripts/verify_razorpay_live.py`) | **6/6 PASS** (`order_UDBvgAzAcUqGvx`, `9900` paise, `INR`) |
+| Live Razorpay TEST payment in Chromium | **PASS** (Netbanking → Success → `PublishSuccessCard` → PDF `TI-42ABAF05` (`%PDF-1.3`, 17,329 bytes) → live `/i/HXYbZFl5waP0O_oV` guest invitation) |
+| Playwright E2E (`--project=desktop`: `a11y`, `atelier`, `journey`, `landing`, `responsive-security`) | **30/30 passed** |
+| Playwright E2E (`--project=mobile`: `landing`) | **2/2 executed passed** (1 desktop-only skipped) |
