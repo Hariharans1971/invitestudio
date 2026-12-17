@@ -1,4 +1,18 @@
 """InviteStudio API — modular monolith entrypoint."""
+import os
+import sys
+
+# Vercel serverless: prefer vendored Linux dependencies (apps/api/vendor, built
+# for manylinux by the deploy workflow) because the platform builder does not
+# install requirements in this monorepo. No-op everywhere else — local dev and
+# tests keep using the uv-managed environment untouched.
+if sys.platform.startswith("linux"):
+    _VENDOR_DIR = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vendor"
+    )
+    if os.path.isdir(_VENDOR_DIR):
+        sys.path.insert(0, _VENDOR_DIR)
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI

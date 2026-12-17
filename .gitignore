@@ -49,3 +49,7 @@ Thumbs.db
 *.log
 .opencode/
 .vercel/
+
+# vendored serverless deps (built per-deploy, never committed)
+apps/api/vendor/
+apps/api/requirements-locked.txt
