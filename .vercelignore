@@ -20,8 +20,8 @@ __pycache__
 *.sqlite*
 storage
 
-# Not part of the Vercel-deployed Next.js apps
-apps/api
+# Not deployed to Vercel (backend source IS deployed as its own project;
+# only its local artifacts are excluded above via .venv/*.db/storage rules)
 e2e
 docs
 .github
