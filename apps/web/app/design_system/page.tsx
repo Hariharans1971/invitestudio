@@ -23,12 +23,24 @@ export default function DesignSystemIntroPage() {
       </section>
 
       <section>
+        <h2 className="font-display text-2xl">Four invitation design systems</h2>
+        <p className="mt-2 leading-relaxed text-[var(--is-color-ink-700)]">
+          InviteStudio powers 80+ templates across four visual systems — Tamil Heritage, Modern
+          Editorial, Joyful Celebrations, and Royal Luxury. Explore live tokens, colour swatches,
+          and bilingual controls in{" "}
+          <a href="/design_system/systems" className="font-medium text-[var(--is-color-terracotta-600)] underline underline-offset-4">
+            4 Design Systems →
+          </a>
+        </p>
+      </section>
+
+      <section>
         <h2 className="font-display text-2xl">Design principles</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-[var(--is-color-ink-700)]">
-          <li><strong>Craft over clutter.</strong> Every ornament, seal, and temple backdrop honours the occasion.</li>
+          <li><strong>Craft over clutter.</strong> Clean ivory paper and deliberate ornamentation put the couple’s message first.</li>
           <li><strong>Tamil is a first-class citizen.</strong> Every template and studio preset is built bilingually, never translated as an afterthought.</li>
           <li><strong>Guest pages stay light.</strong> Pure CSS + SVG greeting cards, parting doors, petals, countdowns, and calendar exports — zero Three.js on guest routes.</li>
-          <li><strong>Motion marks moments.</strong> Entrance doors open on explicit center click (4.2s), envelopes unseal, and crests draw themselves — all respecting reduced motion.</li>
+          <li><strong>Motion marks moments.</strong> Entrance doors open briskly on explicit center click (1.5s), envelopes unseal, and crests draw themselves — all respecting reduced motion.</li>
           <li><strong>Zero-friction studio automation.</strong> Curated bilingual presets, ceremony quick-chips, and smart auto-fill remove manual typing barriers.</li>
         </ol>
       </section>

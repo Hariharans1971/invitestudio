@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 
 const nav = [
   { href: "/design_system", label: "Introduction" },
+  { href: "/design_system/systems", label: "4 Design Systems" },
   { href: "/design_system/atelier", label: "Atelier & Greeting Cards" },
   { href: "/design_system/colour", label: "Colour" },
   { href: "/design_system/typography", label: "Typography" },

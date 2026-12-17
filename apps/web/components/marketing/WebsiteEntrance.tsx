@@ -40,13 +40,13 @@ export function WebsiteEntrance() {
     return () => window.removeEventListener("invitestudio:replay-entrance", onReplay);
   }, []);
 
-  // Unmount cleanly after the 3D doors finish swinging open slowly (4.2s)
+  // Unmount cleanly after the 3D doors finish swinging open briskly (1.5s)
   useEffect(() => {
     if (phase !== "opening") return;
     enteredOnPageLoad = true;
     const t = window.setTimeout(() => {
       setPhase("done");
-    }, 4250);
+    }, 1550);
     return () => window.clearTimeout(t);
   }, [phase]);
 
@@ -78,13 +78,7 @@ export function WebsiteEntrance() {
         }}
         aria-hidden="true"
       >
-        {/* Subtle carved temple silhouette relief */}
-        <img
-          src="/images/temple-gopuram.jpg"
-          alt=""
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-15 mix-blend-luminosity"
-        />
-        <div className="is-card-grain pointer-events-none absolute inset-0 opacity-45" />
+        <div className="is-card-grain pointer-events-none absolute inset-0 opacity-35" />
         <div className="pointer-events-none absolute inset-4 rounded-tl-[160px] border border-[#c99a3c]/45 sm:inset-8" />
         <div className="pointer-events-none absolute inset-6 rounded-tl-[148px] border border-[#c99a3c]/25 sm:inset-11" />
         <div className="pointer-events-none absolute top-1/2 right-0 -translate-y-1/2 translate-x-1/2 text-[#ddb55f]/30">
@@ -102,12 +96,7 @@ export function WebsiteEntrance() {
         }}
         aria-hidden="true"
       >
-        <img
-          src="/images/temple-lamps.jpg"
-          alt=""
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-15 mix-blend-luminosity"
-        />
-        <div className="is-card-grain pointer-events-none absolute inset-0 opacity-45" />
+        <div className="is-card-grain pointer-events-none absolute inset-0 opacity-35" />
         <div className="pointer-events-none absolute inset-4 rounded-tr-[160px] border border-[#c99a3c]/45 sm:inset-8" />
         <div className="pointer-events-none absolute inset-6 rounded-tr-[148px] border border-[#c99a3c]/25 sm:inset-11" />
         <div className="pointer-events-none absolute top-1/2 left-0 -translate-x-1/2 -translate-y-1/2 text-[#ddb55f]/30">

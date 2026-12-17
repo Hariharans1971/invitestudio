@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import QRCode from "qrcode";
 import { api, type GuestInvitation, type RsvpSubmissionPublic } from "@/lib/api";
 import { RsvpForm } from "@/components/rsvp/RsvpForm";
 import { CardCorners, WaxSeal } from "@/components/card/CardOrnament";
@@ -23,6 +24,15 @@ function RsvpPageInner() {
   const [password, setPassword] = useState<string | undefined>();
   const [needPassword, setNeedPassword] = useState(false);
   const [submission, setSubmission] = useState<RsvpSubmissionPublic | null>(null);
+  const [passQrUrl, setPassQrUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!submission || typeof window === "undefined") return;
+    const passUrl = `${window.location.origin}/r/${submission.token}`;
+    QRCode.toDataURL(passUrl, { width: 220, margin: 2, color: { dark: "#1f1a14", light: "#fdfbf6" } })
+      .then(setPassQrUrl)
+      .catch(() => setPassQrUrl(null));
+  }, [submission]);
 
   useEffect(() => {
     load();
@@ -107,6 +117,25 @@ function RsvpPageInner() {
             </p>
             <code className="mt-2 block break-all rounded-[6px] bg-white p-2.5 text-xs">{`${typeof window !== "undefined" ? window.location.origin : ""}/r/${submission.token}`}</code>
           </div>
+          {passQrUrl && (
+            <div className="mt-4 rounded-[12px] border border-[var(--is-color-ink-800)]/10 bg-white p-4 text-center">
+              <p className="text-xs font-semibold tracking-wider text-[var(--is-color-ink-600)] uppercase">
+                Guest Entry Pass · {submission.attendeeCount} {submission.attendeeCount === 1 ? "Guest" : "Guests"}
+              </p>
+              <img
+                src={passQrUrl}
+                alt="Guest RSVP check-in QR pass"
+                className="mx-auto mt-2 h-32 w-32 rounded-[8px] border border-[var(--is-color-ink-800)]/10"
+              />
+              <a
+                href={passQrUrl}
+                download={`rsvp-pass-${submission.token.slice(0, 8)}.png`}
+                className="mt-2 inline-block text-xs font-medium text-[var(--is-color-terracotta-600)] underline underline-offset-4"
+              >
+                Download entry pass PNG
+              </a>
+            </div>
+          )}
           <Link href={`/i/${slug}`} className="atelier-link mt-6 inline-block">
             ← Back to the invitation
           </Link>

@@ -121,13 +121,12 @@ a {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 42%, rgba(253, 251, 246, 0.92) 0%, rgba(248, 243, 233, 0.88) 78%);
-  backdrop-filter: blur(2px);
-  border: 1px solid var(--atelier-rule);
+  background: linear-gradient(180deg, #faf7f0 0%, #f3ece0 100%);
+  border: 1px solid color-mix(in srgb, var(--is-color-gold-500) 28%, transparent);
   border-radius: 280px 280px 24px 24px;
   padding: 36px 24px 28px;
   overflow: hidden;
-  box-shadow: 0 24px 60px color-mix(in srgb, var(--is-color-ink-900) 9%, transparent);
+  box-shadow: 0 22px 54px color-mix(in srgb, var(--is-color-ink-900) 8%, transparent);
 }
 .atelier-hero-art::after {
   content: "";

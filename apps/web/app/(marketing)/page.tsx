@@ -10,6 +10,7 @@ import { WebsiteEntrance } from "@/components/marketing/WebsiteEntrance";
 import { MultiCardSuite } from "@/components/marketing/MultiCardSuite";
 import { HeritageGallery } from "@/components/marketing/HeritageGallery";
 import { GetStartedLink } from "@/components/marketing/GetStartedLink";
+import { CompetitorComparison } from "@/components/marketing/CompetitorComparison";
 
 const MARQUEE_ITEMS = [
   "Wedding · திருமணம்",
@@ -46,12 +47,6 @@ export default function Landing() {
 
         <Reveal>
           <div className="atelier-manifesto story-beat relative overflow-hidden">
-            <img
-              src="/images/kolam-courtyard.jpg"
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-12"
-            />
             <div className="relative z-10">
               <p>A celebration begins long before the day.</p>
               <p>
@@ -65,22 +60,9 @@ export default function Landing() {
         <TemplateShowcase />
         <HeritageGallery />
         <ProductStory chapter="customise" />
+        <CompetitorComparison />
         <Reveal>
           <section className="closing-invitation relative overflow-hidden">
-            <img
-              src="/images/mandapam-floral.jpg"
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-18"
-            />
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(circle at 50% 45%, rgba(253,251,246,0.78) 0%, rgba(253,251,246,0.95) 75%)",
-              }}
-              aria-hidden="true"
-            />
             <div className="relative z-10">
               <Kolam className="closing-kolam" />
               <p className="eyebrow">05 / Ready for your people</p>

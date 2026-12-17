@@ -64,6 +64,11 @@ app.include_router(admin.router)
 app.include_router(assist.router)
 
 
+@app.get("/")
+def root():
+    return {"ok": True, "service": "invitestudio-api", "health": "/api/health"}
+
+
 @app.get("/api/health")
 def health():
     return {"ok": True, "service": "invitestudio-api"}

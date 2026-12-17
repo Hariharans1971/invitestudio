@@ -27,10 +27,18 @@ class SceneBoundary extends Component<
   }
 }
 
+const HERO_ENVELOPE_THEMES = [
+  { id: "maroon", label: "Maroon Silk", back: "#52161b", pocket: "#752028" },
+  { id: "emerald", label: "Royal Emerald", back: "#13312a", pocket: "#1b453b" },
+  { id: "ink", label: "Midnight Brass", back: "#1c1917", pocket: "#2b2521" },
+] as const;
+
 export function Hero() {
   const reduced = useReducedMotion();
   const [capable, setCapable] = useState(false);
   const [open, setOpen] = useState(false);
+  const [themeIdx, setThemeIdx] = useState(0);
+  const theme = HERO_ENVELOPE_THEMES[themeIdx] ?? HERO_ENVELOPE_THEMES[0];
 
   useEffect(() => {
     if (reduced || window.innerWidth < 768) {
@@ -46,29 +54,20 @@ export function Hero() {
     }
   }, [reduced]);
 
-  const fallback = <Envelope3D open={open} onToggle={() => setOpen((v) => !v)} />;
+  const fallback = (
+    <Envelope3D
+      open={open}
+      onToggle={() => setOpen((v) => !v)}
+      envelopeColor={theme.back}
+      pocketColor={theme.pocket}
+    />
+  );
 
   return (
     <section
       className="relative overflow-hidden bg-[var(--is-color-paper-50)]"
       aria-label="An invitation worth opening"
     >
-      {/* Sunlit Dravidian temple architectural background with ivory editorial veil */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <img
-          src="/images/temple-gopuram.jpg"
-          alt=""
-          className="h-full w-full object-cover object-right opacity-28"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(102deg, rgba(253,251,246,0.96) 0%, rgba(253,251,246,0.88) 46%, rgba(248,243,233,0.68) 100%)",
-          }}
-        />
-      </div>
-
       <div className="atelier-hero">
         <div className="atelier-hero-copy">
           <p className="eyebrow">Made for togetherness · தமிழ் &amp; English</p>
@@ -100,12 +99,6 @@ export function Hero() {
         </div>
 
         <div className="atelier-hero-art">
-          <img
-            src="/images/temple-lamps.jpg"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-14"
-          />
           <FloatingPetals
             color="var(--is-color-gold-500)"
             secondary="var(--is-color-terracotta-400)"
@@ -120,20 +113,39 @@ export function Hero() {
                   open={open}
                   onToggle={() => setOpen((v) => !v)}
                   onFailure={() => setCapable(false)}
+                  envelopeColor={theme.back}
+                  pocketColor={theme.pocket}
                 />
               </SceneBoundary>
             ) : (
               fallback
             )}
           </div>
-          <button
-            type="button"
-            className="invitation-control"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-          >
-            {open ? "↶ Fold & return" : "Break the seal · Open invitation"}
-          </button>
+          <div className="relative z-10 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              className="invitation-control"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+            >
+              {open ? "↶ Fold & return" : "Break the seal · Open invitation"}
+            </button>
+            <div className="flex items-center gap-1.5 rounded-full border border-[var(--atelier-rule)] bg-[var(--is-color-paper-0)] px-2 py-1" aria-label="Envelope finish">
+              {HERO_ENVELOPE_THEMES.map((t, idx) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setThemeIdx(idx)}
+                  aria-label={`Try ${t.label} envelope`}
+                  aria-pressed={idx === themeIdx}
+                  className={`h-5 w-5 rounded-full border transition-transform ${
+                    idx === themeIdx ? "scale-110 border-[var(--is-color-ink-950)] ring-1 ring-[var(--is-color-gold-500)]" : "border-black/15"
+                  }`}
+                  style={{ background: t.back }}
+                />
+              ))}
+            </div>
+          </div>
           <p className="hero-art-caption">
             Karthik &amp; Priya <span lang="ta">· கார்த்திக் &amp; பிரியா</span>
           </p>

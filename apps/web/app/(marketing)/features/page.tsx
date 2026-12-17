@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AnimatedHeader } from "@/components/marketing/AnimatedHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { GetStartedLink } from "@/components/marketing/GetStartedLink";
+import { CompetitorComparison } from "@/components/marketing/CompetitorComparison";
 import { Reveal } from "@/components/Reveal";
 
 const PILLARS = [
@@ -63,7 +64,11 @@ export default function FeaturesPage() {
           ))}
         </div>
 
-        <div className="mt-14 flex flex-wrap items-center justify-center gap-4">
+        <div className="mt-14">
+          <CompetitorComparison />
+        </div>
+
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
           <GetStartedLink className="atelier-button">
             Get started <span aria-hidden="true">↗</span>
           </GetStartedLink>

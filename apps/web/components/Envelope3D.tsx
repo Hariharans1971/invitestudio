@@ -6,9 +6,13 @@ import { Kolam } from "./marketing/Kolam";
 export function Envelope3D({
   open: controlled,
   onToggle,
+  envelopeColor = "#52161b",
+  pocketColor = "#752028",
 }: {
   open?: boolean;
   onToggle?: () => void;
+  envelopeColor?: string;
+  pocketColor?: string;
 } = {}) {
   const [local, setLocal] = useState(false);
   const open = controlled ?? local;
@@ -18,6 +22,7 @@ export function Envelope3D({
       aria-pressed={open}
       onClick={onToggle ?? (() => setLocal((v) => !v))}
       className={`paper-envelope envelope ${open ? "is-open" : ""}`}
+      style={{ background: envelopeColor }}
     >
       <span className="sr-only">
         {open ? "Close invitation envelope" : "Open invitation envelope"}
@@ -39,8 +44,8 @@ export function Envelope3D({
           Sri Krishna Mandapam · Chennai
         </span>
       </span>
-      <span className="paper-pocket" aria-hidden="true" />
-      <span className="paper-flap" aria-hidden="true" />
+      <span className="paper-pocket" style={{ background: pocketColor }} aria-hidden="true" />
+      <span className="paper-flap" style={{ background: envelopeColor }} aria-hidden="true" />
       <span className="paper-seal" aria-hidden="true">
         K · P
       </span>

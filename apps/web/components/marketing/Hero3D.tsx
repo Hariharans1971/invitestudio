@@ -157,7 +157,17 @@ const MOTE_COORDS: Array<[number, number, number, number]> = [
   [2.2, -0.3, 0.2, 0.025],
 ];
 
-function PaperScene({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+function PaperScene({
+  open,
+  onToggle,
+  envelopeColor = "#52161b",
+  pocketColor = "#752028",
+}: {
+  open: boolean;
+  onToggle: () => void;
+  envelopeColor?: string;
+  pocketColor?: string;
+}) {
   const group = useRef<THREE.Group>(null);
   const flap = useRef<THREE.Group>(null);
   const card = useRef<THREE.Group>(null);
@@ -258,7 +268,7 @@ function PaperScene({ open, onToggle }: { open: boolean; onToggle: () => void })
       {/* Envelope back */}
       <mesh position={[0, 0, -0.09]}>
         <boxGeometry args={[3.64, 2.38, 0.06]} />
-        <meshStandardMaterial color="#52161b" roughness={0.92} />
+        <meshStandardMaterial color={envelopeColor} roughness={0.92} />
       </mesh>
 
       {/* Extracted Greeting Card */}
@@ -288,14 +298,14 @@ function PaperScene({ open, onToggle }: { open: boolean; onToggle: () => void })
       {/* Front V-Pocket */}
       <mesh position={[0, 0, 0.25]}>
         <shapeGeometry args={[pocketShape]} />
-        <meshStandardMaterial color="#752028" roughness={0.9} side={THREE.DoubleSide} />
+        <meshStandardMaterial color={pocketColor} roughness={0.9} side={THREE.DoubleSide} />
       </mesh>
 
       {/* Hinged top flap + Wax seal */}
       <group ref={flap} position={[0, 1.18, 0.29]}>
         <mesh>
           <shapeGeometry args={[flapShape]} />
-          <meshStandardMaterial color="#5c1a20" roughness={0.88} side={THREE.DoubleSide} />
+          <meshStandardMaterial color={envelopeColor} roughness={0.88} side={THREE.DoubleSide} />
         </mesh>
         <group ref={seal} position={[0, -1.06, 0.07]}>
           <mesh rotation={[Math.PI / 2, 0, 0]}>
@@ -325,10 +335,14 @@ export function Hero3D({
   open,
   onToggle,
   onFailure,
+  envelopeColor = "#52161b",
+  pocketColor = "#752028",
 }: {
   open: boolean;
   onToggle: () => void;
   onFailure: () => void;
+  envelopeColor?: string;
+  pocketColor?: string;
 }) {
   return (
     <div
@@ -348,7 +362,7 @@ export function Hero3D({
         <ambientLight intensity={1.7} />
         <directionalLight position={[3, 6, 5]} intensity={2.4} />
         <directionalLight position={[-4, -2, 3]} intensity={0.6} color="#ffeed6" />
-        <PaperScene open={open} onToggle={onToggle} />
+        <PaperScene open={open} onToggle={onToggle} envelopeColor={envelopeColor} pocketColor={pocketColor} />
       </Canvas>
     </div>
   );
