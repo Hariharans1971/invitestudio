@@ -34,6 +34,6 @@ jobs:
           uv run pytest -q
       - name: Secret scan (simple)
         run: |
-          if git grep -nEi '(rzp_(test|live)_[a-z0-9]{10,}|sk_[live]|api_key\s*=\s*"[^"]{8,}")' -- . ':!*.example' ':!*.md'; then
+          if git grep -nEi '(rzp_(test|live)_[a-z0-9]{10,}|sk_(live|test)_[a-z0-9]{10,}|whsec_[a-z0-9]{12,}|api_key\s*=\s*"[^"]{8,}")' -- . ':!*.example' ':!*.md' ':!.github/*'; then
             echo "Potential secret committed"; exit 1
           fi
