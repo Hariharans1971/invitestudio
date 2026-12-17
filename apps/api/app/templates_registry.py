@@ -7,7 +7,9 @@ No stock imagery or commercial assets are referenced; palettes and motifs are or
 """
 from typing import Any
 
-TEMPLATES: list[dict[str, Any]] = [
+from .templates_catalog import EXPANDED_TEMPLATES
+
+_BASE_TEMPLATES: list[dict[str, Any]] = [
     # ================= WEDDING (7) =================
     {
         "id": "wedding-01",
@@ -511,11 +513,11 @@ TEMPLATES: list[dict[str, Any]] = [
             {"id": "simple", "name": "Gentle fade", "type": "fade"},
         ],
     },
-    # ================= VERSATILE CELEBRATION (1) =================
+    # ================= VERSATILE CELEBRATION / ANNIVERSARY (1) =================
     {
         "id": "celebration-01",
         "name": "Anniversary Thread",
-        "category": "wedding",
+        "category": "anniversary",
         "description": "A single gold thread runs through years — versatile anniversary design for any milestone.",
         "layout": "editorial",
         "photoSlots": ["hero", "gallery", "portrait"],
@@ -533,6 +535,29 @@ TEMPLATES: list[dict[str, Any]] = [
             {"id": "simple", "name": "Gentle fade", "type": "fade"},
         ],
     },
+]
+
+
+def _infer_design_system(t: dict[str, Any]) -> str:
+    if t.get("designSystem"):
+        return t["designSystem"]
+    if t["layout"] == "festive":
+        return "joyful-celebrations"
+    if t["layout"] in ("editorial", "minimal"):
+        return "modern-editorial"
+    bg = (t.get("palettes") or [{}])[0].get("bg", "")
+    if bg in ("#14100c", "#13312a", "#241123", "#232a3b"):
+        return "royal-luxury"
+    return "tamil-heritage"
+
+
+TEMPLATES: list[dict[str, Any]] = [
+    {
+        **t,
+        "designSystem": _infer_design_system(t),
+        "format": t.get("format", "portrait"),
+    }
+    for t in (_BASE_TEMPLATES + EXPANDED_TEMPLATES)
 ]
 
 

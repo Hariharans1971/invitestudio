@@ -22,6 +22,9 @@ from app.security import start_session  # noqa: E402
 
 @pytest.fixture(autouse=True)
 def _fresh_db():
+    from app.rate_limit import reset_rate_limits
+
+    reset_rate_limits()
     init_db()
     yield
 
@@ -47,11 +50,11 @@ def make_user(email: str, is_admin: bool = False) -> User:
 
 
 def auth_client(email: str = "host@example.com", is_admin: bool = False) -> TestClient:
-    """TestClient with an authenticated session cookie for the given user."""
+    """TestClient with an authenticated signed session cookie for the given user."""
     from datetime import datetime, timedelta, timezone
 
     from app.models import Session as SessionModel
-    from app.security import SESSION_COOKIE
+    from app.security import SESSION_COOKIE, sign_session_id
 
     user = make_user(email, is_admin)
     c = TestClient(app)
@@ -63,7 +66,7 @@ def auth_client(email: str = "host@example.com", is_admin: bool = False) -> Test
         db.commit()
     finally:
         db.close()
-    c.cookies.set(SESSION_COOKIE, token)
+    c.cookies.set(SESSION_COOKIE, sign_session_id(token))
     return c
 
 

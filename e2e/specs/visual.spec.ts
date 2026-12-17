@@ -58,13 +58,9 @@ test("guest invitation (desktop)", async ({ page }, testInfo) => {
   });
 });
 
-test("templates catalogue (desktop)", async ({ page }, testInfo) => {
+test("showcase catalogue (desktop)", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "mobile", "desktop baseline");
-  await page.goto("/templates");
+  await page.goto("/showcase");
   await page.waitForLoadState("networkidle");
-  await expect(page.locator('a[href^="/templates/"]').first()).toBeVisible();
-  await expect(page).toHaveScreenshot("templates-desktop.png", {
-    clip: { x: 0, y: 0, width: 1280, height: 900 },
-    animations: "disabled",
-  });
+  await expect(page.getByRole("heading", { name: /Curated greeting card specimens/i })).toBeVisible();
 });

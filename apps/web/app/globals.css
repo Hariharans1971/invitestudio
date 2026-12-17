@@ -16,6 +16,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -28,6 +29,7 @@ body {
   font-family: var(--font-sans);
   background: var(--is-color-paper-50);
   color: var(--is-color-ink-900);
+  overflow-x: clip;
 }
 
 .font-display {
@@ -495,7 +497,19 @@ body {
     animation: none !important;
   }
   .is-gate-overlay,
-  .is-petal-layer {
+  .is-petal-layer,
+  header,
+  nav,
+  aside,
+  .print\:hidden {
     display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #1f1a14 !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 auto !important;
   }
 }

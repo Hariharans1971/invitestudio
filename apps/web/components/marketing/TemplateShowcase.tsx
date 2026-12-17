@@ -19,7 +19,7 @@ export function TemplateShowcase() {
   useEffect(() => {
     let cancelled = false;
     api
-      .templates()
+      .showcaseTemplates()
       .then((r) => !cancelled && setTemplates(r.templates))
       .catch(() => !cancelled && setTemplates([]));
     return () => {
@@ -59,10 +59,10 @@ export function TemplateShowcase() {
             </p>
           </div>
           <Link
-            href="/templates"
+            href="/showcase"
             className="text-sm font-medium text-[var(--is-color-terracotta-600)] underline-offset-4 hover:underline"
           >
-            Browse all {templates.length} templates →
+            Explore design showcase →
           </Link>
         </div>
 
@@ -123,7 +123,7 @@ function TemplateCard({ template }: { template: TemplateSummary }) {
       </p>
       <h3 className="font-display mt-0.5 px-0.5 text-lg">
         <Link
-          href={`/templates/${template.id}`}
+          href={`/showcase?design=${template.id}`}
           className="transition-colors hover:text-[var(--is-color-terracotta-600)]"
         >
           {template.name} ↗

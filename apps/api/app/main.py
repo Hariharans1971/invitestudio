@@ -6,7 +6,7 @@ import sys
 # for manylinux by the deploy workflow) because the platform builder does not
 # install requirements in this monorepo. No-op everywhere else — local dev and
 # tests keep using the uv-managed environment untouched.
-if sys.platform.startswith("linux"):
+if sys.platform.startswith("linux") and not os.environ.get("RENDER"):
     _VENDOR_DIR = os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vendor"
     )
@@ -20,7 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .db import init_db
-from .routers import admin, auth, commerce, dashboard, guest, invoices, media, templates
+from .routers import admin, assist, auth, commerce, dashboard, guest, invoices, media, templates
 from .routers import invitations as invitations_router
 from .services.storage import ensure_dirs
 
@@ -43,6 +43,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def security_headers_middleware(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
+
 app.include_router(auth.router)
 app.include_router(templates.router)
 app.include_router(invitations_router.router)
@@ -52,6 +61,7 @@ app.include_router(guest.router)
 app.include_router(dashboard.router)
 app.include_router(invoices.router)
 app.include_router(admin.router)
+app.include_router(assist.router)
 
 
 @app.get("/api/health")

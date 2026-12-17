@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: invitestudio-api
+    runtime: python
+    rootDir: apps/api
+    branch: main
+    buildCommand: pip install -r requirements-render.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: INVITESTUDIO_DATABASE_URL
+        sync: false
+      - key: INVITESTUDIO_SECRET
+        generateValue: true
+      - key: INVITESTUDIO_CORS_ORIGINS
+        value: "https://invitestudio-web.vercel.app,https://designsystem-swart.vercel.app"
+      - key: INVITESTUDIO_PAYMENT_PROVIDER
+        value: "razorpay"
+      - key: INVITESTUDIO_RAZORPAY_KEY_ID
+        sync: false
+      - key: INVITESTUDIO_RAZORPAY_KEY_SECRET
+        sync: false
+      - key: INVITESTUDIO_STORAGE_DIR
+        value: "/tmp/istudio-storage"

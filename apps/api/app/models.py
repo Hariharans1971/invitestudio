@@ -223,3 +223,30 @@ class ContentReport(Base):
     reason: Mapped[str] = mapped_column(String(300), default="")
     status: Mapped[str] = mapped_column(String(16), default="open")  # open|resolved|dismissed
     created_at: Mapped[datetime] = mapped_column(DateTime(), default=_now)
+
+
+class RsvpLogistics(Base):
+    """Optional catering, stay, and transport preferences linked 1:1 to RsvpSubmission."""
+
+    __tablename__ = "rsvp_logistics"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    submission_id: Mapped[str] = mapped_column(ForeignKey("rsvp_submissions.id"), unique=True, index=True)
+    meal_preference: Mapped[str] = mapped_column(String(24), default="no-preference")
+    accommodation_needed: Mapped[bool] = mapped_column(Boolean, default=False)
+    transport_needed: Mapped[bool] = mapped_column(Boolean, default=False)
+    notes: Mapped[str] = mapped_column(String(200), default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(), default=_now, onupdate=_now)
+
+
+class EventTask(Base):
+    """Per-invitation host planning checklist item (Phase 18)."""
+
+    __tablename__ = "event_tasks"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    invitation_id: Mapped[str] = mapped_column(ForeignKey("invitations.id"), index=True)
+    title: Mapped[str] = mapped_column(String(120))
+    category: Mapped[str] = mapped_column(String(24), default="general")
+    done: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(), default=_now)

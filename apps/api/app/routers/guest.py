@@ -6,16 +6,19 @@ Privacy invariants:
 - Shared links never identify non-responding guests; no pending counts (C4/C5).
 """
 import hashlib
+import io
 import json
+import os
 import secrets
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..models import Invitation, RsvpSubmission
+from ..models import Invitation, RsvpLogistics, RsvpSubmission
 from ..services.entitlement import compute_entitlement_end  # noqa: F401 (kept for parity)
 
 router = APIRouter(prefix="/api/guest", tags=["guest"])
@@ -36,6 +39,13 @@ class RsvpSubmit(BaseModel):
     attendance: list[RsvpAttendanceRow] = Field(min_length=1)
     message: str = Field(default="", max_length=500)
     password: str | None = Field(default=None, max_length=64)
+    mealPreference: str = Field(
+        default="no-preference",
+        pattern="^(vegetarian|vegan|non-veg|jain|no-preference)$",
+    )
+    accommodationNeeded: bool = False
+    transportNeeded: bool = False
+    logisticsNotes: str = Field(default="", max_length=200)
 
 
 def _published_invitation(db: Session, slug: str) -> Invitation:
@@ -139,9 +149,18 @@ def submit_rsvp(slug: str, body: RsvpSubmit, db: Session = Depends(get_db)):
         message=body.message.strip()[:500],
     )
     db.add(submission)
+    db.flush()
+    logistics = RsvpLogistics(
+        submission_id=submission.id,
+        meal_preference=body.mealPreference,
+        accommodation_needed=body.accommodationNeeded,
+        transport_needed=body.transportNeeded,
+        notes=body.logisticsNotes.strip()[:200],
+    )
+    db.add(logistics)
     db.commit()
     db.refresh(submission)
-    return {"submission": _serialize_submission(submission)}
+    return {"submission": _serialize_submission(submission, logistics)}
 
 
 @router.get("/rsvp/{token}")
@@ -169,7 +188,8 @@ def get_own_rsvp(token: str, db: Session = Depends(get_db)):
             ],
             "rsvpDeadline": _rsvp_deadline(inv, content).isoformat(),
         }
-    return {"submission": _serialize_submission(submission), "context": context}
+    logistics = db.query(RsvpLogistics).filter(RsvpLogistics.submission_id == submission.id).first()
+    return {"submission": _serialize_submission(submission, logistics), "context": context}
 
 
 @router.put("/rsvp/{token}")
@@ -203,9 +223,17 @@ def edit_own_rsvp(token: str, body: RsvpSubmit, db: Session = Depends(get_db)):
     submission.attendee_count = body.attendeeCount
     submission.attendance_json = json.dumps([row.model_dump() for row in body.attendance])
     submission.message = body.message.strip()[:500]
+    logistics = db.query(RsvpLogistics).filter(RsvpLogistics.submission_id == submission.id).first()
+    if logistics is None:
+        logistics = RsvpLogistics(submission_id=submission.id)
+        db.add(logistics)
+    logistics.meal_preference = body.mealPreference
+    logistics.accommodation_needed = body.accommodationNeeded
+    logistics.transport_needed = body.transportNeeded
+    logistics.notes = body.logisticsNotes.strip()[:200]
     db.commit()
     db.refresh(submission)
-    return {"submission": _serialize_submission(submission)}
+    return {"submission": _serialize_submission(submission, logistics)}
 
 
 class ReportBody(BaseModel):
@@ -226,7 +254,93 @@ def report_invitation(slug: str, body: ReportBody, db: Session = Depends(get_db)
     return {"ok": True}
 
 
-def _serialize_submission(submission: RsvpSubmission) -> dict:
+@router.get("/{slug}/wishes")
+def list_wishes(slug: str, password: str | None = None, db: Session = Depends(get_db)):
+    """Public digital guestbook wishes (non-PII message + display name only)."""
+    inv = _published_invitation(db, slug)
+    _check_password(inv, password)
+    content = json.loads(inv.content_json)
+    if not content.get("wishesEnabled", True):
+        return {"wishes": []}
+    rows = (
+        db.query(RsvpSubmission)
+        .filter(RsvpSubmission.invitation_id == inv.id, RsvpSubmission.message != "")
+        .order_by(RsvpSubmission.submitted_at.desc())
+        .limit(40)
+        .all()
+    )
+    return {
+        "wishes": [
+            {
+                "name": (r.representative_name or "Well-wisher").strip(),
+                "message": r.message,
+                "submittedAt": r.submitted_at.isoformat(),
+            }
+            for r in rows
+            if r.message.strip()
+        ]
+    }
+
+
+@router.get("/{slug}/og.png")
+def og_image(slug: str, db: Session = Depends(get_db)):
+    """Generate a 1200x630 Open Graph PNG for WhatsApp/social link previews (FR-SHARE-001)."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    inv = _published_invitation(db, slug)
+    content = json.loads(inv.content_json)
+    is_private = bool(inv.password_hash)
+
+    bg_hex = "#fdfbf6"
+    accent_hex = "#5c1a20"
+    ink_hex = "#1f1a14"
+    gold_hex = "#c99a3c"
+
+    img = Image.new("RGB", (1200, 630), bg_hex)
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([28, 28, 1172, 602], outline=gold_hex, width=3)
+    draw.rectangle([42, 42, 1158, 588], outline=accent_hex, width=1)
+
+    font_path = os.path.join(
+        os.path.dirname(os.path.dirname(__file__)), "fonts", "NotoSansTamil-Regular.ttf"
+    )
+    try:
+        font_lg = ImageFont.truetype(font_path, 54)
+        font_md = ImageFont.truetype(font_path, 30)
+        font_sm = ImageFont.truetype(font_path, 22)
+    except OSError:
+        font_lg = ImageFont.load_default()
+        font_md = font_lg
+        font_sm = font_lg
+
+    if is_private:
+        headline = "Private Invitation"
+        sub = "Open the link and enter the host password to view details"
+        kicker = "INVITESTUDIO"
+    else:
+        names = content.get("names") or {}
+        headline = (names.get("en") or inv.title or "You're Invited")[:48]
+        ceremonies = content.get("ceremonies") or []
+        first_date = ceremonies[0].get("date", "") if ceremonies else ""
+        kicker = f"INVITESTUDIO · {inv.category.replace('-', ' ').upper()}"
+        sub = (inv.title or "")[:64] + (f" · {first_date}" if first_date else "")
+
+    draw.text((88, 110), kicker, fill=accent_hex, font=font_sm)
+    draw.text((88, 210), headline, fill=ink_hex, font=font_lg)
+    if sub:
+        draw.text((88, 305), sub, fill="#4a3f2f", font=font_md)
+    draw.text((88, 515), "Tap to open invitation & RSVP", fill=accent_hex, font=font_sm)
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return Response(
+        content=buf.getvalue(),
+        media_type="image/png",
+        headers={"Cache-Control": "public, max-age=300"},
+    )
+
+
+def _serialize_submission(submission: RsvpSubmission, logistics: RsvpLogistics | None = None) -> dict:
     return {
         "id": submission.id,
         "token": submission.token,
@@ -236,6 +350,10 @@ def _serialize_submission(submission: RsvpSubmission) -> dict:
         "attendeeCount": submission.attendee_count,
         "attendance": json.loads(submission.attendance_json or "[]"),
         "message": submission.message,
+        "mealPreference": logistics.meal_preference if logistics else "no-preference",
+        "accommodationNeeded": logistics.accommodation_needed if logistics else False,
+        "transportNeeded": logistics.transport_needed if logistics else False,
+        "logisticsNotes": logistics.notes if logistics else "",
         "submittedAt": submission.submitted_at.isoformat(),
         "updatedAt": submission.updated_at.isoformat(),
     }

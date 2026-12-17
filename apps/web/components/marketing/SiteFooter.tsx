@@ -41,7 +41,8 @@ export function SiteFooter() {
 
           <nav className="grid grid-cols-2 gap-x-12 gap-y-2 text-sm sm:grid-cols-3" aria-label="Footer">
             {[
-              { href: "/templates", label: "Templates" },
+              { href: "/features", label: "Features" },
+              { href: "/showcase", label: "Design showcase" },
               { href: "/how-it-works", label: "How it works" },
               { href: "/pricing", label: "Pricing" },
               { href: "/faq", label: "FAQ" },

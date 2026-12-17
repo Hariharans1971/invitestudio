@@ -13,7 +13,7 @@ test.beforeAll(async () => {
   setup = await apiSetup(`a11y-${Date.now()}@example.com`);
 });
 
-const routes = ["/", "/templates", "/pricing", "/faq", "/legal", "/auth", "/create"];
+const routes = ["/", "/features", "/showcase", "/how-it-works", "/pricing", "/faq", "/support", "/legal", "/auth"];
 
 for (const route of routes) {
   test(`axe: ${route} has no serious/critical violations`, async ({ page }) => {

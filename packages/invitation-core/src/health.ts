@@ -69,6 +69,11 @@ export function runHealthCheck(
       add("HC-03", "blocking", "This ceremony is missing a date", `${base}.date`);
     } else if (cer.date < opts.todayIso) {
       add("HC-05", "blocking", "Ceremony date is in the past", `${base}.date`);
+    } else {
+      const daysAhead = (new Date(`${cer.date}T00:00:00Z`).getTime() - new Date(`${opts.todayIso}T00:00:00Z`).getTime()) / 86_400_000;
+      if (daysAhead > 548) {
+        add("HC-17", "warning", "Ceremony date is more than 18 months ahead", `${base}.date`);
+      }
     }
     if (!TIME_RE.test(cer.startTime) || !TIME_RE.test(cer.endTime)) {
       add("HC-03", "blocking", "This ceremony is missing a start or end time", `${base}.startTime`);
@@ -95,6 +100,8 @@ export function runHealthCheck(
         // HC-08 map link
         if (isBlank(venue.mapLink)) {
           add("HC-08", "warning", "Add a Google Maps link for this venue", `venues.find(id=${venue.id}).mapLink`);
+        } else if (!/^https?:\/\//i.test(venue.mapLink.trim())) {
+          add("HC-08", "warning", "Map link should start with https://", `venues.find(id=${venue.id}).mapLink`);
         }
       }
     }
@@ -130,6 +137,16 @@ export function runHealthCheck(
     }
   };
   checkBilingual(content.names, "names");
+  content.ceremonies.forEach((c, i) => checkBilingual(c.name, `ceremonies[${i}].name`));
+  content.venues.forEach((v) => checkBilingual(v.name, `venues.find(id=${v.id}).name`));
+
+  // HC-10 long-text overflow suggestion
+  if (
+    normalizeText(content.names.en).length > 64 ||
+    normalizeText(content.names.ta).length > 64
+  ) {
+    add("HC-10", "suggestion", "Long names may wrap across multiple lines on 320px phones", "names");
+  }
 
   // HC-12/HC-13 photos
   if (content.photos.length > MAX_PHOTOS) {

@@ -61,13 +61,20 @@ def create_order(body: CreateOrder, user: User = Depends(require_user), db: Sess
     if existing_entitlement is not None:
         raise HTTPException(status_code=409, detail="This invitation is already published — manage it in your dashboard")
 
-    # FR-ORD-003: at most one OPEN order per draft; resume it
+    provider = get_provider()
+
+    # FR-ORD-003: at most one OPEN order per draft for the active provider; resume it
     open_order = (
         db.query(Order)
         .filter(Order.invitation_id == inv.id, Order.status == "open")
         .order_by(Order.created_at.desc())
         .first()
     )
+    if open_order is not None and open_order.provider != provider.name:
+        open_order.status = "expired"
+        db.commit()
+        open_order = None
+
     if open_order is not None:
         order = open_order
     else:
@@ -78,7 +85,7 @@ def create_order(body: CreateOrder, user: User = Depends(require_user), db: Sess
             invitation_id=inv.id,
             amount_paise=settings.price_paise,  # server-authoritative snapshot (CBR-01)
             currency=settings.currency,
-            provider=get_provider().name,
+            provider=provider.name,
             draft_revision=inv.updated_at.isoformat() if inv.updated_at else "",
         )
         db.add(order)
@@ -336,7 +343,7 @@ def _ensure_invoice(db: Session, order: Order, entitlement: Entitlement) -> dict
     """One logical invoice per entitlement (FR-INV-007). Failure never blocks payment/publish (FR-INV-006)."""
     invoice = db.query(Invoice).filter(Invoice.entitlement_id == entitlement.id).first()
     if invoice is not None and invoice.status == "generated":
-        return {"reference": invoice.reference, "version": invoice.version, "status": "generated"}
+        return {"id": invoice.id, "reference": invoice.reference, "version": invoice.version, "status": "generated"}
 
     user = db.query(User).filter(User.id == order.owner_id).first()
     inv = db.query(Invitation).filter(Invitation.id == order.invitation_id).first()
@@ -375,7 +382,7 @@ def _ensure_invoice(db: Session, order: Order, entitlement: Entitlement) -> dict
             invoice.status = "generated"
             invoice.storage_key = key
         db.commit()
-        return {"reference": invoice.reference, "version": invoice.version, "status": "generated"}
+        return {"id": invoice.id, "reference": invoice.reference, "version": invoice.version, "status": "generated"}
     except Exception as exc:  # FR-INV-006: generation failure must not invalidate payment
         db.rollback()
         if invoice is None:
@@ -386,7 +393,7 @@ def _ensure_invoice(db: Session, order: Order, entitlement: Entitlement) -> dict
             invoice.status = "generation_failed"
         db.commit()
         print(f"[invoice] generation failed for order {order.id}: {exc}")
-        return {"reference": invoice.reference, "version": invoice.version, "status": "generation_failed"}
+        return {"id": invoice.id, "reference": invoice.reference, "version": invoice.version, "status": "generation_failed"}
 
 
 @router.get("/orders")

@@ -1,17 +1,19 @@
 /** Typed API client for the InviteStudio backend. */
 
 /**
- * Browser calls are same-origin (next.config rewrites /api/* to the backend).
+ * Browser calls MUST stay same-origin (/api/* via Next.js rewrites) so the
+ * HttpOnly session cookie is first-party and works reliably across environments.
  * Server components must use an absolute URL — relative fetch() fails server-side.
  */
 const BASE =
   typeof window === "undefined"
-    ? (process.env.API_BASE_URL_INTERNAL ?? "http://localhost:8000")
-    : (process.env.NEXT_PUBLIC_API_BASE_URL ?? "");
+    ? (process.env.API_BASE_URL_INTERNAL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000")
+    : "";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     credentials: "include",
+    cache: "no-store",
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     ...init,
   });
@@ -38,6 +40,8 @@ export interface TemplateSummary {
   id: string;
   name: string;
   category: string;
+  designSystem?: "tamil-heritage" | "modern-editorial" | "joyful-celebrations" | "royal-luxury";
+  format?: "portrait" | "landscape" | "square" | "suite";
   description: string;
   layout: string;
   photoSlots: string[];
@@ -120,10 +124,22 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ email, password }),
     }),
-  me: () => request<{ ok: boolean; user: User | null }>("/api/auth/me"),
+  me: () => request<{ ok: boolean; user: User | null; reason?: string | null }>("/api/auth/me"),
   logout: () => request<{ ok: boolean; user: null }>("/api/auth/logout", { method: "POST" }),
+  forgotPassword: (email: string) =>
+    request<{ ok: boolean; message: string }>("/api/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+  resetPassword: (email: string, code: string, newPassword: string) =>
+    request<{ ok: boolean; user: User }>("/api/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify({ email, code, new_password: newPassword }),
+    }),
 
   // templates
+  showcaseTemplates: () =>
+    request<{ templates: TemplateSummary[] }>("/api/templates/showcase"),
   templates: (category?: string) =>
     request<{ templates: TemplateSummary[] }>(`/api/templates${category ? `?category=${category}` : ""}`),
   template: (id: string) => request<{ template: TemplateSummary }>(`/api/templates/${id}`),
@@ -189,7 +205,7 @@ export const api = {
       body: JSON.stringify({ order_id: orderId, outcome }),
     }),
   verifyPayment: (orderId: string) =>
-    request<{ status: string; order?: OrderInfo; invoice?: { reference: string; status: string } }>(
+    request<{ status: string; order?: OrderInfo; invoice?: { id?: string; reference: string; status: string } }>(
       "/api/commerce/verify",
       { method: "POST", body: JSON.stringify({ order_id: orderId }) },
     ),
@@ -200,7 +216,7 @@ export const api = {
     razorpay_payment_id: string;
     razorpay_signature: string;
   }) =>
-    request<{ status: string; order?: OrderInfo; invoice?: { reference: string; status: string } }>(
+    request<{ status: string; order?: OrderInfo; invoice?: { id?: string; reference: string; status: string } }>(
       "/api/commerce/confirm",
       { method: "POST", body: JSON.stringify(payload) },
     ),
@@ -221,6 +237,9 @@ export const api = {
       submissionCount: number;
       totalAttendees: number;
       perCeremony: Record<string, number>;
+      mealSummary?: Record<string, number>;
+      accommodationCount?: number;
+      transportCount?: number;
       submissions: Array<{
         id: string;
         mode: string;
@@ -228,21 +247,65 @@ export const api = {
         attendeeCount: number;
         attendance: Array<{ ceremonyId: string; count: number }>;
         message: string;
+        mealPreference?: string;
+        accommodationNeeded?: boolean;
+        transportNeeded?: boolean;
+        logisticsNotes?: string;
         submittedAt: string;
         possibleDuplicate: boolean;
       }>;
     }>(`/api/dashboard/invitations/${id}/responses`),
   responsesCsvUrl: (id: string) => `${BASE}/api/dashboard/invitations/${id}/responses.csv`,
+  tasks: (id: string) =>
+    request<{ tasks: Array<{ id: string; title: string; category: string; done: boolean }> }>(
+      `/api/dashboard/invitations/${id}/tasks`,
+    ),
+  createTask: (id: string, title: string, category = "general") =>
+    request<{ task: { id: string; title: string; category: string; done: boolean } }>(
+      `/api/dashboard/invitations/${id}/tasks`,
+      { method: "POST", body: JSON.stringify({ title, category }) },
+    ),
+  patchTask: (id: string, taskId: string, body: { done?: boolean; title?: string }) =>
+    request<{ task: { id: string; title: string; category: string; done: boolean } }>(
+      `/api/dashboard/invitations/${id}/tasks/${taskId}`,
+      { method: "PATCH", body: JSON.stringify(body) },
+    ),
+  deleteTask: (id: string, taskId: string) =>
+    request<{ ok: boolean }>(`/api/dashboard/invitations/${id}/tasks/${taskId}`, { method: "DELETE" }),
 
   // guest
   guestInvitation: (slug: string, password?: string) =>
     request<{ invitation: GuestInvitation }>(`/api/guest/${slug}${password ? `?password=${encodeURIComponent(password)}` : ""}`),
+  guestWishes: (slug: string, password?: string) =>
+    request<{ wishes: Array<{ name: string; message: string; submittedAt: string }> }>(
+      `/api/guest/${slug}/wishes${password ? `?password=${encodeURIComponent(password)}` : ""}`,
+    ),
   submitRsvp: (slug: string, body: RsvpBody) =>
     request<{ submission: RsvpSubmissionPublic }>(`/api/guest/${slug}/rsvp`, { method: "POST", body: JSON.stringify(body) }),
   getRsvp: (token: string) =>
     request<{ submission: RsvpSubmissionPublic; context?: RsvpTokenContext }>(`/api/guest/rsvp/${token}`),
   editRsvp: (token: string, body: RsvpBody) =>
     request<{ submission: RsvpSubmissionPublic }>(`/api/guest/rsvp/${token}`, { method: "PUT", body: JSON.stringify(body) }),
+
+  // AI Cultural Assistant (Phase 16)
+  assistSuggest: (payload: {
+    category: string;
+    names_en: string;
+    names_ta: string;
+    tone: "traditional" | "warm" | "editorial" | "festive";
+    ceremony_names: string[];
+  }) =>
+    request<{
+      suggestion: {
+        source: string;
+        titleSuggestion: string;
+        greeting: { en: string; ta: string };
+        familyLineSuggestion: { en: string; ta: string };
+        proofreadNotes: string[];
+        recommendedTone: string;
+        requiresUserReview: boolean;
+      };
+    }>("/api/assist/suggest", { method: "POST", body: JSON.stringify(payload) }),
 
   // admin (FR-ADM-001..010)
   adminOverview: () =>
@@ -300,6 +363,10 @@ export interface RsvpBody {
   attendance: Array<{ ceremonyId: string; count: number }>;
   message: string;
   password?: string;
+  mealPreference?: "vegetarian" | "vegan" | "non-veg" | "jain" | "no-preference";
+  accommodationNeeded?: boolean;
+  transportNeeded?: boolean;
+  logisticsNotes?: string;
 }
 
 export interface RsvpTokenContext {
@@ -319,6 +386,10 @@ export interface RsvpSubmissionPublic {
   attendeeCount: number;
   attendance: Array<{ ceremonyId: string; count: number }>;
   message: string;
+  mealPreference?: string;
+  accommodationNeeded?: boolean;
+  transportNeeded?: boolean;
+  logisticsNotes?: string;
   submittedAt: string;
   updatedAt: string;
 }

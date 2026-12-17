@@ -191,3 +191,86 @@ def test_unpublished_invitation_returns_gone():
 
     g = TestClient(app)
     assert g.get(f"/api/guest/{slug}").status_code == 410
+
+
+def test_og_image_and_guest_wishes_non_pii():
+    c = auth_client("rsvp8@example.com")
+    inv = create_published_ready_invitation(c)
+    slug = _publish(c, inv)
+
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    g = TestClient(app)
+    og = g.get(f"/api/guest/{slug}/og.png")
+    assert og.status_code == 200
+    assert og.headers["content-type"] == "image/png"
+    assert og.content[:4] == b"\x89PNG"
+
+    g.post(f"/api/guest/{slug}/rsvp", json={
+        "mode": "family",
+        "representativeName": "Sundaram Family",
+        "memberNames": ["Sundaram", "Meenakshi"],
+        "attendeeCount": 2,
+        "attendance": [{"ceremonyId": "c1", "count": 2}],
+        "message": "Wishing you both lifelong happiness!",
+    })
+    wishes = g.get(f"/api/guest/{slug}/wishes")
+    assert wishes.status_code == 200
+    items = wishes.json()["wishes"]
+    assert len(items) == 1
+    assert items[0]["name"] == "Sundaram Family"
+    assert items[0]["message"] == "Wishing you both lifelong happiness!"
+    assert "token" not in items[0]
+    assert "attendeeCount" not in items[0]
+
+
+def test_rsvp_logistics_and_host_checklist():
+    host = auth_client("rsvp9@example.com")
+    other = auth_client("rsvp_other@example.com")
+    inv = create_published_ready_invitation(host)
+    slug = _publish(host, inv)
+
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    guest = TestClient(app)
+    res = guest.post(f"/api/guest/{slug}/rsvp", json={
+        "mode": "family",
+        "representativeName": "Kalyani Family",
+        "memberNames": ["Kalyani", "Prakash"],
+        "attendeeCount": 3,
+        "attendance": [{"ceremonyId": "c1", "count": 3}],
+        "message": "Excited to join!",
+        "mealPreference": "vegetarian",
+        "accommodationNeeded": True,
+        "transportNeeded": False,
+        "logisticsNotes": "Arriving Friday night",
+    })
+    assert res.status_code == 200
+    sub = res.json()["submission"]
+    assert sub["mealPreference"] == "vegetarian"
+    assert sub["accommodationNeeded"] is True
+    assert sub["transportNeeded"] is False
+    assert sub["logisticsNotes"] == "Arriving Friday night"
+
+    # Dashboard responses aggregate catering & stay/transport counts + CSV columns
+    dash = host.get(f"/api/dashboard/invitations/{inv['id']}/responses").json()
+    assert dash["mealSummary"]["vegetarian"] == 3
+    assert dash["accommodationCount"] == 3
+    assert dash["transportCount"] == 0
+    assert dash["submissions"][0]["mealPreference"] == "vegetarian"
+
+    csv_res = host.get(f"/api/dashboard/invitations/{inv['id']}/responses.csv")
+    assert csv_res.status_code == 200
+    assert "Meal preference" in csv_res.text
+    assert "vegetarian" in csv_res.text
+
+    # Host event checklist CRUD + tenant isolation
+    created = host.post(f"/api/dashboard/invitations/{inv['id']}/tasks", json={"title": "Book nadhaswaram", "category": "rituals"})
+    assert created.status_code == 200
+    task_id = created.json()["task"]["id"]
+    assert other.get(f"/api/dashboard/invitations/{inv['id']}/tasks").status_code == 404
+    assert host.patch(f"/api/dashboard/invitations/{inv['id']}/tasks/{task_id}", json={"done": True}).json()["task"]["done"] is True
+    assert len(host.get(f"/api/dashboard/invitations/{inv['id']}/tasks").json()["tasks"]) == 1
+    assert host.delete(f"/api/dashboard/invitations/{inv['id']}/tasks/{task_id}").status_code == 200

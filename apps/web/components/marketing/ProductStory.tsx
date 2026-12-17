@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Kolam } from "./Kolam";
 import { CardCorners, CardDivider } from "@/components/card/CardOrnament";
 import { TiltCard } from "@/components/card/CardAtmosphere";
+import { GetStartedLink } from "./GetStartedLink";
 
 const DEMO_PALETTES = [
   { id: "paper", name: "Ivory & Maroon", bg: "#f8f3e9", fg: "#1f1a14", accent: "#5c1a20", border: "#c99a3c" },
@@ -175,9 +176,9 @@ export function ProductStory({ chapter }: { chapter: "invitation" | "customise" 
             full studio, add your ceremonies, venues, photos and Tamil wording — then run the health
             check before sharing.
           </p>
-          <Link href="/create" className="atelier-link">
-            Enter the invitation studio →
-          </Link>
+          <GetStartedLink next="/create" authenticatedHref="/create" className="atelier-link">
+            Get started in the studio →
+          </GetStartedLink>
         </div>
 
         <TiltCard intensity={5}>

@@ -157,7 +157,46 @@ async function tryDriveRazorpayModal(page) {
     note('no-mobile-overlay');
   }
 
-  // Step 2: select the "Cards" payment method.
+  // Step 2: select Netbanking (test-mode bank simulator gives deterministic Success/Failure buttons
+  // without international BIN blocks or headless OTP delays) and complete the real Razorpay test payment.
+  const nbTab = frame.getByText('Netbanking', { exact: true }).first();
+  if ((await nbTab.count()) > 0) {
+    await safeClick(nbTab, 'select-netbanking');
+    await page.waitForTimeout(2_500);
+    const bankOption = frame.getByText(/HDFC|ICICI|State Bank|SBI|Axis|Kotak/i).first();
+    if ((await bankOption.count()) > 0) {
+      const popupPromise = page.context().waitForEvent('page', { timeout: 15_000 }).catch(() => null);
+      await safeClick(bankOption, 'select-bank');
+      await page.waitForTimeout(1_500);
+      const payNow = frame.locator('button:has-text("Pay"), button:has-text("Continue")').last();
+      if ((await payNow.count()) > 0 && (await payNow.isVisible().catch(() => false))) {
+        await safeClick(payNow, 'netbanking-pay');
+      }
+      const popup = await popupPromise;
+      if (popup) {
+        await popup.waitForLoadState('domcontentloaded', { timeout: 15_000 }).catch(() => {});
+        const successBtn = popup.getByRole('button', { name: /success/i }).first();
+        await successBtn.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {});
+        if ((await successBtn.count()) > 0) {
+          await successBtn.click({ timeout: 5_000 }).catch(() => {});
+          note('netbanking-popup-success');
+          return { opened: true, driven: true, steps };
+        }
+      }
+      // Also check if bank simulator rendered inside an iframe instead of a popup
+      await page.waitForTimeout(3_000);
+      for (const f of page.frames()) {
+        const successBtn = f.getByRole('button', { name: /success/i }).first();
+        if ((await successBtn.count().catch(() => 0)) > 0 && (await successBtn.isVisible().catch(() => false))) {
+          await successBtn.click({ timeout: 5_000 }).catch(() => {});
+          note('netbanking-frame-success');
+          return { opened: true, driven: true, steps };
+        }
+      }
+    }
+  }
+
+  // Fallback: Cards flow with Indian domestic Visa test card
   const cardInputSelectors = [
     'input[name="card_number"]',
     '#card_number',
@@ -187,15 +226,15 @@ async function tryDriveRazorpayModal(page) {
   }
   if (!cardInput) return { opened: true, driven: false, steps };
 
-  // Step 3: fill the test card.
-  await cardInput.fill('4111111111111111', { timeout: 5_000 });
+  // Step 3: fill the Indian domestic Visa test card (4111... is international and rejected with HTTP 400).
+  await cardInput.fill('4100280000001007', { timeout: 5_000 });
   note('card-number');
   const singleExp = frame.locator('input[name="expiry"], #expiry, #card-exp, input[autocomplete="cc-exp"]').first();
   if ((await singleExp.count()) > 0 && (await singleExp.isVisible().catch(() => false))) {
-    await singleExp.fill('12/28', { timeout: 3_000 }).catch(() => {});
+    await singleExp.fill('12/30', { timeout: 3_000 }).catch(() => {});
   } else {
     await frame.locator('input[name="exp_month"], #exp-month, #card-exp-month, input[autocomplete="cc-exp-month"]').first().fill('12', { timeout: 3_000 }).catch(() => {});
-    await frame.locator('input[name="exp_year"], #exp-year, #card-exp-year, input[autocomplete="cc-exp-year"]').first().fill('28', { timeout: 3_000 }).catch(() => {});
+    await frame.locator('input[name="exp_year"], #exp-year, #card-exp-year, input[autocomplete="cc-exp-year"]').first().fill('30', { timeout: 3_000 }).catch(() => {});
   }
   await frame.locator('input[name="cvv"], #cvv, #card-cvv, input[autocomplete="cc-csc"], input[type="password"]').first().fill('123', { timeout: 3_000 }).catch(() => {});
   // Name + email fields on the card form (Razorpay may require them).
@@ -216,15 +255,34 @@ async function tryDriveRazorpayModal(page) {
   const maybeLater = frame.locator('button:has-text("Maybe later")').first();
   if ((await maybeLater.count()) > 0 && (await maybeLater.isVisible().catch(() => false))) {
     await safeClick(maybeLater, 'decline-save-card');
-    await page.waitForTimeout(2_000);
+    await page.waitForTimeout(3_000);
+  }
+  // Native OTP / ACS test-mode challenge inside Razorpay modal
+  for (let i = 0; i < 15; i++) {
+    const otpInput = frame
+      .locator('input[name*="otp" i], input[placeholder*="otp" i], input[aria-label*="otp" i], input[inputmode="numeric"]')
+      .first();
+    if ((await otpInput.count().catch(() => 0)) > 0 && (await otpInput.isVisible().catch(() => false))) {
+      await otpInput.fill('123456', { timeout: 3_000 }).catch(() => {});
+      note('otp-entered');
+      const verifyBtn = frame.locator('button:has-text("Verify"), button:has-text("Submit"), button:has-text("Pay"), button[type="submit"]').last();
+      if ((await verifyBtn.count().catch(() => 0)) > 0) {
+        await safeClick(verifyBtn, 'otp-submit', 5_000);
+      }
+      break;
+    }
+    const successBtn = frame.getByRole('button', { name: /success/i }).first();
+    if ((await successBtn.count().catch(() => 0)) > 0 && (await successBtn.isVisible().catch(() => false))) {
+      await safeClick(successBtn, 'acs-success', 5_000);
+      break;
+    }
+    await page.waitForTimeout(1_000);
   }
   const submit = frame
     .locator('#submit-btn, button[type="submit"], button:has-text("Pay ₹99"), button:has-text("Pay"), button:has-text("Proceed")')
     .last();
-  if ((await submit.count()) > 0) {
-    await safeClick(submit, 'submit', 8_000);
-  } else {
-    note('no-submit-button-found');
+  if ((await submit.count().catch(() => 0)) > 0 && (await submit.isVisible().catch(() => false))) {
+    await safeClick(submit, 'submit', 5_000);
   }
   return { opened: true, driven: true, steps };
 }

@@ -1,6 +1,7 @@
 """Authentication: email + password + signed session cookies + ownership helpers (NFR-SEC-001/002)."""
 import base64
 import hashlib
+import hmac
 import os
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -18,6 +19,42 @@ SESSION_COOKIE = "is_session"
 def utcnow() -> datetime:
     """Naive UTC consistent with model defaults (SQLite compatibility)."""
     return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def is_https_request(request: Request | None) -> bool:
+    """Determine whether the current request arrived over TLS (direct or proxied)."""
+    settings = get_settings()
+    if settings.cookie_secure is not None:
+        return settings.cookie_secure
+    if request is None:
+        return False
+    proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    if proto:
+        return proto == "https"
+    return request.url.scheme == "https"
+
+
+def _session_sig(session_id: str) -> str:
+    secret = get_settings().secret.encode("utf-8")
+    return hmac.new(secret, session_id.encode("utf-8"), hashlib.sha256).hexdigest()[:24]
+
+
+def sign_session_id(session_id: str) -> str:
+    """Return an HMAC-signed cookie value `<session_id>.<sig>`."""
+    return f"{session_id}.{_session_sig(session_id)}"
+
+
+def verify_signed_session(cookie_value: str) -> str | None:
+    """Verify cookie HMAC signature and return the underlying session_id, or None."""
+    if not cookie_value or "." not in cookie_value:
+        return None
+    session_id, sig = cookie_value.rsplit(".", 1)
+    if not session_id or not sig:
+        return None
+    expected = _session_sig(session_id)
+    if not secrets.compare_digest(sig, expected):
+        return None
+    return session_id
 
 
 def hash_password(password: str) -> str:
@@ -71,12 +108,14 @@ def create_user(db: Session, email: str, password: str, name: str = "") -> User:
     return user
 
 
-def start_session(response: Response, db: Session, user: User) -> None:
+def start_session(
+    response: Response, db: Session, user: User, request: Request | None = None
+) -> None:
     settings = get_settings()
-    token_id = secrets.token_urlsafe(32)
+    session_id = secrets.token_urlsafe(24)
     db.add(
         SessionModel(
-            id=token_id,
+            id=session_id,
             user_id=user.id,
             expires_at=utcnow() + timedelta(seconds=settings.session_max_age_seconds),
         )
@@ -84,31 +123,64 @@ def start_session(response: Response, db: Session, user: User) -> None:
     db.commit()
     response.set_cookie(
         SESSION_COOKIE,
-        token_id,
+        sign_session_id(session_id),
         max_age=settings.session_max_age_seconds,
         httponly=True,
         samesite="lax",
-        secure=False,  # localhost dev; set True behind TLS in production
+        secure=is_https_request(request),
         path="/",
     )
 
 
+def clear_session_cookie(response: Response, request: Request | None = None) -> None:
+    response.delete_cookie(
+        SESSION_COOKIE,
+        path="/",
+        samesite="lax",
+        secure=is_https_request(request),
+        httponly=True,
+    )
+
+
 def end_session(response: Response, request: Request, db: Session) -> None:
-    token = request.cookies.get(SESSION_COOKIE)
-    if token:
-        db.query(SessionModel).filter(SessionModel.id == token).delete()
+    raw = request.cookies.get(SESSION_COOKIE)
+    if raw:
+        session_id = verify_signed_session(raw)
+        if session_id:
+            db.query(SessionModel).filter(SessionModel.id == session_id).delete()
+            db.commit()
+    clear_session_cookie(response, request)
+
+
+def revoke_user_sessions(db: Session, user_id: str) -> None:
+    db.query(SessionModel).filter(SessionModel.user_id == user_id).delete()
+    db.commit()
+
+
+def get_session_status(request: Request, db: Session) -> tuple[User | None, str | None]:
+    """Resolve current user and optional failure reason ('invalid_session' | 'session_expired')."""
+    raw = request.cookies.get(SESSION_COOKIE)
+    if not raw:
+        return None, None
+    session_id = verify_signed_session(raw)
+    if not session_id:
+        return None, "invalid_session"
+    session = db.query(SessionModel).filter(SessionModel.id == session_id).first()
+    if session is None:
+        return None, "invalid_session"
+    if session.expires_at < utcnow():
+        db.delete(session)
         db.commit()
-    response.delete_cookie(SESSION_COOKIE, path="/")
+        return None, "session_expired"
+    user = db.query(User).filter(User.id == session.user_id).first()
+    if user is None:
+        return None, "invalid_session"
+    return user, None
 
 
 def get_current_user(request: Request, db: Session = Depends(get_db)) -> User | None:
-    token = request.cookies.get(SESSION_COOKIE)
-    if not token:
-        return None
-    session = db.query(SessionModel).filter(SessionModel.id == token).first()
-    if session is None or session.expires_at < utcnow():
-        return None
-    return db.query(User).filter(User.id == session.user_id).first()
+    user, _ = get_session_status(request, db)
+    return user
 
 
 def require_user(request: Request, db: Session = Depends(get_db)) -> User:

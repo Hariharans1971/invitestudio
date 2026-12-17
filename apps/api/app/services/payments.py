@@ -167,6 +167,13 @@ class RazorpayProvider:
                 f"Order amount {order.amount_paise} paise is below the provider minimum "
                 f"({MIN_ORDER_AMOUNT_PAISE} paise); check INVITESTUDIO_PRICE_PAISE"
             )
+        if order.provider_order_id and order.provider == self.name:
+            return {
+                "provider_order_id": order.provider_order_id,
+                "key_id": self.settings.razorpay_key_id,
+                "amount_paise": order.amount_paise,
+                "currency": order.currency,
+            }
         resp = self._request(
             "POST",
             "/v1/orders",

@@ -4,7 +4,28 @@
  * health check and guest rendering (FR-EDIT-002).
  */
 
-export const EVENT_CATEGORIES = ["wedding", "engagement", "birthday", "housewarming"] as const;
+export const EVENT_CATEGORIES = [
+  "wedding",
+  "engagement",
+  "birthday",
+  "anniversary",
+  "housewarming",
+  "baby-shower",
+  "naming-ceremony",
+  "ear-piercing",
+  "half-saree",
+  "reception",
+  "religious",
+  "festival",
+  "retirement",
+  "graduation",
+  "college",
+  "corporate",
+  "inauguration",
+  "reunion",
+  "conference",
+  "sports",
+] as const;
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 
 export const MAX_CEREMONIES = 6;

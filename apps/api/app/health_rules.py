@@ -65,6 +65,10 @@ def run_health_check(content: dict, today: date | None = None) -> dict:
             add("HC-03", "blocking", "This ceremony is missing a date", f"{base}.date")
         elif cer_date < today_iso:
             add("HC-05", "blocking", "Ceremony date is in the past", f"{base}.date")
+        else:
+            y, mo, d = (int(x) for x in cer_date.split("-"))
+            if (date(y, mo, d) - today).days > 548:
+                add("HC-17", "warning", "Ceremony date is more than 18 months ahead", f"{base}.date")
         start = cer.get("startTime") or ""
         end = cer.get("endTime") or ""
         if not TIME_RE.match(start) or not TIME_RE.match(end):
@@ -85,8 +89,11 @@ def run_health_check(content: dict, today: date | None = None) -> dict:
                     add("HC-04", "blocking", "Venue name is missing", f"venues.find(id={venue_id}).name")
                 if _is_blank(venue.get("address")):
                     add("HC-04", "blocking", "Venue address is missing", f"venues.find(id={venue_id}).address")
-                if _is_blank(venue.get("mapLink")):
+                map_link = (venue.get("mapLink") or "").strip()
+                if not map_link:
                     add("HC-08", "warning", "Add a Google Maps link for this venue", f"venues.find(id={venue_id}).mapLink")
+                elif not re.match(r"^https?://", map_link, re.IGNORECASE):
+                    add("HC-08", "warning", "Map link should start with https://", f"venues.find(id={venue_id}).mapLink")
 
     # HC-07 overlaps (warning only)
     valid = [
@@ -109,6 +116,25 @@ def run_health_check(content: dict, today: date | None = None) -> dict:
         w, h = photo.get("widthPx") or 0, photo.get("heightPx") or 0
         if w > 8000 or w * h > 40_000_000:
             add("HC-13", "warning", "Photo is very large; it may load slowly on mobile", f"photos[{i}]")
+
+    # HC-09 bilingual missing translations + HC-10 long names
+    def _check_bilingual(text_obj: dict, path: str) -> None:
+        if len(langs) <= 1:
+            return
+        for lang in langs:
+            other = "ta" if lang == "en" else "en"
+            if _is_blank(text_obj.get(lang)) and not _is_blank(text_obj.get(other)):
+                label = "English" if lang == "en" else "Tamil"
+                add("HC-09", "warning", f"{label} text is empty at {path}", path)
+
+    _check_bilingual(names, "names")
+    for i, cer in enumerate(ceremonies):
+        _check_bilingual(cer.get("name") or {}, f"ceremonies[{i}].name")
+    for vid, venue in venues.items():
+        _check_bilingual(venue.get("name") or {}, f"venues.find(id={vid}).name")
+
+    if len((names.get("en") or "").strip()) > 64 or len((names.get("ta") or "").strip()) > 64:
+        add("HC-10", "suggestion", "Long names may wrap across multiple lines on 320px phones", "names")
 
     if content.get("wishesEnabled") and len(ceremonies) == 0:
         add("HC-14", "suggestion", "'Wishes' section is empty", "wishesEnabled")

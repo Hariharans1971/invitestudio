@@ -77,6 +77,14 @@ test.describe("customer journey (desktop)", () => {
     await page.screenshot({ path: "artifacts/atelier/checkout.png", fullPage: true });
     await page.getByRole("button", { name: /Pay ₹99 & publish/ }).click();
     await expect(page.getByRole("heading", { name: "Your invitation is live" })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("button", { name: /Copy link/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Open invitation/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Share via WhatsApp/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Download QR code/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Edit invitation/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Manage guests/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /View RSVP responses/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Return to dashboard/i })).toBeVisible();
 
     // ---- 8. Guest opens the link and submits a family RSVP ----
     const linkText = await page.locator("p").filter({ hasText: "/i/" }).first().textContent();

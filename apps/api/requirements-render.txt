@@ -1,0 +1,11 @@
+# Production dependencies for Render Python runtime (mirrors apps/api/pyproject.toml)
+fastapi>=0.115
+uvicorn[standard]>=0.34
+sqlalchemy>=2.0
+pydantic-settings>=2.7
+python-multipart>=0.0.20
+itsdangerous>=2.2
+reportlab>=4.2
+pillow>=11.0
+alembic>=1.14
+psycopg[binary]>=3.2

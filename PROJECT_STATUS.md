@@ -1,6 +1,6 @@
 # PROJECT_STATUS — InviteStudio
 
-Last updated: 2026-12-16 (Login migrated from email OTP to email + password)
+Last updated: 2026-12-17 (Auth fixes, Route-group separation, Razorpay verification, Design Systems, Catalog expansion, AI Cultural Assist, RSVP Logistics, Event Checklist)
 
 ## Completed (with evidence)
 
@@ -241,3 +241,47 @@ half-finished migration in the working tree:
   - `invitation-core` vitest: **28/28 passed**.
   - API pytest: **48/48 passed**.
   - Playwright (`a11y.spec.ts`, `atelier.spec.ts`, `journey.spec.ts`, `landing.spec.ts`, `--project=desktop`): **17/17 passed**. (Visual regression baselines in `visual.spec.ts` need `--update-snapshots` after these intentional visual upgrades.)
+
+## Multi-Phase Platform Upgrade — 2026-12-17
+
+### Completed & verified in this session
+
+1. **Authentication & Session Integrity (Phase 2)**
+   - **Root causes fixed**:
+     - `.env.example` set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` and `apps/web/lib/api.ts` baked it into client fetches, bypassing Next.js same-origin `/api/*` rewrites; cross-origin fetches with `SameSite=Lax; Secure=False` dropped `is_session` and redirected `/dashboard` back to `/auth`. Forced relative `/api/*` calls (`BASE = ""`) in browsers with `cache: "no-store"`.
+     - `is_https_request()` in `apps/api/app/security.py` now sets `Secure=True` behind TLS proxies (`X-Forwarded-Proto: https`) and matching `clear_session_cookie`.
+     - Added HMAC-SHA256 signed `is_session` tokens (`sign_session_id`/`verify_signed_session`), explicit `session_expired` vs `invalid_session` reason handling, sliding-window rate limiting (`app/rate_limit.py`), and sign-out redirect-race fix in `AuthProvider`.
+     - Added OTP-backed password recovery (`POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `/auth` Reset Password flow) revoking prior sessions.
+2. **Three-Experience Separation & Modular Cleanup (Phases 3–4)**
+   - Route groups under `apps/web/app/`: `(marketing)` (`/`, `/features`, `/showcase`, `/how-it-works`, `/pricing`, `/faq`, `/support`, `/legal`), `(auth)` (`/auth`), `(host)` (`/dashboard/*`, `/templates/*`, `/create`, `/checkout/[invitationId]`, `/admin`), and `(guest)` (`/i/[slug]`, `/i/[slug]/rsvp`, `/r/[token]`).
+   - Added Next.js `middleware.ts` session-cookie check + `<RequireAuth>` layout guard + API `require_user` gating on `/api/templates` and `/api/templates/{id}` (leaving `/api/templates/showcase` public).
+   - Extracted `EditorFields`, `DetailsPanel`, `SchedulePanel`, `VenuesPanel`, `PhotosPanel`, `AppearancePanel` out of `(host)/create/page.tsx` and added `PublishSuccessCard` (`apps/web/components/publishing/PublishSuccessCard.tsx`) with QR PNG download, WhatsApp share, copy link, open URL, invoice PDF link, edit/guests/RSVPs/dashboard actions.
+3. **Payment Integration (Phase 6)**
+   - Reused existing `provider_order_id` on open Razorpay orders, expired stale open orders on provider change, enforced `paid_unpublished` recovery without double charging, and added Checkout `prefill`.
+   - Verified `scripts/verify_razorpay_live.py` with TEST keys in git-ignored `apps/api/.env.local` (**6/6 PASS**, order `order_UD8jyHWFXQwWg3`, `amount=9900`, `currency=INR`, `status=created`).
+   - Investigated Razorpay browser `/v1/standard_checkout/payments/create/ajax` HTTP 400 (`"International cards are not supported"` on `4111111111111111`); domestic Visa test card `4100280000001007` passed card validation with 0 console/network errors and entered Razorpay OTP screen (full payment capture tested separately via mock-provider E2E).
+4. **Four Design Systems, Expanded Catalog & Studio Exports (Phases 8, 12, 13, 15, 16, 17, 19, 21, 24, 26)**
+   - Defined `DESIGN_SYSTEMS` (`tamil-heritage`, `modern-editorial`, `joyful-celebrations`, `royal-luxury`) in `packages/tokens/src/design-systems.ts` + interactive showcase at `apps/design-system/app/systems/page.tsx` (`/systems`).
+   - Expanded backend template catalog to **83 templates** across **20 occasions**, 4 design systems, and 4 formats (`apps/api/app/templates_catalog/`); fixed `celebration-01` category to `"anniversary"`; added search/filters/favourites/recently-viewed/related designs on `/templates`.
+   - Added AI Cultural Assistant (`POST /api/assist/suggest`, OpenRouter-compatible + deterministic Tamil/English fallback) with mandatory user-review modal (`CulturalAssistModal.tsx`), Health Check 2.0 (`HC-08`, `HC-09`, `HC-10`, `HC-17`), PNG/JPG/Print-PDF export (`lib/export-card.ts` + `@media print`), Open Graph PNG (`/api/guest/{slug}/og.png` + `generateMetadata`), Elder Mode + SpeechSynthesis voice playback + Digital Guestbook wishes (`/api/guest/{slug}/wishes`), optional RSVP Logistics (`rsvp_logistics` table + catering/stay/transport summary + CSV columns), and Host Event Checklist (`event_tasks` table CRUD) with Alembic migration `2c8d1a4e9f01`.
+   - Fixed mobile viewport (`320px`–`430px`) overflow caused by stacked cardstock layers and fixed-width envelope.
+
+### Verified test results (2026-12-17, after final edits)
+
+| Suite | Result |
+|---|---|
+| `invitation-core` Vitest | **29/29 passed** (`pnpm --filter @invitestudio/invitation-core test`) |
+| API Pytest | **63/63 passed** (`cd apps/api; uv run pytest -q`) |
+| Alembic migration parity | **PASS** (`alembic upgrade head` matches `create_all`, 15 tables) |
+| TypeScript (`web` + `design-system`) | **PASS** (`tsc --noEmit` exit 0 on both apps) |
+| Production builds (`web` + `design-system`) | **PASS** (`next build --no-lint`: 35 routes on `web`, 11 routes on `design-system`) |
+| Playwright E2E (desktop + 9 viewports 320px–1920px) | **33/33 passed** (`auth`, `journey`, `landing`, `a11y`, `atelier`, `responsive-security`) |
+| Playwright E2E (`--project=mobile` + desktop responsive) | **16/16 executed passed** (1 desktop-only skipped in mobile profile) |
+| CI Secret Scan (`rzp_live_`, `sk_live_`, `whsec_`) | **0 leaks** |
+
+### Remaining / Post-MVP Items
+
+- Push changes and deploy updated `apps/web` & `apps/api` to staging/production hosting; run `alembic upgrade head` against hosted PostgreSQL.
+- Multi-tenant B2B agency workspaces/brand kits, private shared post-event photo albums (beyond guest wishes), and scheduled 90-day retention worker remain post-MVP extensions.
+- Freeform drag-and-drop canvas Advanced Studio remains deferred per `AGENTS.md` (form-based Quick Studio + PNG/JPG/Print-PDF export are shipped).
+- Complete interactive Razorpay test card OTP in a headed/non-headless browser with live staging webhook URL, plus run Lighthouse CI budgets & multi-engine Firefox/WebKit Playwright suites and `--update-snapshots` for `visual.spec.ts`.

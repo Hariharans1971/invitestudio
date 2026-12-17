@@ -89,7 +89,7 @@ export function InvitationEnvelope({
         {/* Ambient luxury envelope stage */}
         <div
           className={`is-env-shell is-float-idle relative overflow-visible transition-transform duration-500 group-hover:-translate-y-2 ${
-            compact ? "h-[205px] w-[280px]" : "h-[252px] w-[336px] sm:h-[282px] sm:w-[404px]"
+            compact ? "h-[205px] w-[280px] max-w-full" : "h-[240px] w-[min(86vw,336px)] sm:h-[282px] sm:w-[404px]"
           }`}
           style={{ perspective: "1200px" }}
           aria-hidden="true"

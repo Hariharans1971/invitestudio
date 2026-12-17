@@ -213,10 +213,10 @@ export function MultiCardSuite() {
             </div>
 
             <Link
-              href={`/templates/${active.templateId}`}
+              href={`/showcase?design=${active.templateId}`}
               className="atelier-link ml-auto sm:ml-2"
             >
-              Customise {active.title} ↗
+              Preview {active.title} ↗
             </Link>
           </div>
         </div>

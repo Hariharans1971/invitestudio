@@ -42,6 +42,12 @@ export function RsvpForm({
     );
   });
   const [message, setMessage] = useState(context.initial?.message ?? "");
+  const [mealPreference, setMealPreference] = useState<NonNullable<RsvpBody["mealPreference"]>>(
+    context.initial?.mealPreference ?? "no-preference",
+  );
+  const [accommodationNeeded, setAccommodationNeeded] = useState(Boolean(context.initial?.accommodationNeeded));
+  const [transportNeeded, setTransportNeeded] = useState(Boolean(context.initial?.transportNeeded));
+  const [logisticsNotes, setLogisticsNotes] = useState(context.initial?.logisticsNotes ?? "");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -78,6 +84,10 @@ export function RsvpForm({
         attendeeCount,
         attendance,
         message: message.slice(0, 500),
+        mealPreference,
+        accommodationNeeded,
+        transportNeeded,
+        logisticsNotes: logisticsNotes.slice(0, 200),
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Submission failed");
@@ -200,6 +210,64 @@ export function RsvpForm({
           ))}
         </ul>
       </fieldset>
+
+      <details className="rounded-[10px] border border-[var(--is-color-ink-800)]/15 bg-white/80 p-3.5 text-sm">
+        <summary className="cursor-pointer font-medium text-[var(--is-color-ink-800)]">
+          Meal, stay &amp; travel preferences (optional)
+        </summary>
+        <div className="mt-3 space-y-3">
+          <div>
+            <label htmlFor="meal-pref" className="text-xs font-medium text-[var(--is-color-ink-700)]">
+              Meal preference
+            </label>
+            <select
+              id="meal-pref"
+              value={mealPreference}
+              onChange={(e) => setMealPreference(e.target.value as NonNullable<RsvpBody["mealPreference"]>)}
+              className="mt-1 min-h-10 w-full rounded-[8px] border border-[var(--is-color-ink-800)]/20 bg-white px-3 text-sm"
+            >
+              <option value="no-preference">No preference</option>
+              <option value="vegetarian">Pure vegetarian</option>
+              <option value="jain">Jain</option>
+              <option value="vegan">Vegan</option>
+              <option value="non-veg">Non-vegetarian</option>
+            </select>
+          </div>
+          <div className="flex flex-wrap gap-4">
+            <label className="flex items-center gap-2 text-xs text-[var(--is-color-ink-800)]">
+              <input
+                type="checkbox"
+                checked={accommodationNeeded}
+                onChange={(e) => setAccommodationNeeded(e.target.checked)}
+                className="h-4 w-4 accent-[var(--is-color-terracotta-600)]"
+              />
+              Need stay / room help
+            </label>
+            <label className="flex items-center gap-2 text-xs text-[var(--is-color-ink-800)]">
+              <input
+                type="checkbox"
+                checked={transportNeeded}
+                onChange={(e) => setTransportNeeded(e.target.checked)}
+                className="h-4 w-4 accent-[var(--is-color-terracotta-600)]"
+              />
+              Need pickup / shuttle
+            </label>
+          </div>
+          <div>
+            <label htmlFor="logistics-notes" className="text-xs font-medium text-[var(--is-color-ink-700)]">
+              Arrival / dietary note
+            </label>
+            <input
+              id="logistics-notes"
+              value={logisticsNotes}
+              onChange={(e) => setLogisticsNotes(e.target.value.slice(0, 200))}
+              maxLength={200}
+              placeholder="e.g. Arriving morning train, nut allergy"
+              className="mt-1 min-h-10 w-full rounded-[8px] border border-[var(--is-color-ink-800)]/20 bg-white px-3 text-sm"
+            />
+          </div>
+        </div>
+      </details>
 
       {context.wishesEnabled && (
         <div>

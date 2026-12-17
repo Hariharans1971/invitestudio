@@ -2,6 +2,12 @@ import tokensJson from "./tokens.json";
 
 export const tokens = tokensJson;
 export type Tokens = typeof tokensJson;
+export {
+  DESIGN_SYSTEMS,
+  getDesignSystem,
+  type DesignSystemId,
+  type DesignSystemSpec,
+} from "./design-systems";
 
 /** CSS custom properties generated from tokens (single source of truth bridge). */
 export function tokensToCssVariables(): string {

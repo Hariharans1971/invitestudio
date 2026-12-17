@@ -7,6 +7,7 @@ import { useReducedMotion } from "motion/react";
 import { Envelope3D } from "@/components/Envelope3D";
 import { Kolam } from "./Kolam";
 import { FloatingPetals } from "@/components/card/CardAtmosphere";
+import { GetStartedLink } from "./GetStartedLink";
 
 const Hero3D = dynamic(() => import("./Hero3D").then((m) => m.Hero3D), {
   ssr: false,
@@ -82,11 +83,11 @@ export function Hero() {
             together, beautifully.
           </p>
           <div className="hero-actions">
-            <Link className="atelier-button is-foil-shine relative overflow-hidden" href="/create">
-              Create invitation <span aria-hidden="true">↗</span>
-            </Link>
-            <Link className="atelier-link" href="/templates">
-              Explore templates <span aria-hidden="true">→</span>
+            <GetStartedLink className="atelier-button is-foil-shine relative overflow-hidden">
+              Get started <span aria-hidden="true">↗</span>
+            </GetStartedLink>
+            <Link className="atelier-link" href="/showcase">
+              Explore design showcase <span aria-hidden="true">→</span>
             </Link>
           </div>
           <div className="hero-meta">

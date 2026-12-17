@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 };
 
 const nav = [
+  { href: "/systems", label: "4 Design systems" },
   { href: "/atelier", label: "Atelier direction" },
   { href: "/", label: "Introduction" },
   { href: "/colour", label: "Colour" },

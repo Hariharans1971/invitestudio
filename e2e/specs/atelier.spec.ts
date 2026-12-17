@@ -53,6 +53,6 @@ test("static narrative and navigation remain visible without JavaScript", async 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByText("Two languages.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Explore templates" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Explore design showcase/i })).toBeVisible();
   await context.close();
 });

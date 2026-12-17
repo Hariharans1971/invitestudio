@@ -96,4 +96,13 @@ describe("health check", () => {
     const issue = report.issues.find((i) => i.ruleId === "HC-02");
     expect(issue?.fieldPath).toBe("title");
   });
+
+  it("warns on invalid map link scheme (HC-08) and >18 month date (HC-17)", () => {
+    const c = validContent();
+    c.venues[0]!.mapLink = "not-a-url";
+    c.ceremonies[0]!.date = "2029-06-01";
+    const report = runHealthCheck(c, { todayIso: TODAY });
+    expect(report.issues.some((i) => i.ruleId === "HC-08" && i.severity === "warning")).toBe(true);
+    expect(report.issues.some((i) => i.ruleId === "HC-17" && i.severity === "warning")).toBe(true);
+  });
 });

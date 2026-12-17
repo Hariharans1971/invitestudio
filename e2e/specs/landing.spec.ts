@@ -29,8 +29,8 @@ test.describe("landing", () => {
     const h1Font = await page.locator("h1").first().evaluate((el) => getComputedStyle(el).fontFamily);
     expect(h1Font).toMatch(/Fraunces/i);
 
-    // Primary CTA terracotta
-    const cta = page.locator('header a[href="/create"]').first();
+    // Primary CTA terracotta ("Get started" directs unauthenticated visitors to sign-up)
+    const cta = page.locator('header a[href^="/auth?mode=signup"]').first();
     await expect(cta).toHaveCSS("background-color", "rgb(180, 69, 31)");
 
     // Nav links are not default-blue underlined anchors
@@ -77,8 +77,8 @@ test.describe("landing", () => {
     expect(beatStats.count).toBeGreaterThan(0);
     expect(beatStats.max).toBe(1);
 
-    // Template showcase rendered with palette previews
-    await expect(page.locator('section[aria-label="Template showcase"] a[href^="/templates/"]')).toHaveCount(5);
+    // Template showcase rendered with curated showcase links
+    await expect(page.locator('section[aria-label="Template showcase"] a[href^="/showcase?design="]')).toHaveCount(5);
   });
 
   test("reduced motion: content visible without scrolling, no animation", async ({ page }) => {
