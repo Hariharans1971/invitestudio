@@ -11,6 +11,7 @@ interface PublishSuccessCardProps {
   slug: string;
   invoiceId?: string | null;
   invoiceRef?: string | null;
+  orderRef?: string | null;
 }
 
 /**
@@ -24,6 +25,7 @@ export function PublishSuccessCard({
   slug,
   invoiceId,
   invoiceRef,
+  orderRef,
 }: PublishSuccessCardProps) {
   const [origin, setOrigin] = useState("");
   const [copied, setCopied] = useState(false);
@@ -125,23 +127,37 @@ export function PublishSuccessCard({
         )}
       </div>
 
-      {invoiceId && (
-        <div className="mt-3">
+      <div className="mt-5 rounded-[12px] border border-[var(--is-color-gold-500)]/45 bg-[var(--is-color-paper-50)] p-4 text-left">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-semibold tracking-wider text-[var(--is-color-maroon-800)] uppercase">
+              Test payment receipt
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--is-color-ink-700)]">
+              {invoiceRef ? `Invoice ${invoiceRef}` : "Test Invoice PDF"}
+              {orderRef ? ` · Order ${orderRef}` : ""}
+            </p>
+          </div>
+          <span className="rounded-full bg-[#f7edd6] px-2.5 py-0.5 text-[10px] font-medium text-[var(--is-color-semantic-warning)]">
+            TEST DOCUMENT
+          </span>
+        </div>
+        {invoiceId ? (
           <a
             href={`/api/invoices/${invoiceId}/download`}
-            className="inline-block text-sm font-medium text-[var(--is-color-maroon-800)] underline underline-offset-4"
+            className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--is-color-maroon-800)] px-4 py-2 text-sm font-medium text-[var(--is-color-paper-50)] hover:bg-[var(--is-color-maroon-700)]"
           >
-            Download test invoice {invoiceRef ? `(${invoiceRef})` : ""}
+            Download test invoice PDF {invoiceRef ? `(${invoiceRef})` : ""} ↓
           </a>
-        </div>
-      )}
-      {!invoiceId && invoiceRef && (
-        <div className="mt-3">
-          <Link href="/dashboard/orders" className="text-sm underline">
-            Download test invoice ({invoiceRef})
+        ) : (
+          <Link
+            href="/dashboard/orders"
+            className="mt-3 flex min-h-10 w-full items-center justify-center rounded-[8px] border border-[var(--is-color-ink-800)]/20 bg-white px-4 py-2 text-sm font-medium hover:bg-[var(--is-color-paper-100)]"
+          >
+            View &amp; download invoice in Orders →
           </Link>
-        </div>
-      )}
+        )}
+      </div>
 
       <div className="mt-6 grid grid-cols-2 gap-2 border-t border-[var(--is-color-ink-800)]/10 pt-4 text-xs">
         <Link

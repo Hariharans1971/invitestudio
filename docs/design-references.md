@@ -16,6 +16,13 @@ still apply; no new design-library dependencies were introduced.
 | https://gsap.com/ | Public scroll-storytelling overview; visible paper transforms track natural scrolling. |
 | https://r3f.docs.pmnd.rs/ | Root fetch returned no content; inspected the specific documentation below instead. |
 | https://r3f.docs.pmnd.rs/advanced/scaling-performance | On-demand rendering, invalidate and capped pixel ratio; informs the hero's demand-driven render loop. |
+| https://www.blissandbone.com/ | Editorial wedding stationery, restrained high-contrast serif hierarchy, neutral paper tones and custom monogram balance. |
+| https://www.greenvelope.com/ | Animated envelope unboxing, wax-seal opening sequence, and structured RSVP tracking paired with classic stationery. |
+| https://www.paperlesspost.com/ | Designer-led typographic balance and cohesive card suites scaled cleanly to mobile viewports. |
+| https://invoria.online/ | Multi-event mobile invitation itinerary flow, countdowns, and venue map integration. |
+| https://linear.app/ | Crisp 1px hairlines and product-as-demo bento grid discipline; adapted here into tactile ivory/gold bento tiles (`EditorialBento`). |
+| https://attio.com/ | Interactive micro-demo panels embedded directly inside landing sections instead of static mockups. |
+| https://www.awwwards.com/ & https://www.lapa.ninja/ | Editorial asymmetric bento grids, tactile paper-grain surfaces, and scroll-led narrative pacing. |
 
 ## Original interaction mapping
 
@@ -25,6 +32,11 @@ still apply; no new design-library dependencies were introduced.
   layers and fold; used on mobile, reduced motion and unavailable/lost WebGL.
 - Editorial story: bilingual printed invitation and ceremony timeline, then
   template papers, editable names and a family attendance-count demo.
+- Editorial Bento (`EditorialBento.tsx`): original Kolam & Ink interactive bento
+  modules for EN/Tamil script pairing, 17-rule Health Check simulation, 4-system
+  palette swatching, living-link updates, and ₹99 publish deliverables.
+- Guest Pass Preview (`GuestPassPreview.tsx`): interactive 4-stage phone preview
+  (Sealed envelope, Living card, Elder high-contrast mode, Family QR entry pass).
 - Footer: original kolam path rotates slightly on hover, static under reduced motion.
 - Product screens: shared paper texture, ink/maroon hierarchy, ruled surfaces and
   focused fields without modifying form state or API behaviour.

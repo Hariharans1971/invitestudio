@@ -139,14 +139,15 @@ def test_invoice_marks_test_document():
     inv = create_published_ready_invitation(c)
     order = _checkout(c, inv["id"])
     c.post("/api/commerce/mock-pay", json={"order_id": order["id"], "outcome": "success"})
-    c.post("/api/commerce/verify", json={"order_id": order["id"]})
+    verify_res = c.post("/api/commerce/verify", json={"order_id": order["id"]}).json()
+    inv_id = verify_res["invoice"]["id"]
 
     from app.db import SessionLocal
     from app.models import Invoice
 
     db = SessionLocal()
     try:
-        invoice = db.query(Invoice).first()
+        invoice = db.query(Invoice).filter(Invoice.id == inv_id).first()
         assert invoice is not None
         assert invoice.storage_key == f"{invoice.reference}-v{invoice.version}.pdf"
         from app.services.storage import invoice_path
@@ -167,5 +168,5 @@ def test_invoice_marks_test_document():
 
     # Dashboard invitation details returns invoice id + reference for recovery
     details = c.get(f"/api/dashboard/invitations/{inv['id']}").json()
-    assert details["invoices"][0]["id"]
-    assert details["invoices"][0]["reference"] == invoice.reference
+    assert details["invoices"][0]["id"] == inv_id
+    assert details["invoices"][0]["reference"] == verify_res["invoice"]["reference"]

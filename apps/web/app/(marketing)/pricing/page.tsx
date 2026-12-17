@@ -78,7 +78,28 @@ export default function PricingPage() {
           </div>
         </div>
 
-        <p className="mt-10 rounded-[12px] border border-[var(--is-color-ink-800)]/10 bg-[var(--is-color-paper-100)] p-4 text-xs leading-relaxed text-[var(--is-color-ink-600)]">
+        <div className="mt-8 grid gap-4 rounded-[14px] border border-[var(--is-color-gold-500)]/45 bg-[var(--is-color-paper-0)] p-5 sm:grid-cols-3">
+          <div>
+            <p className="eyebrow">Receipt &amp; Invoice</p>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--is-color-ink-700)]">
+              Every ₹99 test payment generates a unique <code className="rounded bg-[var(--is-color-paper-100)] px-1">TI-XXXX</code> PDF test invoice.
+            </p>
+          </div>
+          <div>
+            <p className="eyebrow">Living Link + QR</p>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--is-color-ink-700)]">
+              Receive your shareable <code className="rounded bg-[var(--is-color-paper-100)] px-1">/i/slug</code> link and printable QR PNG immediately.
+            </p>
+          </div>
+          <div>
+            <p className="eyebrow">Zero Double Charge</p>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--is-color-ink-700)]">
+              Paid-unpublished drafts recover cleanly without ever asking for a second payment.
+            </p>
+          </div>
+        </div>
+
+        <p className="mt-6 rounded-[12px] border border-[var(--is-color-ink-800)]/10 bg-[var(--is-color-paper-100)] p-4 text-xs leading-relaxed text-[var(--is-color-ink-600)]">
           Note: this build runs Razorpay in TEST MODE. No real payments are processed and invoices
           are clearly marked as test documents. Commercial pricing is unvalidated and may change
           before launch.

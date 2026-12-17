@@ -229,7 +229,7 @@ export const api = {
       invitation: { id: string; title: string; category: string; status: string; slug: string | null; entitlementEnd: string | null; hasPaidOrder: boolean };
       entitlementActive: boolean;
       orders: Array<{ reference: string; status: string; amountPaise: number; createdAt: string }>;
-      invoices: Array<{ reference: string; version: number; status: string }>;
+      invoices: Array<{ id: string; reference: string; version: number; status: string }>;
     }>(`/api/dashboard/invitations/${id}`),
   responses: (id: string) =>
     request<{

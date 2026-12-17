@@ -92,6 +92,12 @@ function CheckoutInner() {
         if (cancelled) return;
         setInvitation(inv);
 
+        const invDoc = details.invoices?.[0];
+        if (invDoc) {
+          setInvoiceId(invDoc.id);
+          setInvoiceRef(invDoc.reference);
+        }
+
         if (inv.status === "published" && inv.slug) {
           setSlug(inv.slug);
           setPhase("success");
@@ -297,6 +303,29 @@ function CheckoutInner() {
                 <div className="rule flex justify-between pt-2 text-base"><dt className="font-medium">Total</dt><dd className="font-display text-lg">₹99.00</dd></div>
               </dl>
               <p className="mt-2 text-right text-xs text-[var(--is-color-ink-600)]">One-time · order {order.reference}</p>
+
+              <div className="mt-4 rounded-[10px] border border-[var(--is-color-ink-800)]/12 bg-[var(--is-color-paper-50)] p-3 text-left text-xs text-[var(--is-color-ink-700)]">
+                <p className="font-semibold text-[var(--is-color-ink-900)]">Included immediately after payment:</p>
+                <ul className="mt-1.5 space-y-1">
+                  <li>✓ Permanent living invitation link + QR pass</li>
+                  <li>✓ Downloadable Test Invoice PDF (marked TEST DOCUMENT)</li>
+                </ul>
+                {checkoutInfo && checkoutInfo.key_id !== "mock_test_key" && (
+                  <div className="mt-2.5 border-t border-[var(--is-color-ink-800)]/10 pt-2">
+                    <p className="font-semibold text-[var(--is-color-maroon-800)]">Razorpay Test Mode payment options:</p>
+                    <p className="mt-1">
+                      • <strong>UPI:</strong> <code className="rounded bg-white px-1 py-0.5">success@razorpay</code>
+                    </p>
+                    <p>
+                      • <strong>Netbanking:</strong> Pick any bank → click <strong>Success</strong>
+                    </p>
+                    <p>
+                      • <strong>Domestic Card:</strong> <code className="rounded bg-white px-1 py-0.5">4100 2800 0000 1007</code> · OTP <code className="rounded bg-white px-1 py-0.5">123456</code>
+                    </p>
+                  </div>
+                )}
+              </div>
+
               {notice && (
                 <p role="status" className="mt-3 rounded-[8px] bg-[#f7edd6] px-3 py-2 text-center text-xs text-[var(--is-color-semantic-warning)]">
                   {notice}
@@ -362,6 +391,7 @@ function CheckoutInner() {
               slug={slug}
               invoiceId={invoiceId}
               invoiceRef={invoiceRef}
+              orderRef={order?.reference}
             />
           )}
         </div>
