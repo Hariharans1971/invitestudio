@@ -50,7 +50,8 @@ def generate_test_invoice_pdf(*, invoice_ref: str, order_ref: str, payment_ref: 
                               customer_email: str, customer_name: str,
                               invitation_title: str, category: str,
                               amount_paise: int, currency: str,
-                              payment_mode: str, issued_at: datetime | None = None) -> bytes:
+                              payment_mode: str, issued_at: datetime | None = None,
+                              invitation_title_ta: str = "") -> bytes:
     issued_at = issued_at or datetime.now(timezone.utc)
     buf = io.BytesIO()
     c = pdfcanvas.Canvas(buf, pagesize=A5)
@@ -83,6 +84,10 @@ def generate_test_invoice_pdf(*, invoice_ref: str, order_ref: str, payment_ref: 
         ("Issued", issued_at.strftime("%d %b %Y, %H:%M") + " UTC"),
         ("Billed to", f"{customer_name} ({customer_email})"),
         ("Invitation", invitation_title or "(untitled)"),
+    ]
+    if tamil_ok and invitation_title_ta:
+        rows.append(("Invitation (தமிழ்)", invitation_title_ta))
+    rows += [
         ("Category", category),
         ("Product", "Invitation publishing access (one invitation)"),
         ("Quantity", "1"),
@@ -94,9 +99,16 @@ def generate_test_invoice_pdf(*, invoice_ref: str, order_ref: str, payment_ref: 
     ]
     c.setFont("Helvetica", 9.5)
     for label, value in rows:
-        c.setFont("Helvetica-Bold", 9.5)
+        is_tamil_row = label.endswith("(தமிழ்)")
+        if is_tamil_row:
+            c.setFont("IsTamil", 9.5)
+        else:
+            c.setFont("Helvetica-Bold", 9.5)
         c.drawString(margin, y, label)
-        c.setFont("Helvetica", 9.5)
+        if is_tamil_row:
+            c.setFont("IsTamil", 9.5)
+        else:
+            c.setFont("Helvetica", 9.5)
         c.drawString(margin + 52 * mm, y, str(value)[:70])
         y -= 6.5 * mm
 

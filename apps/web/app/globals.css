@@ -1,11 +1,17 @@
+@import "tailwindcss";
 @import "@invitestudio/ui/styles.css";
+@import "./atelier.css";
 
-/* App-level composition. Direction: Kolam & Ink — paper, ink, terracotta.
-   No generic gradients; every colour comes from tokens. */
+/* Scan app sources and the shared UI package (outside this app's directory). */
+@source "../**/*.{ts,tsx}";
+@source "../../../packages/ui/src/**/*.{ts,tsx}";
+
+/* App-level composition. Direction: Kolam & Ink — paper, ink, terracotta. */
 
 :root {
-  --font-display: var(--fraunces), "Noto Serif Tamil", Georgia, serif;
-  --font-sans: var(--inter), "Noto Sans Tamil", system-ui, sans-serif;
+  /* next/font exposes --font-fraunces / --font-inter / --font-noto-tamil on <html> */
+  --font-display: var(--font-fraunces), "Noto Serif Tamil", Georgia, serif;
+  --font-sans: var(--font-inter), "Noto Sans Tamil", system-ui, sans-serif;
 }
 
 html {
@@ -41,30 +47,367 @@ body {
 
 /* Hairline rule used across sections */
 .rule {
-  border-top: 1px solid rgba(31, 26, 20, 0.14);
+  border-top: 1px solid rgba(31, 26, 20, 0.12);
 }
 
-/* Scroll-reveal (purposeful: marks section entry; disabled under reduced motion) */
+/* Scroll-reveal: visible by default (no-JS, contrast & reduced-motion safe) */
 .reveal {
-  opacity: 0;
-  transform: translateY(14px);
+  opacity: 1;
+  transform: none;
   transition:
-    opacity 500ms var(--is-motion-easing-out),
-    transform 500ms var(--is-motion-easing-out);
+    opacity 280ms var(--is-motion-easing-out),
+    transform 520ms var(--is-motion-easing-out);
+}
+.reveal.is-pending {
+  opacity: 1;
+  transform: translateY(18px);
 }
 .reveal.is-visible {
   opacity: 1;
   transform: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
+
+/* Tactile card paper grain (lightweight inline SVG) */
+.is-card-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' opacity='.03' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
 }
 
-/* 3D hero (CSS-only; no Three.js on this route — guest pages stay light) */
+/* Gold foil sheen sweep on cards & crests */
+@keyframes isFoilSweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  45%,
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+.is-foil-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 248, 224, 0.28),
+    rgba(221, 181, 95, 0.34),
+    transparent
+  );
+  pointer-events: none;
+  animation: isFoilSweep 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Wax seal gentle breathing halo */
+@keyframes isSealPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 6px 18px rgba(20, 16, 12, 0.28),
+      0 0 0 0 rgba(201, 154, 60, 0.38),
+      inset 0 1px 2px rgba(255, 255, 255, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 10px 24px rgba(20, 16, 12, 0.34),
+      0 0 0 10px rgba(201, 154, 60, 0),
+      inset 0 1px 2px rgba(255, 255, 255, 0.45);
+  }
+}
+.is-wax-seal {
+  animation: isSealPulse 2.8s ease-in-out infinite;
+}
+
+/* Drifting ceremonial petals */
+@keyframes isPetalFloat {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate(var(--petal-rot, 15deg)) scale(0.85);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  55% {
+    transform: translate3d(18px, 52vh, 0) rotate(calc(var(--petal-rot, 15deg) + 95deg)) scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(-14px, 102vh, 0) rotate(calc(var(--petal-rot, 15deg) + 210deg)) scale(0.8);
+    opacity: 0;
+  }
+}
+.is-petal {
+  animation: isPetalFloat 10s linear infinite;
+  will-change: transform, opacity;
+}
+
+/* Twin ceremonial gates parting when opening a greeting card */
+@keyframes isGateLeft {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  75% {
+    transform: translateX(-102%);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(-108%);
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes isGateRight {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  75% {
+    transform: translateX(102%);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(108%);
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes isGateOverlayFade {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.is-gate-overlay {
+  animation: isGateOverlayFade 2400ms ease forwards;
+}
+.is-gate-left {
+  animation: isGateLeft 2200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.is-gate-right {
+  animation: isGateRight 2200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 3D pointer tilt & dynamic specular sheen on card specimens */
+.is-tilt-card {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.is-tilt-sheen {
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 248, 224, 0.24) 0%,
+    rgba(221, 181, 95, 0.08) 30%,
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+.is-tilt-card:hover .is-tilt-sheen {
+  opacity: 1;
+}
+
+/* Guest invitation envelope unsealing + greeting card choreography */
+.is-guest-envelope.is-unsealing .is-env-seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.25) rotate(12deg);
+}
+.is-guest-envelope.is-unsealing .is-env-flap {
+  transform: rotateX(175deg);
+}
+.is-guest-envelope.is-unsealing .is-env-card {
+  transform: translateY(-48%) scale(1.03);
+}
+
+@keyframes isCardEnter {
+  from {
+    transform: perspective(1000px) rotateX(6deg) translateY(22px) scale(0.96);
+  }
+  to {
+    transform: perspective(1000px) rotateX(0deg) translateY(0) scale(1);
+  }
+}
+.is-card-reveal {
+  animation: isCardEnter 1350ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes isCardStagger {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.is-card-reveal .is-card-stagger-1 {
+  animation: isCardStagger 950ms 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.is-card-reveal .is-card-stagger-2 {
+  animation: isCardStagger 950ms 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.is-card-reveal .is-card-stagger-3 {
+  animation: isCardStagger 950ms 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Kolam & crest SVG stroke-draw + expanding gold divider */
+@keyframes isStrokeDraw {
+  from {
+    stroke-dashoffset: 280;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.is-kolam-draw path,
+.is-kolam-draw line,
+.is-kolam-draw circle {
+  stroke-dasharray: 280;
+  stroke-dashoffset: 280;
+  animation: isStrokeDraw 1500ms 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes isDividerExpand {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.is-divider-draw {
+  transform-origin: center;
+  animation: isDividerExpand 900ms 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes isCardFlipIn {
+  from {
+    transform: perspective(900px) rotateY(-8deg) translateY(8px) scale(0.985);
+  }
+  to {
+    transform: perspective(900px) rotateY(0deg) translateY(0) scale(1);
+  }
+}
+.is-card-flip {
+  animation: isCardFlipIn 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Gentle floating envelope idle motion */
+@keyframes isFloatIdle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+.is-float-idle {
+  animation: isFloatIdle 4.6s ease-in-out infinite;
+}
+
+@keyframes isKolamSlowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.is-kolam-ambient {
+  animation: isKolamSlowSpin 95s linear infinite;
+}
+
+/* Marquee occasion ribbon */
+@keyframes isMarqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.is-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: isMarqueeScroll 34s linear infinite;
+}
+.is-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Website grand palace-door entrance animation */
+.is-entrance-stage {
+  perspective: 1800px;
+}
+@keyframes isEntranceDoorLeft {
+  0% {
+    transform: rotateY(0deg) translateX(0);
+  }
+  100% {
+    transform: rotateY(-102deg) translateX(-18%);
+    opacity: 0.15;
+  }
+}
+@keyframes isEntranceDoorRight {
+  0% {
+    transform: rotateY(0deg) translateX(0);
+  }
+  100% {
+    transform: rotateY(102deg) translateX(18%);
+    opacity: 0.15;
+  }
+}
+@keyframes isEntranceSeamGlow {
+  0% {
+    opacity: 0.25;
+    transform: scaleY(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(1.1);
+  }
+}
+@keyframes isEntranceBadgeOut {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.16);
+  }
+}
+.is-entrance-door-left {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+.is-entrance-door-right {
+  transform-origin: right center;
+  transform-style: preserve-3d;
+}
+.is-entrance-opening .is-entrance-door-left {
+  animation: isEntranceDoorLeft 4200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.is-entrance-opening .is-entrance-door-right {
+  animation: isEntranceDoorRight 4200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.is-entrance-opening .is-entrance-seam {
+  animation: isEntranceSeamGlow 2800ms ease-out forwards;
+}
+.is-entrance-opening .is-entrance-centerpiece {
+  animation: isEntranceBadgeOut 1100ms ease-out forwards;
+}
+
+/* 3D hero (CSS-only fallback) */
 .hero-stage {
   perspective: 1200px;
 }
@@ -73,7 +416,7 @@ body {
   transition: transform 700ms var(--is-motion-easing-in-out);
 }
 .envelope:hover {
-  transform: rotateX(8deg) rotateY(-10deg) translateY(-4px);
+  transform: rotateX(6deg) rotateY(-6deg) translateY(-4px);
 }
 .envelope-flap {
   transform-origin: top center;
@@ -82,12 +425,67 @@ body {
 .envelope.is-open .envelope-flap {
   transform: rotateX(160deg);
 }
+
 @media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal.is-pending,
   .envelope,
-  .envelope-flap {
-    transition: none;
+  .envelope-flap,
+  .is-env-flap,
+  .is-env-card,
+  .is-env-seal,
+  .is-card-reveal,
+  .is-card-reveal .is-card-stagger-1,
+  .is-card-reveal .is-card-stagger-2,
+  .is-card-reveal .is-card-stagger-3,
+  .is-kolam-ambient,
+  .is-petal,
+  .is-wax-seal,
+  .is-float-idle,
+  .is-marquee-track,
+  .is-tilt-card,
+  .is-tilt-sheen,
+  .is-gate-overlay,
+  .is-gate-door,
+  .is-entrance-stage,
+  .is-entrance-door-left,
+  .is-entrance-door-right,
+  .is-kolam-draw path,
+  .is-kolam-draw line,
+  .is-kolam-draw circle,
+  .is-divider-draw,
+  .is-card-flip,
+  .is-foil-shine::after {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .is-gate-overlay,
+  .is-petal-layer,
+  .is-entrance-stage {
+    display: none !important;
   }
   .envelope:hover {
-    transform: none;
+    transform: none !important;
+  }
+}
+
+/* Print: reveal-gated content must never be hidden on paper. */
+@media print {
+  .reveal,
+  .reveal.is-pending,
+  .story-beat,
+  .story-statement,
+  .is-card-reveal,
+  .is-gate-overlay,
+  .is-petal-layer {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .is-gate-overlay,
+  .is-petal-layer {
+    display: none !important;
   }
 }

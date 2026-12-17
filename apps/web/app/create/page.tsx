@@ -7,6 +7,18 @@ import { api, type HealthReport, type InvitationContent, type TemplateSummary } 
 import { GuestPreview } from "@/components/editor/GuestPreview";
 import { HealthPanel } from "@/components/editor/HealthPanel";
 import { emptyContent, uid, type PanelId } from "@/components/editor/types";
+import { TemplateCardArt } from "@/components/card/TemplateCardArt";
+import { CardCrest } from "@/components/card/CardOrnament";
+import {
+  addHoursToTime,
+  CEREMONY_CHIPS,
+  FAMILY_LINE_SUGGESTIONS,
+  googleMapsSearchUrl,
+  smartCompleteMissing,
+  STUDIO_PRESETS,
+  suggestTitle,
+  VENUE_CHIPS,
+} from "@/components/editor/automation";
 
 const CATEGORIES = [
   { id: "wedding", label: "Wedding", ta: "திருமணம்" },
@@ -47,6 +59,25 @@ function EditorInner() {
   const [user, setUser] = useState<{ id: string } | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Session undo/redo (Phase 03B: essential = in-session content undo).
+  // History lives in refs + a version counter so renders stay cheap.
+  const contentRef = useRef<InvitationContent | null>(null);
+  const past = useRef<InvitationContent[]>([]);
+  const future = useRef<InvitationContent[]>([]);
+  const lastPush = useRef(0);
+  const [historyVersion, setHistoryVersion] = useState(0);
+
+  useEffect(() => {
+    contentRef.current = content;
+  }, [content]);
+
+  const resetHistory = useCallback(() => {
+    past.current = [];
+    future.current = [];
+    lastPush.current = 0;
+    setHistoryVersion((v) => v + 1);
+  }, []);
+
   const template = templates.find((t) => t.id === content?.appearance.templateId) ?? null;
 
   // Load templates + user + existing invitation or local draft
@@ -65,6 +96,7 @@ function EditorInner() {
           setInvitationId(invitation.id);
           setCategory(invitation.category);
           setContent(invitation.content ?? emptyContent(invitation.category, invitation.templateId));
+          resetHistory();
           return;
         }
         if (templateParam) {
@@ -84,6 +116,7 @@ function EditorInner() {
               setCategory(draft.content.category);
               setContent(draft.content);
               setInvitationId(draft.invitationId ?? null);
+              resetHistory();
               return;
             }
           } catch {
@@ -117,8 +150,65 @@ function EditorInner() {
   }, [content, invitationId]);
 
   const update = useCallback((patch: Partial<InvitationContent>) => {
-    setContent((prev) => (prev ? { ...prev, ...patch } : prev));
+    const prev = contentRef.current;
+    if (!prev) return;
+    const now = Date.now();
+    // Coalesce rapid typing into one history entry (700ms window)
+    if (now - lastPush.current > 700) {
+      past.current = [...past.current.slice(-49), prev];
+      future.current = [];
+      lastPush.current = now;
+    }
+    const next = { ...prev, ...patch };
+    contentRef.current = next;
+    setContent(next);
+    setHistoryVersion((v) => v + 1);
   }, []);
+
+  const undo = useCallback(() => {
+    const prev = contentRef.current;
+    if (!prev || past.current.length === 0) return;
+    const item = past.current[past.current.length - 1]!;
+    past.current = past.current.slice(0, -1);
+    future.current = [...future.current, prev];
+    contentRef.current = item;
+    setContent(item);
+    setHistoryVersion((v) => v + 1);
+  }, []);
+
+  const redo = useCallback(() => {
+    const prev = contentRef.current;
+    if (!prev || future.current.length === 0) return;
+    const item = future.current[future.current.length - 1]!;
+    future.current = future.current.slice(0, -1);
+    past.current = [...past.current, prev];
+    contentRef.current = item;
+    setContent(item);
+    setHistoryVersion((v) => v + 1);
+  }, []);
+
+  // Keyboard undo/redo outside text fields (inside fields, native text undo wins)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const inField =
+        !!target &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+      if (inField) return;
+      const mod = e.metaKey || e.ctrlKey;
+      if (!mod) return;
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      } else if ((key === "z" && e.shiftKey) || key === "y") {
+        e.preventDefault();
+        redo();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo]);
 
   const saveCloud = useCallback(async () => {
     if (!content) return;
@@ -160,25 +250,60 @@ function EditorInner() {
 
   const focusField = useCallback((fieldPath: string) => {
     setShowHealth(false);
-    // Map field paths to panels
-    if (fieldPath.startsWith("ceremonies") || fieldPath.includes("startTime") || fieldPath.includes("endTime") || fieldPath.includes("date")) {
-      setPanel("schedule");
-    } else if (fieldPath.startsWith("venues")) {
+    let path = fieldPath;
+    // Venue cards are addressed by index in the DOM (data-field="venues[i].name"),
+    // but health issues reference them by id: venues.find(id=X).name
+    const venueById = path.match(/^venues\.find\(id=([^)]+)\)\.(.+)$/);
+    if (venueById) {
+      const idx = contentRef.current?.venues.findIndex((v) => v.id === venueById[1]) ?? -1;
+      if (idx >= 0) path = `venues[${idx}].${venueById[2]}`;
+    }
+    // "Ceremony has no venue" is fixed by creating a venue first — the ceremony
+    // select cannot help while the venue list is empty (HC-04 deep-link UX).
+    // The new venue is also linked to the reporting ceremony so filling in its
+    // name/address fully clears HC-04 without a second manual select.
+    if (path.endsWith(".venueId") && (contentRef.current?.venues.length ?? 0) === 0) {
+      const cerMatch = path.match(/^ceremonies\[(\d+)\]\.venueId$/);
+      const venueId = uid("v");
+      const venues = [
+        ...(contentRef.current?.venues ?? []),
+        { id: venueId, name: { en: "", ta: "" }, address: "", mapLink: "" },
+      ];
+      const ceremonies = contentRef.current?.ceremonies ?? [];
+      const cerIdx = cerMatch ? Number(cerMatch[1]) : -1;
+      const nextCeremonies =
+        cerIdx >= 0 && cerIdx < ceremonies.length
+          ? ceremonies.map((c, j) => (j === cerIdx ? { ...c, venueId } : c))
+          : ceremonies;
       setPanel("venues");
-    } else if (fieldPath.startsWith("photos")) {
+      update({ venues, ceremonies: nextCeremonies });
+      setTimeout(() => {
+        const cards = document.querySelectorAll<HTMLElement>('[data-field^="venues["]');
+        const last = cards[cards.length - 1];
+        last?.scrollIntoView({ behavior: "smooth", block: "center" });
+        last?.querySelector<HTMLElement>("input")?.focus();
+      }, 80);
+      return;
+    }
+    // Map field paths to panels
+    if (path.startsWith("ceremonies") || path.includes("startTime") || path.includes("endTime") || path.includes("date")) {
+      setPanel("schedule");
+    } else if (path.startsWith("venues")) {
+      setPanel("venues");
+    } else if (path.startsWith("photos")) {
       setPanel("photos");
-    } else if (fieldPath.startsWith("appearance") || fieldPath.includes("contrast") || fieldPath.includes("overflow")) {
+    } else if (path.startsWith("appearance") || path.includes("contrast") || path.includes("overflow")) {
       setPanel("appearance");
     } else {
       setPanel("details");
     }
     // Scroll to the field element by id if present
     setTimeout(() => {
-      const el = document.querySelector<HTMLElement>(`[data-field="${fieldPath}"]`);
+      const el = document.querySelector<HTMLElement>(`[data-field="${path}"]`);
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
       el?.querySelector<HTMLElement>("input, textarea, select, button")?.focus();
     }, 60);
-  }, []);
+  }, [update]);
 
   const publish = useCallback(async () => {
     if (!invitationId || !content) return;
@@ -214,42 +339,107 @@ function EditorInner() {
   // Step 1: category + template selection
   if (!content) {
     return (
-      <div className="mx-auto max-w-4xl px-5 py-12">
-        <Link href="/" className="font-display text-xl">Invite<span className="text-[var(--is-color-terracotta-600)]">Studio</span></Link>
-        <h1 className="font-display mt-8 text-3xl tracking-tight">What are you celebrating?</h1>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {CATEGORIES.map((c) => (
-            <button
-              key={c.id}
-              onClick={() => {
-                setCategory(c.id);
-                const t = templates.find((x) => x.category === c.id);
-                setContent(emptyContent(c.id, t?.id ?? "wedding-01"));
-              }}
-              className="rounded-[14px] border border-[var(--is-color-ink-800)]/15 bg-white p-6 text-left transition-shadow hover:shadow-[0_8px_30px_rgba(20,16,12,0.10)]"
-            >
-              <span className="font-display text-xl">{c.label}</span>
-              <span className="font-tamil mt-1 block text-sm text-[var(--is-color-ink-600)]">{c.ta}</span>
-            </button>
-          ))}
-        </div>
-        {category && (
-          <div className="mt-10">
-            <h2 className="font-display text-xl">Choose a design</h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              {templates.filter((t) => t.category === category).map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => setContent(emptyContent(category, t.id))}
-                  className="rounded-[14px] border border-[var(--is-color-ink-800)]/15 bg-white p-5 text-left hover:shadow-md"
-                >
-                  <span className="font-display text-lg">{t.name}</span>
-                  <span className="mt-1 block text-sm text-[var(--is-color-ink-600)]">{t.description}</span>
-                </button>
-              ))}
-            </div>
+      <div className="min-h-screen">
+        <header className="sticky top-0 z-40 border-b border-[var(--is-color-ink-800)]/10 bg-[var(--is-color-paper-50)]/95 backdrop-blur">
+          <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-5">
+            <Link href="/" className="font-display text-xl tracking-tight">
+              Invite<span className="text-[var(--is-color-terracotta-600)]">Studio</span>
+            </Link>
+            <Link href="/templates" className="text-sm text-[var(--is-color-ink-700)] hover:text-[var(--is-color-ink-950)]">
+              Browse all templates →
+            </Link>
           </div>
-        )}
+        </header>
+
+        <main id="main-content" className="mx-auto max-w-5xl px-5 py-12 sm:py-16">
+          <p className="eyebrow">Step 01 · Choose your occasion</p>
+          <h1 className="font-display mt-2 text-3xl tracking-tight sm:text-4xl">
+            What are you celebrating?
+          </h1>
+          <p className="mt-2 text-sm text-[var(--is-color-ink-700)]">
+            Pick an occasion to see curated Tamil &amp; English greeting card designs.
+          </p>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {CATEGORIES.map((c) => {
+              const selected = category === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setCategory(c.id)}
+                  aria-pressed={selected}
+                  className={`group rounded-[16px] border p-5 text-left transition-all ${
+                    selected
+                      ? "border-[var(--is-color-maroon-800)] bg-[var(--is-color-paper-0)] shadow-[0_12px_30px_rgba(92,26,32,0.12)]"
+                      : "border-[var(--is-color-ink-800)]/14 bg-[var(--is-color-paper-0)] hover:-translate-y-0.5 hover:border-[var(--is-color-terracotta-600)]/45 hover:shadow-[0_10px_26px_rgba(20,16,12,0.08)]"
+                  }`}
+                >
+                  <div className="mb-3 text-[var(--is-color-maroon-800)]">
+                    <CardCrest
+                      layout={c.id === "birthday" ? "festive" : c.id === "housewarming" ? "minimal" : "ceremonial"}
+                      category={c.id}
+                      className="h-8 w-12"
+                    />
+                  </div>
+                  <span className="font-display block text-xl">{c.label}</span>
+                  <span lang="ta" className="font-tamil mt-0.5 block text-sm text-[var(--is-color-ink-600)]">
+                    {c.ta}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {category && (
+            <div className="mt-12">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="eyebrow">Step 02 · Pick a greeting card</p>
+                  <h2 className="font-display mt-1 text-2xl">Choose a design</h2>
+                </div>
+                <p className="text-xs text-[var(--is-color-ink-600)]">
+                  Tip: Use <strong>Auto-fill sample</strong> inside the studio to populate Tamil &amp; English details in one click.
+                </p>
+              </div>
+              <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {templates
+                  .filter((t) => t.category === category)
+                  .map((t) => (
+                    <div
+                      key={t.id}
+                      className="group flex flex-col rounded-[16px] border border-[var(--is-color-ink-800)]/14 bg-[var(--is-color-paper-0)] p-4 text-left transition-all hover:-translate-y-1 hover:border-[var(--is-color-terracotta-600)]/50 hover:shadow-[0_14px_34px_rgba(20,16,12,0.1)]"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setContent(emptyContent(category, t.id))}
+                        className="text-left"
+                      >
+                        <TemplateCardArt template={t} heightClass="h-44" />
+                        <span className="font-display mt-3.5 block text-lg group-hover:text-[var(--is-color-terracotta-600)]">
+                          {t.name}
+                        </span>
+                        <span className="mt-1 block text-xs leading-relaxed text-[var(--is-color-ink-600)]">
+                          {t.description}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const preset =
+                            STUDIO_PRESETS.find((p) => p.category === category) ?? STUDIO_PRESETS[0]!;
+                          setContent(preset.build(emptyContent(category, t.id)));
+                        }}
+                        className="mt-3 inline-flex items-center justify-center rounded-[8px] border border-[var(--is-color-maroon-800)]/25 bg-[var(--is-color-paper-50)] px-3 py-1.5 text-xs font-medium text-[var(--is-color-maroon-800)] transition-colors hover:bg-[var(--is-color-paper-100)]"
+                      >
+                        ⚡ Quick-start with sample details
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
+        </main>
       </div>
     );
   }
@@ -266,6 +456,24 @@ function EditorInner() {
             <span aria-live="polite" className="hidden text-xs text-[var(--is-color-ink-600)] sm:inline">
               {saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved" : saveState === "error" ? "Save failed" : ""}
             </span>
+            <button
+              onClick={undo}
+              disabled={past.current.length === 0}
+              title="Undo (Ctrl+Z)"
+              aria-label="Undo"
+              className="min-h-9 rounded-[8px] border border-[var(--is-color-ink-800)]/25 px-2.5 font-medium hover:bg-[var(--is-color-paper-200)] disabled:opacity-40"
+            >
+              ↶
+            </button>
+            <button
+              onClick={redo}
+              disabled={future.current.length === 0}
+              title="Redo (Ctrl+Shift+Z)"
+              aria-label="Redo"
+              className="min-h-9 rounded-[8px] border border-[var(--is-color-ink-800)]/25 px-2.5 font-medium hover:bg-[var(--is-color-paper-200)] disabled:opacity-40"
+            >
+              ↷
+            </button>
             <button onClick={saveCloud} className="rounded-[8px] border border-[var(--is-color-ink-800)]/25 px-3 py-1.5 font-medium hover:bg-[var(--is-color-paper-200)]">
               Save
             </button>
@@ -286,6 +494,36 @@ function EditorInner() {
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[1fr_400px]">
         {/* Left: panels */}
         <div>
+          {/* Smart Studio Automation bar */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--is-color-gold-500)]/45 bg-[var(--is-color-paper-100)] px-3.5 py-2.5">
+            <div className="text-xs text-[var(--is-color-ink-800)]">
+              <strong className="text-[var(--is-color-maroon-800)]">Smart Assist:</strong>{" "}
+              <span className="text-[var(--is-color-ink-700)]">
+                Skip manual typing — fill bilingual details in one tap.
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const preset =
+                    STUDIO_PRESETS.find((p) => p.category === content.category) ?? STUDIO_PRESETS[0]!;
+                  update(preset.build(content));
+                }}
+                className="rounded-full border border-[var(--is-color-maroon-800)]/30 bg-[var(--is-color-paper-0)] px-3 py-1 text-xs font-medium text-[var(--is-color-maroon-800)] transition-colors hover:bg-[var(--is-color-maroon-800)] hover:text-[var(--is-color-paper-50)]"
+              >
+                ⚡ Auto-fill sample
+              </button>
+              <button
+                type="button"
+                onClick={() => update(smartCompleteMissing(content))}
+                className="rounded-full border border-[var(--is-color-ink-800)]/20 bg-[var(--is-color-paper-0)] px-3 py-1 text-xs font-medium text-[var(--is-color-ink-800)] transition-colors hover:bg-[var(--is-color-paper-200)]"
+              >
+                ✨ Complete missing fields
+              </button>
+            </div>
+          </div>
+
           <nav className="flex gap-1 overflow-x-auto" aria-label="Editor panels">
             {PANELS.map((p) => (
               <button
@@ -371,6 +609,7 @@ function EditorInner() {
           onSwitched={(newContent, newId) => {
             setContent(newContent);
             if (newId) setInvitationId(newId);
+            resetHistory();
             setSwitchOpen(false);
           }}
         />
@@ -384,9 +623,12 @@ function EditorInner() {
 function Field({ label, children, fieldPath, hint }: { label: string; children: React.ReactNode; fieldPath?: string; hint?: string }) {
   return (
     <div data-field={fieldPath}>
-      <label className="text-sm font-medium text-[var(--is-color-ink-800)]">{label}</label>
-      {hint && <p className="mt-0.5 text-xs text-[var(--is-color-ink-600)]">{hint}</p>}
-      <div className="mt-1.5">{children}</div>
+      {/* Wrapping label = implicit association for every control inside (axe: form-fields-have-label) */}
+      <label className="block">
+        <span className="text-sm font-medium text-[var(--is-color-ink-800)]">{label}</span>
+        {hint && <span className="mt-0.5 block text-xs text-[var(--is-color-ink-600)]">{hint}</span>}
+        <span className="mt-1.5 block">{children}</span>
+      </label>
     </div>
   );
 }
@@ -398,10 +640,12 @@ function BilingualInput({
   value,
   onChange,
   placeholder,
+  label,
 }: {
   value: { en: string; ta: string };
   onChange: (v: { en: string; ta: string }) => void;
   placeholder?: string;
+  label?: string;
 }) {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
@@ -409,6 +653,7 @@ function BilingualInput({
         value={value.en}
         onChange={(e) => onChange({ ...value, en: e.target.value })}
         placeholder={`English${placeholder ? ` — ${placeholder}` : ""}`}
+        aria-label={label ? `${label} — English` : undefined}
         className={inputCls}
         lang="en"
       />
@@ -416,6 +661,7 @@ function BilingualInput({
         value={value.ta}
         onChange={(e) => onChange({ ...value, ta: e.target.value })}
         placeholder="தமிழ்"
+        aria-label={label ? `${label} — தமிழ்` : undefined}
         className={`${inputCls} font-tamil`}
         lang="ta"
       />
@@ -436,11 +682,22 @@ function DetailsPanel({
 }) {
   return (
     <div className="space-y-5 rounded-[14px] border border-[var(--is-color-ink-800)]/12 bg-white p-6">
-      <Field label="Invitation title" fieldPath="title" hint="Shown in the browser tab and WhatsApp preview">
-        <input value={content.title} onChange={(e) => update({ title: e.target.value.slice(0, 100) })} className={inputCls} maxLength={100} />
-      </Field>
+      <div className="flex items-end gap-2" data-field="title">
+        <div className="flex-1">
+          <Field label="Invitation title" hint="Shown in the browser tab and WhatsApp preview">
+            <input value={content.title} onChange={(e) => update({ title: e.target.value.slice(0, 100) })} className={inputCls} maxLength={100} />
+          </Field>
+        </div>
+        <button
+          type="button"
+          onClick={() => update({ title: suggestTitle(content.names.en || content.names.ta, content.category) })}
+          className="mb-0.5 shrink-0 rounded-[8px] border border-[var(--is-color-ink-800)]/20 bg-[var(--is-color-paper-50)] px-3 py-2.5 text-xs font-medium text-[var(--is-color-maroon-800)] hover:bg-[var(--is-color-paper-100)]"
+        >
+          ✨ Auto-title
+        </button>
+      </div>
       <Field label="Names being celebrated" fieldPath="names" hint="Tamil and English — at least one is required">
-        <BilingualInput value={content.names} onChange={(v) => update({ names: v })} placeholder="Karthik & Priya" />
+        <BilingualInput value={content.names} onChange={(v) => update({ names: v })} placeholder="Karthik & Priya" label="Names" />
       </Field>
       <Field label="Family lines" fieldPath="familyLines" hint="Optional — e.g. 'weds daughter of …'. Up to 6.">
         <div className="space-y-2">
@@ -453,15 +710,29 @@ function DetailsPanel({
                 next[i] = v;
                 update({ familyLines: next });
               }}
+              label="Family line"
             />
           ))}
           {content.familyLines.length < 6 && (
-            <button
-              onClick={() => update({ familyLines: [...content.familyLines, { en: "", ta: "" }] })}
-              className="text-sm font-medium text-[var(--is-color-terracotta-600)] hover:underline"
-            >
-              + Add family line
-            </button>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => update({ familyLines: [...content.familyLines, { en: "", ta: "" }] })}
+                className="text-sm font-medium text-[var(--is-color-terracotta-600)] hover:underline"
+              >
+                + Add family line
+              </button>
+              {FAMILY_LINE_SUGGESTIONS.map((s) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  onClick={() => update({ familyLines: [...content.familyLines, { en: s.en, ta: s.ta }] })}
+                  className="rounded-full border border-[var(--is-color-ink-800)]/15 bg-[var(--is-color-paper-50)] px-2.5 py-0.5 text-xs text-[var(--is-color-ink-700)] hover:bg-[var(--is-color-paper-100)]"
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
           )}
         </div>
       </Field>
@@ -498,11 +769,48 @@ function DetailsPanel({
 
 function SchedulePanel({ content, update }: { content: InvitationContent; update: (p: Partial<InvitationContent>) => void }) {
   const max = 6;
+  const chips = CEREMONY_CHIPS[content.category] ?? CEREMONY_CHIPS.wedding!;
   return (
     <div className="space-y-4 rounded-[14px] border border-[var(--is-color-ink-800)]/12 bg-white p-6">
-      <p className="text-sm text-[var(--is-color-ink-700)]">
-        All times are India Standard Time. Up to {max} ceremonies.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-[var(--is-color-ink-700)]">
+          All times are India Standard Time. Up to {max} ceremonies.
+        </p>
+      </div>
+
+      {/* Quick-add bilingual ceremony chips */}
+      {content.ceremonies.length < max && (
+        <div className="flex flex-wrap items-center gap-1.5 rounded-[10px] bg-[var(--is-color-paper-100)] p-3">
+          <span className="mr-1 text-[11px] font-medium text-[var(--is-color-ink-600)]">Quick-add:</span>
+          {chips.map((chip) => (
+            <button
+              key={chip.label}
+              type="button"
+              onClick={() => {
+                const d = new Date(Date.now() + chip.dayOffset * 86_400_000).toISOString().slice(0, 10);
+                update({
+                  ceremonies: [
+                    ...content.ceremonies,
+                    {
+                      id: uid("c"),
+                      name: { en: chip.en, ta: chip.ta },
+                      date: d,
+                      startTime: chip.startTime,
+                      endTime: chip.endTime,
+                      endsNextDay: false,
+                      venueId: content.venues[0]?.id ?? null,
+                    },
+                  ],
+                });
+              }}
+              className="rounded-full border border-[var(--is-color-maroon-800)]/25 bg-white px-2.5 py-1 text-xs font-medium text-[var(--is-color-maroon-800)] hover:bg-[var(--is-color-paper-50)]"
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {content.ceremonies.map((cer, i) => {
         const setCer = (patch: Partial<typeof cer>) => {
           const next = [...content.ceremonies];
@@ -522,14 +830,25 @@ function SchedulePanel({ content, update }: { content: InvitationContent; update
             </div>
             <div className="mt-3 space-y-3">
               <Field label="Name" fieldPath={`ceremonies[${i}].name`}>
-                <BilingualInput value={cer.name} onChange={(v) => setCer({ name: v })} placeholder="Muhurtham" />
+                <BilingualInput value={cer.name} onChange={(v) => setCer({ name: v })} placeholder="Muhurtham" label="Ceremony name" />
               </Field>
               <div className="grid gap-3 sm:grid-cols-3">
                 <Field label="Date" fieldPath={`ceremonies[${i}].date`}>
                   <input type="date" value={cer.date} onChange={(e) => setCer({ date: e.target.value })} className={inputCls} />
                 </Field>
                 <Field label="Start" fieldPath={`ceremonies[${i}].startTime`}>
-                  <input type="time" value={cer.startTime} onChange={(e) => setCer({ startTime: e.target.value })} className={inputCls} />
+                  <input
+                    type="time"
+                    value={cer.startTime}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setCer({
+                        startTime: val,
+                        ...(cer.endTime ? {} : { endTime: addHoursToTime(val, 2) }),
+                      });
+                    }}
+                    className={inputCls}
+                  />
                 </Field>
                 <Field label="End" fieldPath={`ceremonies[${i}].endTime`}>
                   <input type="time" value={cer.endTime} onChange={(e) => setCer({ endTime: e.target.value })} className={inputCls} />
@@ -545,7 +864,11 @@ function SchedulePanel({ content, update }: { content: InvitationContent; update
                   onChange={(e) => setCer({ venueId: e.target.value || null })}
                   className={inputCls}
                 >
-                  <option value="">— choose a venue —</option>
+                  <option value="">
+                    {content.venues.length === 0
+                      ? "No venues yet — add one under Venues first"
+                      : "— choose a venue —"}
+                  </option>
                   {content.venues.map((v) => (
                     <option key={v.id} value={v.id}>
                       {v.name.en || v.name.ta || v.address || "Venue"}
@@ -581,6 +904,31 @@ function SchedulePanel({ content, update }: { content: InvitationContent; update
 function VenuesPanel({ content, update }: { content: InvitationContent; update: (p: Partial<InvitationContent>) => void }) {
   return (
     <div className="space-y-4 rounded-[14px] border border-[var(--is-color-ink-800)]/12 bg-white p-6">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-[10px] bg-[var(--is-color-paper-100)] p-3">
+        <span className="mr-1 text-[11px] font-medium text-[var(--is-color-ink-600)]">Quick-add venue:</span>
+        {VENUE_CHIPS.map((chip) => (
+          <button
+            key={chip.label}
+            type="button"
+            onClick={() =>
+              update({
+                venues: [
+                  ...content.venues,
+                  {
+                    id: uid("v"),
+                    name: { en: chip.en, ta: chip.ta },
+                    address: chip.address,
+                    mapLink: googleMapsSearchUrl(chip.en, chip.address),
+                  },
+                ],
+              })
+            }
+            className="rounded-full border border-[var(--is-color-maroon-800)]/25 bg-white px-2.5 py-1 text-xs font-medium text-[var(--is-color-maroon-800)] hover:bg-[var(--is-color-paper-50)]"
+          >
+            {chip.label}
+          </button>
+        ))}
+      </div>
       {content.venues.map((venue, i) => {
         const setVenue = (patch: Partial<typeof venue>) => {
           const next = [...content.venues];
@@ -605,20 +953,35 @@ function VenuesPanel({ content, update }: { content: InvitationContent; update: 
             </div>
             <div className="mt-3 space-y-3">
               <Field label="Venue name" fieldPath={`venues[${i}].name`}>
-                <BilingualInput value={venue.name} onChange={(v) => setVenue({ name: v })} placeholder="Sri Krishna Mandapam" />
+                <BilingualInput value={venue.name} onChange={(v) => setVenue({ name: v })} placeholder="Sri Krishna Mandapam" label="Venue name" />
               </Field>
               <Field label="Address" fieldPath={`venues[${i}].address`}>
                 <textarea value={venue.address} onChange={(e) => setVenue({ address: e.target.value.slice(0, 300) })} className={`${inputCls} min-h-20`} maxLength={300} />
               </Field>
-              <Field label="Map link" fieldPath={`venues[${i}].mapLink`} hint="Google Maps link — guests tap to navigate">
-                <input
-                  type="url"
-                  value={venue.mapLink}
-                  onChange={(e) => setVenue({ mapLink: e.target.value.slice(0, 500) })}
-                  className={inputCls}
-                  placeholder="https://maps.google.com/?q=…"
-                />
-              </Field>
+              <div className="flex items-end gap-2" data-field={`venues[${i}].mapLink`}>
+                <div className="flex-1">
+                  <Field label="Map link" hint="Google Maps link — guests tap to navigate">
+                    <input
+                      type="url"
+                      value={venue.mapLink}
+                      onChange={(e) => setVenue({ mapLink: e.target.value.slice(0, 500) })}
+                      className={inputCls}
+                      placeholder="https://maps.google.com/?q=…"
+                    />
+                  </Field>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVenue({
+                      mapLink: googleMapsSearchUrl(venue.name.en || venue.name.ta, venue.address),
+                    })
+                  }
+                  className="mb-0.5 shrink-0 rounded-[8px] border border-[var(--is-color-ink-800)]/20 bg-[var(--is-color-paper-50)] px-3 py-2.5 text-xs font-medium text-[var(--is-color-maroon-800)] hover:bg-[var(--is-color-paper-100)]"
+                >
+                  📍 Auto-link map
+                </button>
+              </div>
             </div>
           </div>
         );

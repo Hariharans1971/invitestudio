@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { AnimatedHeader } from "@/components/marketing/AnimatedHeader";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
 
 const faqs = [
   ["Do my guests need an app or account?", "No. Guests open the link in any browser and respond in a few taps. No downloads, no sign-ups, no passwords (unless your host set an invitation password)."],
@@ -15,25 +17,45 @@ const faqs = [
 
 export default function FaqPage() {
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-[var(--is-color-ink-800)]/10 bg-[var(--is-color-paper-50)]/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5">
-          <Link href="/" className="font-display text-xl">Invite<span className="text-[var(--is-color-terracotta-600)]">Studio</span></Link>
-          <Link href="/support" className="text-sm underline-offset-4 hover:underline">Support</Link>
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col">
+      <AnimatedHeader />
 
-      <main className="mx-auto max-w-2xl px-5 py-14">
-        <h1 className="font-display text-4xl tracking-tight">Questions, answered</h1>
-        <div className="mt-10 space-y-6">
+      <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-5 py-14 sm:py-20">
+        <p className="eyebrow">Frequently asked</p>
+        <h1 className="font-display mt-3 text-4xl tracking-tight sm:text-5xl">Questions, answered</h1>
+        <p className="mt-3 text-sm text-[var(--is-color-ink-700)] sm:text-base">
+          Everything about bilingual cards, family RSVPs, and publishing.
+        </p>
+
+        <div className="mt-10 space-y-3">
           {faqs.map(([q, a]) => (
-            <section key={q} className="rule pt-5">
-              <h2 className="font-display text-lg">{q}</h2>
-              <p className="mt-2 leading-relaxed text-[var(--is-color-ink-700)]">{a}</p>
-            </section>
+            <details
+              key={q}
+              open
+              className="group rounded-[14px] border border-[var(--is-color-ink-800)]/12 bg-[var(--is-color-paper-0)] p-5 shadow-[0_3px_14px_rgba(20,16,12,0.03)]"
+            >
+              <summary className="font-display flex cursor-pointer list-none items-center justify-between gap-4 text-lg text-[var(--is-color-ink-950)]">
+                <span>{q}</span>
+                <span className="text-sm text-[var(--is-color-terracotta-600)] transition-transform group-open:rotate-45" aria-hidden="true">
+                  +
+                </span>
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--is-color-ink-700)]">{a}</p>
+            </details>
           ))}
         </div>
+
+        <div className="mt-12 text-center">
+          <p className="text-sm text-[var(--is-color-ink-600)]">
+            Still wondering about something?{" "}
+            <Link href="/support" className="font-medium text-[var(--is-color-terracotta-600)] underline underline-offset-4">
+              Reach out to support →
+            </Link>
+          </p>
+        </div>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

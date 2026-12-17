@@ -2,8 +2,9 @@
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
     "build": {
+      "env": ["INVITESTUDIO_BUILD_DIR"],
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "dist/**"]
+      "outputs": [".next/**", ".next-verify/**", "dist/**"]
     },
     "dev": {
       "cache": false,

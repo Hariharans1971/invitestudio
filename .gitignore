@@ -7,6 +7,8 @@ node_modules/
 dist/
 build/
 .next/
+.next-verify/
+artifacts/
 out/
 .turbo/
 *.tsbuildinfo
@@ -42,3 +44,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# local dev logs & tool state
+*.log
+.opencode/

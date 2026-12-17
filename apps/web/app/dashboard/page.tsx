@@ -19,10 +19,26 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.me().then((r) => {
-      if (!r.user) router.replace("/auth?next=/dashboard");
-    });
-    api.listInvitations().then((r) => setInvitations(r.invitations)).catch((e) => setError(e.message));
+    // Sequential: identify first, then load data only for authenticated users
+    // (avoids a noisy 401 for visitors who are simply not signed in).
+    let cancelled = false;
+    (async () => {
+      try {
+        const me = await api.me();
+        if (cancelled) return;
+        if (!me.user) {
+          router.replace("/auth?next=/dashboard");
+          return;
+        }
+        const r = await api.listInvitations();
+        if (!cancelled) setInvitations(r.invitations);
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   const filtered = (invitations ?? []).filter((i) => filter === "all" || i.status === filter);
@@ -44,8 +60,9 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-8">
-        <h1 className="font-display text-3xl tracking-tight">My invitations</h1>
+      <main className="mx-auto max-w-5xl px-4 py-10">
+        <p className="eyebrow">Host studio</p>
+        <h1 className="font-display mt-1 text-3xl tracking-tight">My invitations</h1>
 
         <nav className="mt-6 flex flex-wrap gap-2" aria-label="Status filter">
           {["all", "draft", "published", "unpublished", "expired"].map((f) => (

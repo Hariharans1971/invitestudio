@@ -6,6 +6,7 @@ Key invariants:
 - Idempotent verification: one entitlement + one logical invoice per purchase (FR-PMV-009).
 - Paid-unpublished is recoverable without a second payment (FR-PAY-006).
 """
+import json
 import secrets
 from datetime import datetime, timezone
 
@@ -132,6 +133,43 @@ def verify_payment(body: dict, user: User = Depends(require_user), db: Session =
     return result
 
 
+class ConfirmPayment(BaseModel):
+    order_id: str
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
+
+
+@router.post("/confirm")
+def confirm_payment(body: ConfirmPayment, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """Checkout handler callback (FR-PMV-003): verify the HMAC signature server-side,
+    then settle only on captured status. Constant-time comparison inside the provider.
+    A failed signature rejects the order entirely — no fulfilment, no retry as genuine.
+    """
+    order = _get_owned_order(db, body.order_id, user)
+    if order.provider_order_id is None or body.razorpay_order_id != order.provider_order_id:
+        audit(db, user.id, "payment.order_mismatch", order.id, "razorpay_order_id does not match server order")
+        raise HTTPException(status_code=400, detail="Payment does not belong to this order")
+    provider = get_provider()
+    if not provider.verify_checkout_signature(order.provider_order_id, body.razorpay_payment_id, body.razorpay_signature):
+        audit(db, user.id, "payment.signature_invalid", order.id)
+        raise HTTPException(status_code=400, detail="Payment signature verification failed")
+    status = provider.fetch_payment_status(order.provider_order_id, body.razorpay_payment_id)
+    if status.get("status") == "captured" and status.get("captured"):
+        result = _settle(
+            db,
+            order,
+            provider_payment_id=body.razorpay_payment_id,
+            provider_event_id=f"checkout:{body.razorpay_payment_id}",
+            amount_paise=status.get("amount"),
+            currency=status.get("currency"),
+        )
+        return {"status": "paid", "order": _serialize_order(order), "invoice": result}
+    if status.get("status") == "failed":
+        return {"status": "failed"}
+    return {"status": "pending", "order": _serialize_order(order)}
+
+
 @router.post("/webhook")
 async def webhook(request: Request, db: Session = Depends(get_db)):
     """Provider webhook (Razorpay test mode). Signature-verified; idempotent (FR-PMV-004/009)."""
@@ -149,12 +187,22 @@ async def webhook(request: Request, db: Session = Depends(get_db)):
     payment_entity = payload.get("payment", {}).get("entity", {})
     order_id = payment_entity.get("order_id", "")
     payment_id = payment_entity.get("payment_id", "")
-    event_id = event.get("event_id") or f"{payment_id}:{event.get('type', 'unknown')}"
+    # Dedupe on the provider event id header when present (webhooks retry for ~24h).
+    event_id = (
+        request.headers.get("x-razorpay-event-id")
+        or event.get("event_id")
+        or f"{payment_id}:{event.get('type', 'unknown')}"
+    )
 
     order = db.query(Order).filter(Order.provider_order_id == order_id).first()
     if order is None:
         raise HTTPException(status_code=404, detail="Unknown order")
-    if payment_entity.get("status") not in ("captured",):
+    status = payment_entity.get("status")
+    if status == "failed":
+        # Failed attempts never settle; order stays open and retryable.
+        audit(db, "system", "webhook.payment_failed", order.id, payment_id)
+        return {"ok": True, "ignored": True}
+    if status not in ("captured",):
         return {"ok": True, "ignored": True}
     result = _settle(db, order, provider_payment_id=payment_id, provider_event_id=event_id,
                      amount_paise=payment_entity.get("amount"), currency=payment_entity.get("currency"))
@@ -262,6 +310,13 @@ def _ensure_invoice(db: Session, order: Order, entitlement: Entitlement) -> dict
     user = db.query(User).filter(User.id == order.owner_id).first()
     inv = db.query(Invitation).filter(Invitation.id == order.invitation_id).first()
     payment_ref = entitlement.payment.provider_payment_id if entitlement.payment else ""
+    tamil_title = ""
+    if inv is not None:
+        try:
+            content = json.loads(inv.content_json)
+            tamil_title = (content.get("names") or {}).get("ta") or ""
+        except (ValueError, TypeError):
+            tamil_title = ""
     try:
         pdf = generate_test_invoice_pdf(
             invoice_ref=(invoice.reference if invoice else f"TI-{secrets.token_hex(4).upper()}"),
@@ -270,6 +325,7 @@ def _ensure_invoice(db: Session, order: Order, entitlement: Entitlement) -> dict
             customer_email=user.email if user else "",
             customer_name=user.name if user else "",
             invitation_title=inv.title if inv else "",
+            invitation_title_ta=tamil_title,
             category=inv.category if inv else "",
             amount_paise=order.amount_paise,
             currency=order.currency,

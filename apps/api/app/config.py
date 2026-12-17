@@ -5,15 +5,17 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="INVITESTUDIO_")
+    # Process env wins; then the ignored local file apps/api/.env.local (never committed).
+    model_config = SettingsConfigDict(env_prefix="INVITESTUDIO_", env_file=".env.local", env_file_encoding="utf-8")
 
 
     database_url: str = "sqlite:///./dev.db"
     secret: str = "change-me-local-dev-only"
     cors_origins: str = "http://localhost:3000,http://localhost:3001"
 
-    otp_provider: str = "mock"  # mock | resend
-    resend_api_key: str = ""
+    # Password policy
+    password_min_length: int = 8
+    password_max_length: int = 128
 
     payment_provider: str = "mock"  # mock | razorpay
     razorpay_key_id: str = ""

@@ -1,16 +1,14 @@
-import Link from "next/link";
+import { AnimatedHeader } from "@/components/marketing/AnimatedHeader";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
 
 export default function LegalPage() {
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-[var(--is-color-ink-800)]/10 bg-[var(--is-color-paper-50)]/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5">
-          <Link href="/" className="font-display text-xl">Invite<span className="text-[var(--is-color-ink-600)]">Studio</span></Link>
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col">
+      <AnimatedHeader />
 
-      <main className="mx-auto max-w-2xl px-5 py-14">
-        <h1 className="font-display text-4xl tracking-tight" id="privacy">Privacy</h1>
+      <main id="main-content" className="mx-auto w-full max-w-2xl flex-1 px-5 py-14 sm:py-20">
+        <p className="eyebrow">Privacy &amp; terms</p>
+        <h1 className="font-display mt-3 text-4xl tracking-tight" id="privacy">Privacy</h1>
         <div className="mt-6 space-y-4 text-sm leading-relaxed text-[var(--is-color-ink-700)]">
           <p>
             <strong>What we collect.</strong> Hosts: email address (for sign-in), invitation
@@ -56,6 +54,8 @@ export default function LegalPage() {
           </p>
         </div>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

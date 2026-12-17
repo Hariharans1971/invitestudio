@@ -1,18 +1,40 @@
 """Payment provider interface + mock provider (dev/tests) + Razorpay adapter (test mode).
 
-Provider behaviour is NEVER invented: the Razorpay adapter below follows the documented
-Standard Checkout flow (server order -> checkout -> signature verification -> webhook),
-but every provider-specific detail is on the Phase 03C §14 verification checklist and
-must be re-verified against official Razorpay docs before live use.
+Razorpay behaviour verified against official documentation on 2026-12-17:
+- Orders API: POST https://api.razorpay.com/v1/orders with Basic auth (key_id:key_secret);
+  amount in currency subunits; the returned order_id MUST be passed to Checkout.
+  https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps
+- Checkout handler returns razorpay_payment_id / razorpay_order_id / razorpay_signature.
+- Payment signature (mandatory, server-side): HMAC-SHA256 hex digest of
+  f"{order_id}|{razorpay_payment_id}" keyed with key_secret, where order_id is the
+  SERVER-stored order; compared in constant time. A failed check must reject the order.
+- Webhooks: signature in X-Razorpay-Signature = HMAC-SHA256 hex of the RAW request body
+  keyed with the webhook secret; dedupe on x-razorpay-event-id; non-2xx is retried ~24h.
+  https://razorpay.com/docs/webhooks
+- Settle only on `captured`; authorized-but-uncaptured stays pending (auto-refund risk).
+
+No provider SDK is required: the adapter calls the documented REST API over HTTPS, so
+automated tests run against MockProvider with identical verification logic.
 """
+import base64
 import hashlib
 import hmac
+import json
+import urllib.error
+import urllib.request
 from typing import Protocol
 
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..models import Order
+
+RAZORPAY_API_BASE = "https://api.razorpay.com"
+
+
+def checkout_signature(order_id: str, payment_id: str, secret: str) -> str:
+    """HMAC-SHA256 hex of `order_id|payment_id` — the documented payment-signature scheme."""
+    return hmac.new(secret.encode(), f"{order_id}|{payment_id}".encode(), hashlib.sha256).hexdigest()
 
 
 class PaymentProvider(Protocol):
@@ -25,7 +47,7 @@ class PaymentProvider(Protocol):
         """Verify the checkout handler signature server-side (FR-PMV-003)."""
 
     def verify_webhook_signature(self, body: bytes, signature: str) -> bool:
-        """Verify webhook signature (FR-PMV-004)."""
+        """Verify webhook signature over the raw body (FR-PMV-004)."""
 
     def fetch_payment_status(self, provider_order_id: str, provider_payment_id: str) -> dict:
         """Reconciliation query (FR-PMV-005). Returns {status, amount, currency, captured}."""
@@ -36,6 +58,8 @@ class MockProvider:
 
     The web checkout page posts to /api/commerce/mock-pay with an outcome;
     this provider then reports that outcome during verification/reconciliation.
+    Signatures use the documented HMAC scheme keyed with INVITESTUDIO_SECRET so the
+    /confirm endpoint's verification path is exercised identically to Razorpay mode.
     """
 
     name = "mock"
@@ -55,9 +79,8 @@ class MockProvider:
         return {"provider_order_id": provider_order_id, "key_id": "mock_test_key", "amount_paise": order.amount_paise, "currency": order.currency}
 
     def verify_checkout_signature(self, order_id: str, payment_id: str, signature: str) -> bool:
-        # Mock: signature is a deterministic token issued by simulate(); real verification
-        # happens in verify_and_settle via the simulated outcome + provider status.
-        return bool(signature)
+        expected = checkout_signature(order_id, payment_id, get_settings().secret)
+        return hmac.compare_digest(expected, signature or "")
 
     def verify_webhook_signature(self, body: bytes, signature: str) -> bool:
         return bool(signature)
@@ -65,18 +88,18 @@ class MockProvider:
     def fetch_payment_status(self, provider_order_id: str, provider_payment_id: str) -> dict:
         outcome = self._outcomes.get(provider_order_id, "pending")
         if outcome == "success":
-            return {"status": "captured", "captured": True, "provider_payment_id": provider_payment_id or "pay_mock"}
+            return {"status": "captured", "captured": True, "provider_payment_id": provider_payment_id or "pay_mock",
+                    "amount": 9900, "currency": "INR"}
         if outcome == "failure":
             return {"status": "failed", "captured": False}
         return {"status": "pending", "captured": False}
 
 
 class RazorpayProvider:
-    """Razorpay Standard Checkout adapter — TEST MODE only.
+    """Razorpay Standard Checkout adapter — TEST MODE only, documented REST API, no SDK.
 
-    Requires `razorpay` package (optional dependency) and server-side keys via env.
-    Signature algorithms follow Razorpay's documented scheme; details flagged for
-    verification against current official docs (Phase 03C §14 V1-V9).
+    Keys come from server-side env only (INVITESTUDIO_RAZORPAY_*). The key secret and
+    webhook secret are never returned to any client.
     """
 
     name = "razorpay"
@@ -85,67 +108,74 @@ class RazorpayProvider:
         settings = get_settings()
         if not settings.razorpay_key_id or not settings.razorpay_key_secret:
             raise RuntimeError("Razorpay test keys not configured (server-side env only)")
-        try:
-            import razorpay  # noqa: F401
-        except ImportError as exc:  # pragma: no cover
-            raise RuntimeError("razorpay package not installed (pip install .[razorpay])") from exc
-        self._client_cache: object | None = None
         self.settings = settings
 
-    @property
-    def client(self):
-        if self._client_cache is None:
-            import razorpay
-
-            self._client_cache = razorpay.Client(
-                auth=(self.settings.razorpay_key_id, self.settings.razorpay_key_secret)
-            )
-        return self._client_cache
+    def _request(self, method: str, path: str, payload: dict | None = None) -> dict:
+        auth = base64.b64encode(
+            f"{self.settings.razorpay_key_id}:{self.settings.razorpay_key_secret}".encode()
+        ).decode()
+        data = json.dumps(payload).encode() if payload is not None else None
+        req = urllib.request.Request(
+            RAZORPAY_API_BASE + path,
+            data=data,
+            method=method,
+            headers={"Content-Type": "application/json", "Authorization": f"Basic {auth}"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                return json.loads(resp.read().decode())
+        except urllib.error.HTTPError as exc:  # provider error bodies carry no secrets
+            try:
+                detail = json.loads(exc.read().decode()).get("error", {}).get("description", "")
+            except Exception:
+                detail = ""
+            raise RuntimeError(f"Razorpay API {method} {path} failed ({exc.code}): {detail}") from exc
 
     def create_order(self, db: Session, order: Order) -> dict:
-        resp = self.client.order_create(  # type: ignore[attr-defined]
-            {"amount": order.amount_paise, "currency": order.currency, "receipt": order.reference}
+        resp = self._request(
+            "POST",
+            "/v1/orders",
+            {
+                "amount": order.amount_paise,  # subunits; server-owned snapshot (CBR-01)
+                "currency": order.currency,
+                "receipt": order.reference,
+                "notes": {"internal_order_id": order.id},
+            },
         )
         provider_order_id = resp["id"]
         order.provider_order_id = provider_order_id
         db.commit()
         return {
             "provider_order_id": provider_order_id,
-            "key_id": self.settings.razorpay_key_id,
+            "key_id": self.settings.razorpay_key_id,  # public by design (Checkout key)
             "amount_paise": order.amount_paise,
             "currency": order.currency,
         }
 
     def verify_checkout_signature(self, order_id: str, payment_id: str, signature: str) -> bool:
-        try:
-            self.client.utility_verify_payment_signature(  # type: ignore[attr-defined]
-                {
-                    "razorpay_order_id": order_id,
-                    "razorpay_payment_id": payment_id,
-                    "razorpay_signature": signature,
-                }
-            )
-            return True
-        except Exception:
-            return False
+        expected = checkout_signature(order_id, payment_id, self.settings.razorpay_key_secret)
+        return hmac.compare_digest(expected, signature or "")
 
     def verify_webhook_signature(self, body: bytes, signature: str) -> bool:
         secret = self.settings.razorpay_webhook_secret
-        if not secret:
+        if not secret or not signature:
             return False
         expected = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
         return hmac.compare_digest(expected, signature)
 
     def fetch_payment_status(self, provider_order_id: str, provider_payment_id: str) -> dict:
+        if not provider_payment_id:
+            return {"status": "unknown", "captured": False}
         try:
-            payment = self.client.payment.fetch(provider_payment_id)  # type: ignore[attr-defined]
+            resp = self._request("GET", f"/v1/payments/{provider_payment_id}")
             return {
-                "status": payment.get("status"),
-                "captured": payment.get("captured", False),
-                "amount": payment.get("amount"),
-                "currency": payment.get("currency"),
+                "status": resp.get("status"),
+                "captured": bool(resp.get("captured")),
+                "amount": resp.get("amount"),
+                "currency": resp.get("currency"),
+                "provider_payment_id": resp.get("id"),
             }
-        except Exception:
+        except RuntimeError:
             return {"status": "unknown", "captured": False}
 
 

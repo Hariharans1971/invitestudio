@@ -19,13 +19,12 @@ export default function TemplateGuidelinesPage() {
         <li>Never assume English-only content; every text slot is bilingual.</li>
       </ul>
 
-      <h2 className="ds-h2">Current catalogue (5 templates, 4 categories)</h2>
+      <h2 className="ds-h2">Current catalogue (25 templates, 4 categories)</h2>
       <ul className="mt-2 list-disc space-y-2 pl-5 text-[var(--is-color-ink-700)]">
-        <li><strong>Thiruvizha Kolam</strong> (wedding) — kolam-gate ceremonial opening, maroon/gold or ivory/leaf.</li>
-        <li><strong>Manjal Pathirikai</strong> (wedding) — minimal turmeric palette, quiet typography.</li>
-        <li><strong>Taali Tie</strong> (engagement) — terracotta dusk, envelope opening.</li>
-        <li><strong>Deepavali Lights</strong> (birthday) — festival night or marigold, single event.</li>
-        <li><strong>Gruhapravesam Threshold</strong> (housewarming) — clay &amp; cream, door opening.</li>
+        <li><strong>Wedding (7 + 1 anniversary)</strong> — Thiruvizha Kolam, Manjal Pathirikai, Kovil Archanai, Velli Porul, Pookkalam Cinematic, Sacred Union, Modern Editorial, Anniversary Thread.</li>
+        <li><strong>Engagement (5)</strong> — Taali Tie, Contemporary Floral, Minimal Luxury, Traditional Maroon, Romantic Photography.</li>
+        <li><strong>Birthday (7)</strong> — Deepavali Lights, Playful, Elegant Milestone, Kids Celebration, Modern Minimal, Photo-led, Colourful Typography.</li>
+        <li><strong>Housewarming (5)</strong> — Gruhapravesam Threshold, Tamil Traditional, Contemporary Home, Floral, Minimal.</li>
       </ul>
       <p className="mt-4 text-sm text-[var(--is-color-ink-600)]">
         Final visual identities for templates are produced in the design phase from three

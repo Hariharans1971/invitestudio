@@ -21,9 +21,8 @@ dev = [
     "httpx>=0.28",
     "pypdf>=5.0",
 ]
-razorpay = [
-    "razorpay>=1.0",
-]
+# No Razorpay SDK needed: the adapter calls the documented REST API over HTTPS
+# (see apps/api/app/services/payments.py). Install nothing extra for payments.
 
 [build-system]
 requires = ["hatchling"]

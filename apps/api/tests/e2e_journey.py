@@ -1,6 +1,6 @@
 """Live end-to-end journey smoke test against a running API (default :8000).
 
-Journey: OTP auth → create invitation → content → health check → checkout order →
+Journey: signup auth → create invitation → content → health check → checkout order →
 mock test payment → verify → publish → guest view → family RSVP (4/3/2) →
 host dashboard responses → CSV export.
 
@@ -8,6 +8,7 @@ Run:  uv run python tests/e2e_journey.py   (API must be running, mock provider)
 This is a manual verification script; the authoritative automated suite is pytest.
 """
 import sys
+import time
 
 import httpx
 
@@ -26,12 +27,10 @@ def check(name: str, ok: bool, detail: str = "") -> None:
 def main() -> None:
     client = httpx.Client(base_url=BASE, timeout=20)
 
-    # 1. Auth: OTP request + dev code + verify
-    r = client.post("/api/auth/otp", json={"email": "e2e-host@example.com"})
-    check("OTP requested", r.status_code == 200)
-    code = client.get("/api/auth/dev-otp", params={"email": "e2e-host@example.com"}).json()["code"]
-    r = client.post("/api/auth/verify", json={"email": "e2e-host@example.com", "code": code, "name": "E2E Host"})
-    check("OTP verified + session", r.status_code == 200 and r.json()["user"]["email"] == "e2e-host@example.com")
+    # 1. Auth: signup (unique email so re-runs never hit the 409 duplicate guard)
+    email = f"e2e-host-{int(time.time())}@example.com"
+    r = client.post("/api/auth/signup", json={"email": email, "password": "e2e-passw0rd!", "name": "E2E Host"})
+    check("Signup + session", r.status_code == 200 and r.json()["user"]["email"] == email)
 
     # 2. Create invitation
     r = client.post("/api/invitations", json={"category": "wedding", "template_id": "wedding-01"})

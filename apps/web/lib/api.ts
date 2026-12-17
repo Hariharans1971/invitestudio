@@ -1,6 +1,13 @@
 /** Typed API client for the InviteStudio backend. */
 
-const BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+/**
+ * Browser calls are same-origin (next.config rewrites /api/* to the backend).
+ * Server components must use an absolute URL — relative fetch() fails server-side.
+ */
+const BASE =
+  typeof window === "undefined"
+    ? (process.env.API_BASE_URL_INTERNAL ?? "http://localhost:8000")
+    : (process.env.NEXT_PUBLIC_API_BASE_URL ?? "");
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
@@ -103,15 +110,18 @@ export interface User {
 
 export const api = {
   // auth
-  requestOtp: (email: string) =>
-    request<{ ok: boolean }>("/api/auth/otp", { method: "POST", body: JSON.stringify({ email }) }),
-  verifyOtp: (email: string, code: string, name: string) =>
-    request<{ ok: boolean; user: User }>("/api/auth/verify", {
+  signup: (email: string, password: string, name: string) =>
+    request<{ ok: boolean; user: User }>("/api/auth/signup", {
       method: "POST",
-      body: JSON.stringify({ email, code, name }),
+      body: JSON.stringify({ email, password, name }),
     }),
-  me: () => request<{ user: User | null }>("/api/auth/me"),
-  logout: () => request<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
+  login: (email: string, password: string) =>
+    request<{ ok: boolean; user: User }>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+  me: () => request<{ ok: boolean; user: User | null }>("/api/auth/me"),
+  logout: () => request<{ ok: boolean; user: null }>("/api/auth/logout", { method: "POST" }),
 
   // templates
   templates: (category?: string) =>
@@ -183,6 +193,17 @@ export const api = {
       "/api/commerce/verify",
       { method: "POST", body: JSON.stringify({ order_id: orderId }) },
     ),
+  /** Checkout handler callback: server verifies the HMAC signature and settles (FR-PMV-003). */
+  confirmPayment: (payload: {
+    order_id: string;
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+  }) =>
+    request<{ status: string; order?: OrderInfo; invoice?: { reference: string; status: string } }>(
+      "/api/commerce/confirm",
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
   orders: () => request<{ orders: OrderInfo[] }>("/api/dashboard/orders"),
 
   // dashboard
@@ -222,6 +243,22 @@ export const api = {
     request<{ submission: RsvpSubmissionPublic; context?: RsvpTokenContext }>(`/api/guest/rsvp/${token}`),
   editRsvp: (token: string, body: RsvpBody) =>
     request<{ submission: RsvpSubmissionPublic }>(`/api/guest/rsvp/${token}`, { method: "PUT", body: JSON.stringify(body) }),
+
+  // admin (FR-ADM-001..010)
+  adminOverview: () =>
+    request<{ invitations: number; orders: number; paidOrders: number; openReports: number }>("/api/admin/overview"),
+  adminOrders: () =>
+    request<{ orders: Array<{ reference: string; invitationId: string; ownerId: string; amountPaise: number; status: string; provider: string; createdAt: string }> }>("/api/admin/orders"),
+  adminReports: () =>
+    request<{ reports: Array<{ id: string; invitationId: string; reason: string; status: string; createdAt: string }> }>("/api/admin/reports"),
+  adminResolveReport: (id: string, action: "unpublish" | "dismiss") =>
+    request<{ ok: boolean }>(`/api/admin/reports/${id}/resolve`, { method: "POST", body: JSON.stringify({ action }) }),
+  adminAudit: () =>
+    request<{ events: Array<{ actor: string; action: string; target: string; detail: string; createdAt: string }> }>("/api/admin/audit"),
+  adminInvoices: () =>
+    request<{ invoices: Array<{ id: string; reference: string; version: number; status: string; createdAt: string }> }>("/api/admin/invoices"),
+  adminRegenerateInvoice: (id: string) =>
+    request<{ invoice: { reference: string; version: number; status: string } }>(`/api/invoices/${id}/regenerate`, { method: "POST" }),
 };
 
 export interface SwitchPreview {

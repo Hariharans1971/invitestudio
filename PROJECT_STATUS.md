@@ -1,6 +1,6 @@
 # PROJECT_STATUS — InviteStudio
 
-Last updated: 2026-12-16 (build session 1)
+Last updated: 2026-12-16 (Login migrated from email OTP to email + password)
 
 ## Completed (with evidence)
 
@@ -17,7 +17,8 @@ Last updated: 2026-12-16 (build session 1)
 - Evidence: **28/28 vitest tests pass** (`pnpm --filter @invitestudio/invitation-core test`).
 
 ### MS-4/6 Backend (FastAPI modular monolith) ✅
-- Auth: email OTP (mock provider dev), signed-cookie sessions, owner-scoped access.
+- Auth: email + password (PBKDF2-HMAC-SHA256, 210k iterations), signed-cookie
+  sessions, owner-scoped access. Signup logs the user straight in.
 - Invitations: drafts, content updates, duplication, delete, publish/unpublish,
   health-check endpoint, template switch (+preview), entitlement computation.
 - Media: magic-byte validation, re-encode, private local storage, capability URLs.
@@ -31,12 +32,12 @@ Last updated: 2026-12-16 (build session 1)
 - Dashboard: responses, per-ceremony headcounts (NO pending metric), CSV export,
   orders/invoices. Admin: orders, audit log, reports/takedown (least privilege).
 - Alembic configured (dev uses create_all; migration discipline documented in AGENTS.md).
-- Evidence: **28/28 pytest tests pass** (`cd apps/api; uv run pytest`).
+- Evidence: **48/48 pytest tests pass** (`cd apps/api; uv run pytest`).
 
 ### MS-5/7/8/9 Frontend ✅ (first pass)
 - Marketing: landing (CSS-3D envelope hero, scroll-reveal storytelling), templates
   catalogue + details, pricing, how-it-works, faq, support, legal.
-- Auth: two-step OTP (email → code) with resend/different-email paths.
+- Auth: email + password sign in / sign up (single step; signup logs in directly).
 - Editor: category/template picker, Details/Schedule/Venues/Photos/Design panels,
   bilingual fields, live mobile+desktop+language preview, local autosave, cloud save,
   health-check panel with jump-to-field, template-switch modal with preservation
@@ -62,14 +63,14 @@ Last updated: 2026-12-16 (build session 1)
 
 ## Remaining work
 
-1. **Playwright E2E** (desktop+mobile projects, axe-core, visual regression) — not yet installed.
+1. **Playwright E2E** — now installed and exercised; see Atelier verification below for current evidence and limitations.
 2. **Lighthouse/perf gates** for guest + landing routes ( budgets in CI ).
 3. **OG image generation** for WhatsApp link previews (FR-SHARE-001/FR-PUB-010) — currently link-only share text.
 4. **Real Razorpay test-mode integration run** — provider adapter exists; needs founder-supplied TEST keys + V1–V9 doc verification (Phase 03C §14). Mock provider covers the journey meanwhile.
 5. **Alembic initial migration** generated from models (dev currently create_all).
 6. **Retention job** (90-day RSVP PII deletion) — policy implemented as documented rule; scheduled job not yet wired.
 7. **Account deletion flow** end-to-end (UI records request; backend endpoint pending).
-8. **Undo/redo in editor** (session-level content undo) — planned, not built.
+8. **Undo/redo in editor** — present in the existing editor; browser journey exercises it.
 9. **Three-visual-direction design exploration** (design phase) before final identity lock.
 10. **Admin UI polish** (current admin is API-level; minimal web UI pending).
 
@@ -79,7 +80,7 @@ Last updated: 2026-12-16 (build session 1)
 # Terminal 1 — API (http://localhost:8000)
 cd apps/api
 uv sync --extra dev
-$env:INVITESTUDIO_PAYMENT_PROVIDER="mock"; $env:INVITESTUDIO_OTP_PROVIDER="mock"
+$env:INVITESTUDIO_PAYMENT_PROVIDER="mock"
 uv run uvicorn app.main:app --port 8000
 
 # Terminal 2 — Web (http://localhost:3000)
@@ -91,20 +92,152 @@ pnpm --filter @invitestudio/design-system dev
 
 # Tests
 pnpm --filter @invitestudio/invitation-core test   # 28 unit tests
-cd apps/api; uv run pytest                          # 28 API tests
+cd apps/api; uv run pytest                          # 48 API tests
 uv run python tests/e2e_journey.py                  # live journey (API must run; mock provider)
 ```
 
-Dev OTP: with `INVITESTUDIO_OTP_PROVIDER=mock`, fetch the code from
-`GET /api/auth/dev-otp?email=...` (dev only; never enabled with a real provider).
+Auth: email + password. No dev backdoor needed — tests and E2E scripts sign up
+fresh accounts with their own passwords (signup is one-shot per email).
 
 ## Test results (actual, this session)
 
 | Suite | Result |
 |---|---|
 | invitation-core (vitest) | 28/28 pass |
-| API (pytest) | 28/28 pass |
-| Live E2E journey script | 24/24 pass |
+| API (pytest) | 48/48 pass (login migration; 1 httpx/starlette deprecation warning, non-failing) |
+| Live E2E journey script | 24/24 pass (re-verified after server restart) |
 | web typecheck / build | pass / 19 routes |
 | design-system typecheck / build | pass / 8 pages |
-| Web page smoke (HTTP) | 7/7 routes 200 |
+| Web page smoke (HTTP) | 15/15 routes 200 (incl. editor, checkout, guest, RSVP) |
+
+## Verification session 2 (2026-12-16) — environment findings
+
+- All three servers verified live: :3000 (web), :3001 (design system), :8000
+  (API `/api/health` → `{"ok":true}`).
+- Full gate re-run: `pnpm turbo run typecheck` 5/5 pass; `next build` clean
+  (19 routes); pytest 43/43; vitest 28/28; live journey 24/24 twice.
+- **Windows/OneDrive caveat 1:** never run `next build` while `next dev` is
+  running — they share `.next` and OneDrive locks (`EINVAL readlink`,
+  `EBUSY ...node_modules\.pnpm\...`) corrupt both. Stop dev → build → restart dev.
+- **Windows/OneDrive caveat 2:** `tests/e2e_journey.py` prints ✅/❌ and dies on
+  cp1252 consoles; run with `$env:PYTHONIOENCODING="utf-8"` (no code change needed).
+- Guest/editor/RSVP pages are client-rendered (`"use client"`), so raw-HTML
+  content checks are inconclusive; API-level journey + route 200s are the
+  evidence. In-browser rendering verification needs Playwright (Remaining #1).
+- Animation audit: guest routes import no three/GSAP (CSS/Motion only per rule);
+  GSAP ScrollTrigger + R3F confined to marketing components;
+  `prefers-reduced-motion` handled in `globals.css` + per-component hooks.
+
+## Atelier redesign — 2026-12-16
+
+- Branch: `feat/cinematic-invitation`. Existing working-tree changes preserved.
+- Original Kolam & Ink editorial landing: ivory paper, maroon invitation, fine
+  kolam linework, Tamil/English pairing, live name and family-count examples.
+- Marketing-only R3F envelope with keyboard/touch control, CSS fallback and
+  on-demand frames. GSAP transforms visible paper on natural scroll, no pinning.
+- Mobile navigation disclosure with Escape/focus restoration. Palette buttons
+  no longer nested inside template links. Content remains visible without JS.
+- Product-scoped presentation for catalogue, preview, editor, authentication,
+  checkout, dashboard, guest, RSVP and admin; no backend/API rule changes.
+- Standalone design-system `/atelier` documents visual and interaction contracts.
+- Reference ledger: `docs/design-references.md`. File manifest:
+  `docs/atelier-changes.md`. No paid prompts or commercial assets accessed.
+
+### Verified so far
+
+- Core Vitest: **28 passed**. API pytest: **43 passed**, one existing
+  Starlette/httpx deprecation warning. Live API journey: **24/24 passed**,
+  including mock ₹99 payment, publishing, invoice PDF, RSVP edit and headcounts.
+- Workspace typecheck: **5/5 successful**. Sequential production builds of both
+  apps passed with `INVITESTUDIO_BUILD_DIR=.next-verify`.
+- Real Chromium desktop (1440×1000) and mobile (393×851) screenshots captured;
+  computed ivory background and Fraunces heading font verified, zero horizontal
+  overflow and zero page errors. Live demo names/counts update correctly.
+- Forced WebGL failure retains CSS envelope and keyboard opening. All **14**
+  distinct customer navigation destinations discovered on the landing return 200.
+- Screenshots and machine-readable evidence: `artifacts/atelier/`.
+  These generated files are ignored by git; reproduce with
+  `node e2e/inspect-atelier.mjs`.
+- New browser specs passing: all a11y axe checks (9), atelier fallback/mobile
+  JS-less checks (3), landing checks (5), full customer journey browser test
+  (2/2 — create → checkout → publish → family RSVP → dashboard).
+- Hero colophon ("Thoughtfully Indian. Effortlessly yours." / "Scroll to unfold
+  the story ↓") removed at founder request; landing now ends at the living
+  invitation card.
+
+### Build/runtime notes
+
+- Turbo must explicitly allow `INVITESTUDIO_BUILD_DIR`; the first attempt
+  stripped this variable and touched the running dev output. That run and its
+  interrupted browser results are not acceptance evidence.
+- Subsequent isolated concurrent compilation hit a Windows file-sharing lock
+  inside `node_modules`. Sequential builds with frontend servers stopped passed.
+- Prefer `$env:INVITESTUDIO_BUILD_DIR=".next-verify";
+  pnpm turbo run build --concurrency=1` with frontend servers stopped.
+- Run the verified web build with the same env variable and
+  `pnpm --filter @invitestudio/web start`; DS with
+  `pnpm --filter @invitestudio/design-system exec next start -p 3001`.
+- API remains on port 8000 in mock payment mode. Real Razorpay provider
+  verification still requires supplied test credentials; no live payment used.
+
+## Login migration: OTP → email + password (2026-12-16)
+
+Founder switched auth from email OTP to email + password. Completed the
+half-finished migration in the working tree:
+
+- Backend fixes: removed dead `get_or_create_user` import (crashed startup);
+  `/signup` now starts a session (previously signup left you logged out);
+  `AuthResponse.user` allows null (logout/anonymous `/me` returned `user: null`
+  against a non-nullable `dict` → 500); **`hash_password` emitted a 6-part
+  `$…$salt$…$$hash$` string that `verify_password` (expecting 4 parts) could
+  never match — login was impossible for every user.** Fixed format + added a
+  round-trip unit test to lock it.
+- Tests: `test_auth.py` rewritten for signup/login/logout/duplicate/wrong-
+  password/short-password paths (11 auth tests incl. ownership + admin).
+- `e2e_journey.py`, `e2e/helpers.ts`, `e2e/preview-shots.mjs` and
+  `e2e/specs/journey.spec.ts` switched from OTP/dev-otp to signup (unique
+  timestamped emails; signup is one-shot per email).
+- Schema: dev.db was missing `users.password_hash` (create_all doesn't alter
+  existing tables) — patched via ALTER TABLE. The initial Alembic migration
+  was also missing the column entirely; fixed, and verified full
+  table+column parity between `alembic upgrade head` and `create_all`.
+- `.env.example` + root `AGENTS.md` updated: auth is email + password; the OTP
+  service/model stay for future transactional email, not login.
+- Evidence: pytest **48/48**; workspace typecheck+test **10/10**; live journey
+  **23/23** (signup → publish → RSVP → dashboard → invoice PDF) against a
+  restarted API; Playwright UI journey **2/2** (signup through the real /auth
+  page → checkout → guest RSVP → dashboard).
+- Founder-reported UI fixes (same session): `Don&apos;t` rendered literally on
+  /auth (HTML entity inside a JS string literal, not JSX text) — fixed;
+  empty venue dropdown now says "No venues yet — add one under Venues first"
+  (venues are host-created in the Venues tab; the ceremony select only lists
+  those — verified via browser: added venue appears in the dropdown);
+  HC-04 "This ceremony has no venue" **Fix** dead-ended on the empty ceremony
+  select — it now jumps to the Venues panel, creates a venue card (focused,
+  ready to type) and links it to the reporting ceremony, so filling name +
+  address fully clears HC-04. Venue-by-id issue paths (`venues.find(id=X).name`
+  etc.) now resolve to the right DOM field for scroll/focus. Verified in
+  browser (5/5 checks) + Playwright journey still 2/2.
+
+
+## Greeting Card & Website Polish (2026-12-16)
+
+- Added shared greeting-card & ornament system (`apps/web/components/card/`):
+  - `CardOrnament.tsx`: layout-specific SVG crests (`ceremonial`, `editorial`, `minimal`, `festive`, plus temple/toranam variants), corner filigree brackets, ornamental dividers, and embossed `WaxSeal`.
+  - `GreetingCard.tsx`: tactile cardstock invitation with double filigree border, paper grain, hero photo framing, crisp ceremony date pillars, WCAG AA contrast helpers, live countdown pill, and bilingual CTA (pure CSS/SVG on guest routes; zero Three.js/GSAP).
+  - `InvitationEnvelope.tsx`: sealed greeting envelope with embossed wax seal, peeking bilingual card, and CSS unsealing transition for `/i/[slug]`, `/templates/[id]`, and editor preview.
+  - `TemplateCardArt.tsx` & `TemplateSpecimenViewer.tsx`: miniature layout-aware card previews on `/` and `/templates`, plus interactive Envelope/Card, EN/தமிழ், and palette specimen viewer on `/templates/[id]` and quick-preview modal.
+  - `CardAtmosphere.tsx`: pure CSS/SVG `FloatingPetals`, parting `CeremonialGateOverlay`, and 3D pointer-tilt + dynamic specular foil `TiltCard` (`prefers-reduced-motion` safe).
+- Upgraded Hero (`Hero3D.tsx`, `Hero.tsx`, `Envelope3D.tsx`, `WebsiteEntrance.tsx`, `MultiCardSuite.tsx`, `HeritageGallery.tsx`, `atelier.css`, `globals.css`, `Reveal.tsx`):
+  - `WebsiteEntrance`: full-screen 3D-perspective carved maroon & gold palace-door entrance (`is-entrance-door-left`/`right`) with subtle South Indian temple & brass lamp reliefs (`temple-gopuram.jpg`, `temple-lamps.jpg`), split Kolam mandala, golden seam glow, `IS` wax seal, and floating petals; stays sealed until center click and swings open slowly over **4.2s** (`4200ms`), with navbar `"✦ Door intro"` and footer `"✦ Replay door welcome"` triggers.
+  - `HeritageGallery` + `apps/web/public/images/`: 4 original editorial South Indian photos (`temple-gopuram.jpg`, `temple-lamps.jpg`, `kolam-courtyard.jpg`, `mandapam-floral.jpg`) paired with 4 feature pillars.
+  - `GreetingCard`, `InvitationEnvelope`, `LiveCountdown`, `CalendarActions`, `MultiCardSuite`: patterned kolam envelope liner with vintage Chennai temple postage stamp & postmark; 4 switchable card inserts inside every invitation (`01 · Main Card`, `02 · Blessings`, `03 · Ceremonies`, `04 · Temple & Venue`); real-time 4-unit (`Days / Hrs / Min / Sec`) Muhurtham countdown; one-tap `.ics` & Google Calendar ceremony actions; SVG `is-kolam-draw` stroke-draw crests; and interactive 3D fanned 5-design card deck on `/`.
+  - High-DPI 3D greeting card canvas texture with `toneMapped={false}`, 3D celebratory gold spark motes on open, cleaner extraction above the pocket, arched stage framing with floating petals, occasion marquee ribbon on `/`, non-clipped CSS envelope fallback, and `prefers-reduced-motion`-safe reveal animations.
+- Unified product chrome & pages:
+  - Shared `AnimatedHeader` + `SiteFooter` across `/templates`, `/templates/[id]`, `/how-it-works`, `/pricing`, `/faq`, `/support`, `/legal`.
+  - Upgraded `/create` Step 1 occasion/template picker, `GuestPreview` (device bezel + `Sealed envelope` / `Open card` toggle), `/auth`, `/checkout/[invitationId]`, `/i/[slug]/rsvp`, and `/dashboard`.
+- Evidence (post-final-edit):
+  - `tsc --noEmit` (`@invitestudio/web`, `--typeRoots ./node_modules/@types,../../node_modules/@types`): pass.
+  - `invitation-core` vitest: **28/28 passed**.
+  - API pytest: **48/48 passed**.
+  - Playwright (`a11y.spec.ts`, `atelier.spec.ts`, `journey.spec.ts`, `landing.spec.ts`, `--project=desktop`): **17/17 passed**. (Visual regression baselines in `visual.spec.ts` need `--update-snapshots` after these intentional visual upgrades.)

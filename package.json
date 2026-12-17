@@ -7,13 +7,20 @@
     "dev": "turbo run dev",
     "test": "turbo run test",
     "lint": "turbo run lint",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "e2e:ready": "node e2e/wait-for-servers.mjs",
+    "e2e": "pnpm e2e:ready && playwright test",
+    "e2e:update": "pnpm e2e:ready && playwright test --update-snapshots"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
     "turbo": "^2.5.0",
     "typescript": "^5.8.0"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild"]
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   }
 }

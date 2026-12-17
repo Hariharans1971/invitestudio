@@ -1,30 +1,77 @@
-"""Auth tests: OTP flow, sessions, ownership (FR-AUTH-001..003, NFR-SEC-001/002)."""
+"""Auth tests: email + password signup/login, sessions, ownership (FR-AUTH-001..004, NFR-SEC-001/002)."""
 from conftest import auth_client
 
+PASSWORD = "correct-horse-battery"
 
-def test_otp_request_and_verify_flow(client):
-    r = client.post("/api/auth/otp", json={"email": "newhost@example.com"})
-    assert r.status_code == 200
-    code = client.get("/api/auth/dev-otp", params={"email": "newhost@example.com"}).json()["code"]
-    assert len(code) == 6
 
-    r = client.post("/api/auth/verify", json={"email": "newhost@example.com", "code": code, "name": "New Host"})
+def test_password_hash_roundtrip():
+    """hash_password output must verify — locks the stored format against drift."""
+    from app.security import hash_password, verify_password
+
+    stored = hash_password(PASSWORD)
+    assert verify_password(PASSWORD, stored)
+    assert not verify_password("wrong-password", stored)
+    assert not verify_password(PASSWORD, "garbage")
+
+
+def test_signup_creates_user_and_session(client):
+    r = client.post(
+        "/api/auth/signup",
+        json={"email": "newhost@example.com", "password": PASSWORD, "name": "New Host"},
+    )
     assert r.status_code == 200
     assert r.json()["user"]["email"] == "newhost@example.com"
 
+    # Signup logs the user straight in: session cookie is set and /me agrees
     r = client.get("/api/auth/me")
     assert r.json()["user"]["email"] == "newhost@example.com"
 
 
+def test_login_flow(client):
+    client.post("/api/auth/signup", json={"email": "loginhost@example.com", "password": PASSWORD})
+    client.post("/api/auth/logout")
+
+    r = client.post("/api/auth/login", json={"email": "loginhost@example.com", "password": PASSWORD})
+    assert r.status_code == 200
+    r = client.get("/api/auth/me")
+    assert r.json()["user"]["email"] == "loginhost@example.com"
+
+
 def test_invalid_email_rejected(client):
-    r = client.post("/api/auth/otp", json={"email": "not-an-email"})
+    r = client.post("/api/auth/signup", json={"email": "not-an-email", "password": PASSWORD})
     assert r.status_code == 422
 
 
-def test_wrong_otp_rejected(client):
-    client.post("/api/auth/otp", json={"email": "x@example.com"})
-    r = client.post("/api/auth/verify", json={"email": "x@example.com", "code": "000000"})
+def test_short_password_rejected(client):
+    r = client.post("/api/auth/signup", json={"email": "short@example.com", "password": "short"})
+    assert r.status_code == 422
+
+
+def test_duplicate_email_conflict(client):
+    client.post("/api/auth/signup", json={"email": "dupe@example.com", "password": PASSWORD})
+    r = client.post("/api/auth/signup", json={"email": "dupe@example.com", "password": PASSWORD})
+    assert r.status_code == 409
+
+
+def test_wrong_password_rejected(client):
+    client.post("/api/auth/signup", json={"email": "x@example.com", "password": PASSWORD})
+    client.post("/api/auth/logout")
+    r = client.post("/api/auth/login", json={"email": "x@example.com", "password": "wrong-password"})
     assert r.status_code == 401
+    # Still not authenticated after a failed login
+    assert client.get("/api/auth/me").json()["user"] is None
+
+
+def test_unknown_email_rejected(client):
+    r = client.post("/api/auth/login", json={"email": "nobody@example.com", "password": PASSWORD})
+    assert r.status_code == 401
+
+
+def test_logout_ends_session(client):
+    client.post("/api/auth/signup", json={"email": "bye@example.com", "password": PASSWORD})
+    r = client.post("/api/auth/logout")
+    assert r.status_code == 200
+    assert client.get("/api/auth/me").json()["user"] is None
 
 
 def test_unauthenticated_access_denied(client):

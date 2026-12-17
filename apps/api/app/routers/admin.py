@@ -103,3 +103,13 @@ def list_invoices(admin: User = Depends(require_admin), db: Session = Depends(ge
             for i in invoices
         ]
     }
+
+
+@router.post("/retention/run")
+def run_retention_job(admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    """Manually trigger the retention job (CBR-09). Production runs it on a schedule."""
+    from ..retention import run_retention
+
+    result = run_retention(db)
+    audit(db, admin.id, "admin.retention_run", detail=str(result))
+    return {"ok": True, **result}

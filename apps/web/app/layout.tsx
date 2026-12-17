@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter, Noto_Sans_Tamil } from "next/font/google";
 import "./globals.css";
+import { ProductSurface } from "@/components/ProductSurface";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -37,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       className={`${fraunces.variable} ${inter.variable} ${notoTamil.variable}`}
     >
-      <body className="is-body antialiased">{children}</body>
+      <body className="is-body antialiased"><ProductSurface>{children}</ProductSurface></body>
     </html>
   );
 }

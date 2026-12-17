@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 };
 
 const nav = [
+  { href: "/atelier", label: "Atelier direction" },
   { href: "/", label: "Introduction" },
   { href: "/colour", label: "Colour" },
   { href: "/typography", label: "Typography" },
@@ -27,9 +28,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${fraunces.variable} ${inter.variable} ${notoTamil.variable}`}>
       <body className="is-body antialiased">
-        <div className="flex min-h-screen">
+        <div className="flex min-h-screen flex-col md:flex-row">
           {/* Independent design-system navigation — never appears in customer-facing nav */}
-          <aside className="sticky top-0 h-screen w-56 shrink-0 overflow-y-auto border-r border-[var(--is-color-ink-800)]/12 bg-[var(--is-color-paper-100)] p-5">
+          <aside className="top-0 shrink-0 overflow-y-auto border-r border-[var(--is-color-ink-800)]/12 bg-[var(--is-color-paper-100)] p-5 md:sticky md:h-screen md:w-56">
             <p className="font-display text-lg">
               Invite<span className="text-[var(--is-color-terracotta-600)]">Studio</span>
             </p>
@@ -49,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               Internal tooling. Not linked from the customer website.
             </p>
           </aside>
-          <main className="flex-1 px-10 py-10">{children}</main>
+          <main className="min-w-0 flex-1 px-5 py-10 md:px-10">{children}</main>
         </div>
       </body>
     </html>

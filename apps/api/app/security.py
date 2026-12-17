@@ -1,6 +1,7 @@
-"""Authentication: email OTP + signed session cookies + ownership helpers (NFR-SEC-001/002)."""
+"""Authentication: email + password + signed session cookies + ownership helpers (NFR-SEC-001/002)."""
+import base64
 import hashlib
-import hmac
+import os
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -9,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from .config import get_settings
 from .db import get_db
-from .models import OtpCode, Session as SessionModel, User
+from .models import Session as SessionModel, User
 
 SESSION_COOKIE = "is_session"
 
@@ -19,58 +20,54 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
-def hash_otp(email: str, code: str) -> str:
-    settings = get_settings()
-    return hmac.new(settings.secret.encode(), f"{email}:{code}".encode(), hashlib.sha256).hexdigest()
+def hash_password(password: str) -> str:
+    """Hash a password with PBKDF2-HMAC-SHA256 and a random 16-byte salt.
+
+    Returns: "$pbkdf2-sha256$<base64_salt>$<base64_hash>"
+    """
+    salt = os.urandom(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 210_000)
+    # Format verified by verify_password: "$pbkdf2-sha256$<salt>$<hash>" (4 parts on split)
+    return f"$pbkdf2-sha256${base64.b64encode(salt).decode()}${base64.b64encode(dk).decode()}"
 
 
-def create_otp(db: Session, email: str) -> tuple[str, str]:
-    """Create an OTP for email. Returns (plain_code_for_mock_provider, otp_id)."""
-    code = f"{secrets.randbelow(1_000_000):06d}"
-    settings = get_settings()
-    otp = OtpCode(
-        email=email.lower(),
-        code_hash=hash_otp(email, code),
-        expires_at=utcnow() + timedelta(seconds=settings.otp_ttl_seconds),
-    )
-    db.add(otp)
-    db.commit()
-    return code, otp.id
-
-
-def verify_otp(db: Session, email: str, code: str) -> bool:
-    settings = get_settings()
-    otp = (
-        db.query(OtpCode)
-        .filter(OtpCode.email == email.lower(), OtpCode.consumed.is_(False))
-        .order_by(OtpCode.created_at.desc())
-        .first()
-    )
-    if otp is None:
+def verify_password(password: str, stored: str) -> bool:
+    """Verify a password against a stored PBKDF2 hash."""
+    try:
+        parts = stored.split("$")
+        if len(parts) != 4 or parts[0] != "" or parts[1] != "pbkdf2-sha256":
+            return False
+        salt = base64.b64decode(parts[2])
+        expected = base64.b64decode(parts[3])
+    except Exception:
         return False
-    if otp.expires_at < utcnow():
-        return False
-    if otp.attempts >= 5:
-        return False
-    if not hmac.compare_digest(otp.code_hash, hash_otp(email, code)):
-        otp.attempts += 1
-        db.commit()
-        return False
-    otp.consumed = True
-    db.commit()
-    return True
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 210_000)
+    return secrets.compare_digest(dk, expected)
 
 
-def get_or_create_user(db: Session, email: str, name: str = "") -> User:
+def authenticate_user(db: Session, email: str, password: str) -> User | None:
+    """Look up user by email and verify password. Returns user or None."""
     user = db.query(User).filter(User.email == email.lower()).first()
-    if user is None:
-        user = User(email=email.lower(), name=name or email.split("@")[0])
-        db.add(user)
-        db.commit()
-        db.refresh(user)
-    elif name and not user.name:
-        user.name = name
-        db.commit()
+    if user is None or not user.password_hash:
+        return None
+    if not verify_password(password, user.password_hash):
+        return None
+    return user
+
+
+def create_user(db: Session, email: str, password: str, name: str = "") -> User:
+    """Create a new user with a hashed password."""
+    email_l = email.lower()
+    if db.query(User).filter(User.email == email_l).first():
+        raise HTTPException(status_code=409, detail="An account already exists for this email.")
+    user = User(
+        email=email_l,
+        name=name or email_l.split("@")[0],
+        password_hash=hash_password(password),
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
     return user
 
 

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { api, type GuestInvitation, type RsvpSubmissionPublic } from "@/lib/api";
 import { RsvpForm } from "@/components/rsvp/RsvpForm";
+import { CardCorners, WaxSeal } from "@/components/card/CardOrnament";
 
 export default function RsvpPage() {
   return (
@@ -86,52 +87,65 @@ function RsvpPageInner() {
 
   if (submission) {
     return (
-      <main className="mx-auto max-w-md px-5 py-16 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#e3f2e9] text-3xl text-[var(--is-color-semantic-success)]">✓</div>
-        <h1 className="font-display mt-6 text-3xl">Thank you — your response is in</h1>
-        <p className="mt-3 text-[var(--is-color-ink-700)]">
-          {submission.mode === "family"
-            ? `${submission.representativeName} + ${submission.attendeeCount - 1} more`
-            : "Your"}{" "}
-          {submission.attendeeCount === 1 ? "attendance" : `${submission.attendeeCount} attendees`} confirmed for the selected ceremonies.
-        </p>
-        <div className="mt-6 rounded-[10px] bg-[var(--is-color-paper-100)] p-4 text-left text-sm">
-          <p className="font-medium">Need to make a change?</p>
-          <p className="mt-1 text-[var(--is-color-ink-700)]">
-            Keep this link private — it is the only way to edit <em>your</em> response:
+      <main className="mx-auto max-w-md px-5 py-14">
+        <div className="story-paper relative p-8 text-center">
+          <CardCorners layout="ceremonial" color="var(--is-color-gold-500)" />
+          <div className="flex justify-center">
+            <WaxSeal label="✓" bg="var(--is-color-semantic-success)" fg="#fdfbf6" size="lg" />
+          </div>
+          <h1 className="font-display mt-6 text-3xl">Thank you — your response is in</h1>
+          <p className="mt-3 text-sm leading-relaxed text-[var(--is-color-ink-700)]">
+            {submission.mode === "family"
+              ? `${submission.representativeName} + ${submission.attendeeCount - 1} more`
+              : "Your"}{" "}
+            {submission.attendeeCount === 1 ? "attendance" : `${submission.attendeeCount} attendees`} confirmed for the selected ceremonies.
           </p>
-          <code className="mt-2 block break-all rounded bg-white p-2 text-xs">{`${typeof window !== "undefined" ? window.location.origin : ""}/r/${submission.token}`}</code>
+          <div className="mt-6 rounded-[12px] border border-[var(--is-color-ink-800)]/10 bg-[var(--is-color-paper-100)] p-4 text-left text-sm">
+            <p className="font-medium">Need to make a change?</p>
+            <p className="mt-1 text-xs text-[var(--is-color-ink-700)]">
+              Keep this link private — it is the only way to edit <em>your</em> response:
+            </p>
+            <code className="mt-2 block break-all rounded-[6px] bg-white p-2.5 text-xs">{`${typeof window !== "undefined" ? window.location.origin : ""}/r/${submission.token}`}</code>
+          </div>
+          <Link href={`/i/${slug}`} className="atelier-link mt-6 inline-block">
+            ← Back to the invitation
+          </Link>
         </div>
-        <Link href={`/i/${slug}`} className="mt-6 inline-block underline">Back to the invitation</Link>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto max-w-md px-5 py-10">
-      <p className="text-xs tracking-[0.2em] text-[var(--is-color-ink-600)] uppercase">{data.title}</p>
-      <h1 className="font-display mt-2 text-3xl">Your response</h1>
-      <p className="mt-2 text-sm text-[var(--is-color-ink-700)]">
-        No account needed. Only what the host needs for seating and catering.
-      </p>
-      <div className="mt-8">
-        <RsvpForm
-          context={{
-            title: data.title,
-            ceremonies: data.content.ceremonies.map((c) => ({
-              id: c.id,
-              name: c.name,
-              date: c.date,
-              startTime: c.startTime,
-            })),
-            wishesEnabled: data.content.wishesEnabled,
-          }}
-          onSubmit={async (body) => {
-            const res = await api.submitRsvp(slug, { ...body, password });
-            setSubmission(res.submission);
-            return res.submission;
-          }}
-        />
+    <main className="mx-auto max-w-lg px-5 py-10 sm:py-14">
+      <Link href={`/i/${slug}`} className="text-xs font-medium tracking-wider text-[var(--is-color-ink-600)] uppercase hover:text-[var(--is-color-terracotta-600)]">
+        ← Back to invitation
+      </Link>
+      <div className="story-paper relative mt-4 p-6 sm:p-8">
+        <CardCorners layout="editorial" color="var(--is-color-gold-500)" />
+        <p className="eyebrow">{data.title}</p>
+        <h1 className="font-display mt-2 text-3xl">Your response</h1>
+        <p className="mt-2 text-sm text-[var(--is-color-ink-700)]">
+          No account needed. Only what the host needs for seating and catering.
+        </p>
+        <div className="mt-7">
+          <RsvpForm
+            context={{
+              title: data.title,
+              ceremonies: data.content.ceremonies.map((c) => ({
+                id: c.id,
+                name: c.name,
+                date: c.date,
+                startTime: c.startTime,
+              })),
+              wishesEnabled: data.content.wishesEnabled,
+            }}
+            onSubmit={async (body) => {
+              const res = await api.submitRsvp(slug, { ...body, password });
+              setSubmission(res.submission);
+              return res.submission;
+            }}
+          />
+        </div>
       </div>
     </main>
   );

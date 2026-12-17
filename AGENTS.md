@@ -78,7 +78,9 @@ so browser calls are same-origin.
 ## Current working decisions (founder-confirmed)
 
 - Differentiators: Invitation Health Check, Smart Template Switching, Family RSVP.
-- Auth: email OTP (mock provider in dev; real provider chosen in a later phase).
+- Auth: email + password (PBKDF2-HMAC-SHA256 hashes, signed-cookie sessions).
+  Signup logs the user straight in. The OTP service/model remain for future
+  transactional email (invites, reminders) — not used for login.
 - Auth gating: browse/customize/preview/health-check free and anonymous; auth required
   for cloud save, checkout, publishing, dashboard.
 - Pricing: ₹99 (9900 paise) configurable server-side; duplicates need their own payment.

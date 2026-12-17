@@ -2,7 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  distDir: process.env.INVITESTUDIO_BUILD_DIR || ".next",
   transpilePackages: ["@invitestudio/ui", "@invitestudio/tokens"],
+  outputFileTracingRoot: process.cwd().replace(/[\\/]apps[\\/]web$/, ""),
   async rewrites() {
     const api = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
     return [

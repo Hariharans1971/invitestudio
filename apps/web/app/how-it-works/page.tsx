@@ -1,64 +1,84 @@
 import Link from "next/link";
+import { AnimatedHeader } from "@/components/marketing/AnimatedHeader";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
+import { Reveal } from "@/components/Reveal";
 
 const sections = [
   {
-    title: "1 · Choose your design",
-    body: "Pick from five templates built for weddings, engagements, birthdays and housewarmings. Every design renders Tamil and English properly — no broken glyphs, no overflow surprises.",
+    step: "01",
+    title: "Choose your design",
+    body: "Pick from curated templates crafted for weddings, engagements, birthdays and housewarmings. Every design renders Tamil and English together — no broken glyphs, no overflow surprises.",
   },
   {
-    title: "2 · Fill in the details",
-    body: "A clean form editor: names, family lines, ceremonies with times and venues, up to three photographs. Watch the live preview update as you type, in mobile or desktop view.",
+    step: "02",
+    title: "Fill in the details",
+    body: "A calm form studio: names, family lines, ceremonies with times and venues, up to three photographs. Watch the live mobile & desktop greeting card update as you type.",
   },
   {
-    title: "3 · Switch designs freely",
+    step: "03",
+    title: "Switch designs freely",
     body: "Changed your mind about the look? Switch templates without re-entering anything. Your content lives separately from the design.",
   },
   {
-    title: "4 · Run the health check",
-    body: "Missing muhurtham time? Venue without an address? Text overflowing in Tamil? The health check finds these before your guests do — and jumps straight to the fix.",
+    step: "04",
+    title: "Run the health check",
+    body: "Missing muhurtham time? Venue without an address? Text overflowing in Tamil? The health check catches these before your guests do — and jumps straight to the fix.",
   },
   {
-    title: "5 · Publish for ₹99",
-    body: "Pay once (test mode in this build). Your invitation goes live at a private link. A test PDF invoice is generated automatically.",
+    step: "05",
+    title: "Publish for ₹99",
+    body: "Pay once (test mode in this build). Your greeting card goes live at a private link. A test PDF invoice is generated automatically.",
   },
   {
-    title: "6 · Share and relax",
-    body: "Send the link on WhatsApp. Guests open it in a browser — no app, no account — and RSVP for themselves or the whole family, ceremony by ceremony.",
+    step: "06",
+    title: "Share and relax",
+    body: "Send the link on WhatsApp. Guests break the seal in any browser — no app, no account — and RSVP for themselves or the whole family, ceremony by ceremony.",
   },
   {
-    title: "7 · Update anytime",
-    body: "Venue moved? Time changed? Edit after publishing. The link stays the same, and your dashboard shows live headcounts you can hand to the caterer.",
+    step: "07",
+    title: "Update anytime",
+    body: "Venue moved? Time changed? Edit after publishing. The link stays the same, and your dashboard shows live headcounts ready for the caterer.",
   },
 ];
 
 export default function HowItWorksPage() {
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-[var(--is-color-ink-800)]/10 bg-[var(--is-color-paper-50)]/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5">
-          <Link href="/" className="font-display text-xl">Invite<span className="text-[var(--is-color-terracotta-600)]">Studio</span></Link>
-          <Link href="/create" className="rounded-[8px] bg-[var(--is-color-terracotta-600)] px-4 py-2 text-sm font-medium text-[var(--is-color-paper-50)]">
-            Create invitation
-          </Link>
-        </div>
-      </header>
+    <div className="min-h-screen flex flex-col">
+      <AnimatedHeader />
 
-      <main className="mx-auto max-w-2xl px-5 py-14">
-        <h1 className="font-display text-4xl tracking-tight">How it works</h1>
-        <div className="mt-10 space-y-8">
-          {sections.map((s) => (
-            <section key={s.title} className="rule pt-6">
-              <h2 className="font-display text-xl">{s.title}</h2>
-              <p className="mt-2 leading-relaxed text-[var(--is-color-ink-700)]">{s.body}</p>
-            </section>
+      <main id="main-content" className="mx-auto w-full max-w-4xl flex-1 px-5 py-14 sm:py-20">
+        <p className="eyebrow">How InviteStudio works</p>
+        <h1 className="font-display mt-3 text-4xl tracking-tight sm:text-5xl">
+          From blank card to living link in minutes.
+        </h1>
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--is-color-ink-700)]">
+          Thoughtfully structured for Indian celebrations — multi-ceremony schedules, bilingual
+          Tamil &amp; English cards, and family-level RSVPs.
+        </p>
+
+        <div className="mt-12 grid gap-5 sm:grid-cols-2">
+          {sections.map((s, idx) => (
+            <Reveal key={s.step} delay={idx * 40}>
+              <section className="h-full rounded-[16px] border border-[var(--is-color-ink-800)]/12 bg-[var(--is-color-paper-0)] p-6 shadow-[0_6px_22px_rgba(20,16,12,0.04)] transition-shadow hover:shadow-[0_12px_30px_rgba(20,16,12,0.08)]">
+                <p className="eyebrow">{s.step}</p>
+                <h2 className="font-display mt-2 text-xl text-[var(--is-color-ink-950)]">{s.title}</h2>
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--is-color-ink-700)]">{s.body}</p>
+              </section>
+            </Reveal>
           ))}
         </div>
-        <div className="mt-12 text-center">
-          <Link href="/create" className="inline-block rounded-[8px] bg-[var(--is-color-ink-900)] px-8 py-3 font-medium text-[var(--is-color-paper-50)]">
-            Try it — customising is free
+
+        <div className="mt-14 flex flex-wrap items-center justify-center gap-4">
+          <Link href="/create" className="atelier-button">
+            Try the studio — free <span aria-hidden="true">↗</span>
+          </Link>
+          <Link href="/templates" className="atelier-link">
+            Explore templates →
           </Link>
         </div>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }
