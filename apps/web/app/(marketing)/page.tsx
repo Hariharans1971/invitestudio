@@ -11,6 +11,7 @@ import { MultiCardSuite } from "@/components/marketing/MultiCardSuite";
 import { HeritageGallery } from "@/components/marketing/HeritageGallery";
 import { GetStartedLink } from "@/components/marketing/GetStartedLink";
 import { CompetitorComparison } from "@/components/marketing/CompetitorComparison";
+import { ScrollCinema } from "@/components/marketing/ScrollCinema";
 
 const MARQUEE_ITEMS = [
   "Wedding · திருமணம்",
@@ -55,6 +56,7 @@ export default function Landing() {
             </div>
           </div>
         </Reveal>
+        <ScrollCinema />
         <ProductStory chapter="invitation" />
         <MultiCardSuite />
         <TemplateShowcase />

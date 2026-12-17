@@ -128,7 +128,7 @@ export function CompetitorComparison() {
                     {row.invitestudio}
                   </td>
                   <td className="px-5 py-3.5 text-[var(--is-color-ink-700)]">{row.global}</td>
-                  <td className="px-5 py-3.5 text-[var(--is-color-ink-600)]">{row.staticPdf}</td>
+                  <td className="px-5 py-3.5 text-[var(--is-color-ink-700)]">{row.staticPdf}</td>
                 </tr>
               ))}
             </tbody>

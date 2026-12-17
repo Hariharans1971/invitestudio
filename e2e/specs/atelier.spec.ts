@@ -21,7 +21,7 @@ test("NFR-A11Y-002: WebGL failure retains keyboard opening and return", async ({
   await expect(page.getByRole("button", { name: /Close invitation envelope/ })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Fold & return" }).click();
   await expect(envelope).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.locator(".invitation-stage canvas")).toHaveCount(0);
 });
 
 test("mobile menu supports Escape; sample edits update their previews", async ({ page }) => {
