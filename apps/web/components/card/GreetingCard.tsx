@@ -1,4 +1,5 @@
 "use client";
+import {photos,type Crop} from "@/lib/photography";
 import {useState} from "react";
 import Link from "next/link";
 import {contrastRatio} from "@/lib/contrast";
@@ -14,7 +15,7 @@ export function bestContrastOn(surface: string, candidateA: string, candidateB: 
 
 export function GreetingCard({
   content,
-  template, page, onPage,
+  template, page, onPage, localPhoto, crop,
   language = "en",
   textFirst = false,
   compact = false,
@@ -27,6 +28,7 @@ export function GreetingCard({
   onEditContent,
   className = "",
 }: {
+  localPhoto?:string; crop?:Crop;
   page?:number; onPage?:(page:number)=>void;
   content: InvitationContent;
   template: TemplateSummary | null;
@@ -72,10 +74,11 @@ export function GreetingCard({
       <div className={animateReveal?"press-frame press-enter":"press-frame"}>
         <PressCanvas id={templateId} ink={colors(templateId,paletteId)}
           lines={editable?lines.map((v,i)=>v||["Event","Your headline","Add a message","Choose date","Add venue"][i]!):lines}
-          src={hero?.storageKey?"/api/media/"+hero.storageKey:undefined}/>
+          crop={crop} src={localPhoto||(hero?.storageKey?"/api/media/"+hero.storageKey:undefined)}/>
         {editable&&fields.map((field,i)=>{
           if((i===0&&!e)||(i===4&&!venue)||(i===3&&!e))return null;
-          const style={top:[29,36,57,67,76][i]+"%",height:i===1?"21%":"9%"};
+          const picture=photos.includes(templateId)||localPhoto||hero?.storageKey;
+          const style=picture?{top:[45,53,69.5,77.5,85.5][i]+"%",height:i===1?"16.5%":"8%"}:{top:[28,36,57,66,75][i]+"%",height:i===1?"21%":"9%"};
           return active===i?<div key={i} className="press-field" style={style}
             onBlur={ev=>{if(!ev.currentTarget.contains(ev.relatedTarget))setActive(-1)}}
             onKeyDown={ev=>{if(ev.key==="Enter"||ev.key==="Escape")setActive(-1)}}>

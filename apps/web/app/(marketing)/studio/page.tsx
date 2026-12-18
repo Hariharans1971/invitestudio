@@ -1,4 +1,5 @@
 "use client";
+import {PhotoChoice,type LocalPhoto} from "@/components/editor/PhotoChoice";
 import {Suspense,useEffect,useState} from "react";
 import {useRouter,useSearchParams} from "next/navigation";
 import {api,type InvitationContent} from "@/lib/api";
@@ -22,9 +23,11 @@ function fresh(id:string){
 function Studio(){
   const router=useRouter();
   const {status}=useAuth();
-  const initial=useSearchParams().get("template")||"wedding-01";
+  const initial=useSearchParams().get("template")||"wedding-05";
   const [list,setList]=useState(starters);
   const [card,setCard]=useState(()=>fresh(initial));
+  const [image,setImage]=useState<LocalPhoto>();
+  useEffect(()=>{const url=image?.url;return ()=>{if(url)URL.revokeObjectURL(url)}},[image?.url]);
   const [file,setFile]=useState<{url:string;name:string}|null>(null);
   const [notice,tell]=useState("");
   const [page,select]=useState(0);
@@ -45,6 +48,7 @@ function Studio(){
     setFile(null);remember(card);tell("");setCard({...card,...patch});
   }
   function publish(){
+    if(image&&!window.confirm("The local photo is for downloads only. Continue with the wording and add the photo again in the signed-in editor?"))return;
     try{
       const key="invitestudio-local-draft";
       const old=localStorage.getItem(key);
@@ -68,12 +72,12 @@ function Studio(){
     <div className="press-desk">
       <div className="press-stage">
         <p>Tap any line to edit it</p>
-        <GreetingCard content={card} template={null} editable onEditContent={update} onPage={i=>{select(i);setFile(null)}} page={index}/>
-        <div className="press-filters">{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>void exportInvitationImage(card,ink,f,"en",index).then(result=>{if(result)setFile(result)})}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}</div>
+        <GreetingCard localPhoto={image?.url} crop={image?.crop} content={card} template={null} editable onEditContent={update} onPage={i=>{select(i);setFile(null)}} page={index}/>
+        <div className="press-filters">{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>void exportInvitationImage(card,ink,f,"en",index,image?.url,image?.crop).then(result=>{if(result)setFile(result)})}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}</div>
         {file&&<p role="status">Card ready - <a className="underline" download={file.name} href={file.url}>Save {file.name}</a></p>}
         <p>Free - no watermark{card.ceremonies.length>1?" - exports the selected ceremony":""}</p>
       </div>
-      <section><div className="press-filters">{["Design","Schedule","Venue"].map(x=><button key={x} aria-pressed={panel===x} onClick={()=>open(x)}>{x}</button>)}</div>
+      <section><div className="press-filters">{["Design","Photo","Schedule","Venue"].map(x=><button key={x} aria-pressed={panel===x} onClick={()=>open(x)}>{x}</button>)}</div>
       {panel==="Design"?<>
         <h3>Colour - {ink.name}</h3>
         <div className="press-swatches">{DESIGNER_PALETTES.map(({id})=>{
@@ -84,7 +88,7 @@ function Studio(){
         <div className="press-options">{list.map(t=><button key={t.id} aria-pressed={templateId===t.id} onClick={()=>update({category:t.category,appearance:{...card.appearance,templateId:t.id,paletteId:"default"}})}>
           <Specimen {...t}/>{styles[design(t.id)]} - {t.category.replaceAll("-"," ")}
         </button>)}</div>
-      </>:panel==="Schedule"?<SchedulePanel content={card} update={update}/>:<VenuesPanel content={card} update={update}/>}
+      </>:panel==="Photo"?<PhotoChoice image={image} set={v=>{setImage(v);setFile(null)}}/>:panel==="Schedule"?<SchedulePanel content={card} update={update}/>:<VenuesPanel content={card} update={update}/>}
       </section>
     </div>
   </main></>

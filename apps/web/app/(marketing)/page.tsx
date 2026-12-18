@@ -8,12 +8,12 @@ export default function Landing(){
   return <><AnimatedHeader/><main id="main-content">
     <ScrollEntranceDoors>
       <section className="press-hero">
-        <div><h1>Make it an invitation</h1>
-        <p>Pick a design, type on the card and download it free</p>
+        <div><h1>Make it yours</h1>
+        <p>Choose a photo or illustration, add your details and download your invitation free</p>
         <Link className="press-cta" href="/studio">Make a free card</Link>
         <a className="press-more" href="#templates">Explore templates</a></div>
         <div className="press-fan">
-          {["housewarming-01","wedding-01","birthday-01"].map(id=><Link key={id} href={"/studio?template="+id} aria-label={"Edit "+id.split("-")[0]+" invitation"}><Specimen id={id} category={id.split("-")[0]!}/></Link>)}
+          {["housewarming-03","wedding-05","birthday-04"].map(id=><Link key={id} href={"/studio?template="+id} aria-label={"Edit "+id.split("-")[0]+" invitation"}><Specimen id={id} category={id.split("-")[0]!}/></Link>)}
         </div>
       </section>
     </ScrollEntranceDoors>

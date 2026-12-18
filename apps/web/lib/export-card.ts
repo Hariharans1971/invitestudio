@@ -1,22 +1,19 @@
 "use client";
+import {artwork,type Crop} from "./photography";
 import type {InvitationContent} from "./api";
 import {draw,linesOf,colors,type Paint} from "./press";
 
-export async function exportInvitationImage(c:InvitationContent,_palette:Paint,format:"png"|"jpeg"|"print"="png",language:"en"|"ta"="en",index=0){
+export async function exportInvitationImage(c:InvitationContent,_palette:Paint,format:"png"|"jpeg"|"print"="png",language:"en"|"ta"="en",index=0,local?:string,crop?:Crop){
   const lang=c.languages.length===1?c.languages[0]!:language;
   const lines=linesOf(c,lang,index);
   if(!lines[1]?.trim())return window.alert("Add your headline before downloading");
   const canvas=document.createElement("canvas");
   const hero=c.photos.find(p=>p.role==="hero")??c.photos[0];
-  let photo:HTMLImageElement|undefined;
   try{
-    if(hero?.storageKey){
-      photo=new Image();photo.src="/api/media/"+hero.storageKey;
-      await photo.decode();
-    }
+    const photo=await artwork(c.appearance.templateId,local||(hero?.storageKey?"/api/media/"+hero.storageKey:undefined));
     await document.fonts.ready;
     const {templateId,paletteId}=c.appearance;
-    const errors=draw(canvas,templateId,colors(templateId,paletteId),lines,1600,photo);
+    const errors=draw(canvas,templateId,colors(templateId,paletteId),lines,1600,photo,crop);
     if(errors.length)return window.alert("Shorten these fields before downloading - "+errors.join(", "));
     if(format==="print"){
       canvas.id="press-print";

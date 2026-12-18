@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import {enrichTemplatePalettes} from "@/lib/palettes";
 import { api, type TemplateSummary } from "@/lib/api";
 import { TemplateSpecimenViewer } from "@/components/card/TemplateSpecimenViewer";
 import { TemplateCardArt } from "@/components/card/TemplateCardArt";
@@ -23,10 +24,10 @@ export default function TemplateDetailPage() {
     Promise.all([api.template(id), api.templates()])
       .then(([res, allRes]) => {
         if (cancelled) return;
-        const tpl = res.template;
+        const tpl = enrichTemplatePalettes(res.template);
         setTemplate(tpl);
         setRelated(
-          allRes.templates
+          allRes.templates.map(enrichTemplatePalettes)
             .filter(
               (t) =>
                 t.id !== tpl.id &&
@@ -91,7 +92,7 @@ export default function TemplateDetailPage() {
         <div className="lg:sticky lg:top-24">
           <p className="eyebrow">
             {template.category}
-            {template.designSystem ? ` · ${template.designSystem.replace("-", " ")}` : ""}
+            {template.designSystem ? ` - ${template.designSystem.replace("-", " ")}` : ""}
           </p>
           <h1 className="font-display mt-2 text-4xl tracking-tight sm:text-5xl">
             {template.name}
@@ -106,7 +107,7 @@ export default function TemplateDetailPage() {
                 Layout &amp; format
               </dt>
               <dd className="mt-1 text-sm font-medium capitalize">
-                {template.layout}{template.format ? ` · ${template.format}` : ""}
+                Portrait - 4:5
               </dd>
             </div>
             <div>
@@ -140,7 +141,7 @@ export default function TemplateDetailPage() {
                 Typography
               </dt>
               <dd className="mt-1 text-sm font-medium">
-                {template.typographies.map((t) => t.name).join(" · ")}
+                Plus Jakarta Sans
               </dd>
             </div>
             <div>
@@ -148,7 +149,7 @@ export default function TemplateDetailPage() {
                 Opening motion
               </dt>
               <dd className="mt-1 text-sm font-medium">
-                {template.animations.map((a) => a.name).join(" · ")}
+                Card reveal
               </dd>
             </div>
           </dl>

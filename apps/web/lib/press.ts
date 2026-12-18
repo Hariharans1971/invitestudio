@@ -1,3 +1,4 @@
+import {photos,photoTitles,photoFace,center,type Crop} from "./photography";
 import type { InvitationContent as Card } from "./api";
 
 // Coolors starting swatches EF476F / FFD166 / 06D6A0, with dark text partners.
@@ -11,18 +12,18 @@ export const inks = [
   ["Pool","a8f0de","142c31","018070","fffcde","fc714b"],
   ["Papaya","ffad75","401134","bb1241","ffed91","ffdee7"]
 ] as const;
-export const styles = ["Sunset","Ribbon","Night lights","Birthday cake","Postmark","Vinyl","Beach club","Townhouse","Streamers","Orbit","Mountain pass","Bauhaus"];
-export const ids = ["wedding-01","engagement-01","wedding-02","birthday-01","wedding-03","birthday-02","engagement-02","housewarming-01","birthday-03","wedding-04","housewarming-02","engagement-03"];
+export const styles = ["Sunset","Ribbon","Night lights","Birthday cake","Postmark","Vinyl","Beach club","Townhouse","Streamers","Orbit","Mountain pass","Bauhaus",...photoTitles];
+export const ids = ["wedding-01","engagement-01","wedding-02","birthday-01","wedding-03","birthday-02","engagement-02","housewarming-01","birthday-03","wedding-04","housewarming-02","engagement-03",...photos];
 export function design(id:string){
   const i=ids.indexOf(id);
-  return i>=0?i:[...id].reduce((a,c)=>a*31%997+c.charCodeAt(0),0)%styles.length;
+  return i>=0?i:[...id].reduce((a,c)=>a*31%997+c.charCodeAt(0),0)%12;
 }
 export function palette(index:number,id="default"){
   const [name,bg,fg,accent]=inks[index%inks.length]!;
   return {id,name,bg:"#"+bg,fg:"#"+fg,accent:"#"+accent};
 }
 export function baseInk(id:string){
-  return [0,1,2,3,4,5,6,7,1,3,6,0][design(id)]!;
+  return [0,1,2,3,4,5,6,7,1,3,6,0,0,3,7,6,5,2][design(id)]!;
 }
 export function colors(id:string,key:string){
   const ix=["default","blush","coral","sage","teal","crimson","peach","obsidian"].indexOf(key);
@@ -38,7 +39,7 @@ export function linesOf(c:Card,lang:"en"|"ta"="en",index=0){
   return [read(e?.name)||c.category.replaceAll("-"," "),read(c.names)||c.title,
     read(c.familyLines[0]),[date,e?.startTime].filter(Boolean).join(" - "),read(v?.name)||v?.address||""];
 }
-export function draw(canvas:HTMLCanvasElement,id:string,p:Paint,lines:string[],size=720,photo?:HTMLImageElement){
+export function draw(canvas:HTMLCanvasElement,id:string,p:Paint,lines:string[],size=720,photo?:HTMLImageElement,crop:Crop=center){
   canvas.width=size;canvas.height=size*1.25;
   const ctx=canvas.getContext("2d")!;
   ctx.scale(size/400,size/400);
@@ -51,7 +52,8 @@ export function draw(canvas:HTMLCanvasElement,id:string,p:Paint,lines:string[],s
   function stroke(s:string,c:string,w:number){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke(new Path2D(s))}
   box(0,0,400,500,bg);
   const kind=design(id);
-  switch(kind){
+  const photographic=kind>=12||!!photo;
+  if(photographic){if(photo)photoFace(ctx,photo,kind-12,fg,a,crop)}else switch(kind){
     case 0:
       dot(200,66,57,b);
       for(let i=0;i<5;i++)box(140,64+i*12,120,2+i,bg);
@@ -102,15 +104,12 @@ export function draw(canvas:HTMLCanvasElement,id:string,p:Paint,lines:string[],s
     default:
       for(let i=0;i<5;i++){box(80*i,0,80,80,[a,b,d,fg,a][i]!);dot(40+i*80,80,40,[b,d,fg,a,b][i]!);box(i*80,444,80,56,[fg,a,d,b,a][i]!)}
   }
-  if(photo){
-    const s=Math.min(photo.naturalWidth,photo.naturalHeight);
-    ctx.save();dot(200,72,67,bg);ctx.clip();ctx.drawImage(photo,(photo.naturalWidth-s)/2,(photo.naturalHeight-s)/2,s,s,133,5,134,134);ctx.restore();
-  }
+
   const font=getComputedStyle(document.body).fontFamily;
   const overflow:string[]=[];
-  const left=kind===4||kind===11;
+  const left=photographic?kind===14||kind===16:kind===4||kind===11;
   ctx.textAlign=left?"left":"center";ctx.textBaseline="middle";ctx.fillStyle=fg;
-  const rows=[[165,18,22],[234,44,98],[306,19,35],[358,23,35],[401,19,40]];
+  const rows=photographic?[[248,17,26],[306,43,82],[365,18,34],[406,21,35],[448,18,36]]:[[165,18,22],[234,44,98],[306,19,35],[358,23,35],[401,19,40]];
   lines.forEach((value,i)=>{
     const [y,max,h]=rows[i]!;
     const line=i===0?value.toUpperCase():value;

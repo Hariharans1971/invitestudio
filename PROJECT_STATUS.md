@@ -345,3 +345,6 @@ Preview verification - first build passed Next.js compilation, type checks and 3
 
 ## Event workspace - 18 Dec 2026
 Full width shell, selected event, attendance per ceremony, anonymous vendor summary, existing checklist API and interactive card preview. /workspace-demo uses synthetic data and in-memory tasks only. Test dashboard with one or many events, slow API, filter changes and reduced motion. Vercel build and Chrome review pending at commit time. No migration or billing changes.
+
+## Photo collections - 18 December 2026
+Added /design-system on the web deployment, an unlisted interactive reference using production components, distinct from the historical standalone docs app. Shared 4:5 renderer supports six original photo layouts plus twelve illustrations. New projects start with blank wording. Try /showcase, /studio?template=wedding-05 and /design-system. Local photos and crop choices stay in the studio tab, not in cloud drafts. Live uploads still use the authenticated Photos panel. Vercel build and browser testing pending at commit time.
