@@ -62,5 +62,5 @@ test("showcase catalogue (desktop)", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "mobile", "desktop baseline");
   await page.goto("/showcase");
   await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("heading", { name: /Curated greeting card specimens/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Curated invitation templates/i })).toBeVisible();
 });

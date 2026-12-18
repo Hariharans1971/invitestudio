@@ -3,16 +3,14 @@ import { AnimatedHeader } from "@/components/marketing/AnimatedHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 
 const faqs = [
-  ["Do my guests need an app or account?", "No. Guests open the link in any browser and respond in a few taps. No downloads, no sign-ups, no passwords (unless your host set an invitation password)."],
-  ["Can the invitation be in Tamil and English together?", "Yes. Choose English, Tamil, or both. Guests see the language they pick, and you never send two versions."],
-  ["What happens if a venue or time changes after sending?", "Edit the invitation — the link never changes. Everyone who has the link sees the updated details."],
-  ["How does family RSVP work?", "One response can cover the whole family: the representative's name, total attendees, and how many are coming to each ceremony. The host gets exact per-ceremony headcounts."],
-  ["Can I change the design after publishing?", "Yes — within the same occasion category, switching designs is free and keeps all your content. A different category means a new invitation."],
-  ["What does the health check do?", "It deterministically checks for missing names, dates, venues, map links, impossible times, overlapping ceremonies, text overflow (including Tamil), low contrast and oversized photos. It cannot verify spelling or ritual order — please re-read those yourself."],
-  ["How long does the invitation stay live?", "12 months from publishing, or 60 days after your final event — whichever is later."],
-  ["Is this a real payment?", "Not in this build. Payments run in Razorpay TEST MODE and invoices are marked as test documents. No real money moves."],
-  ["What happens to guest data?", "Only names, counts, attendance and optional wishes are collected. Data is deleted 90 days after the final event, or earlier on request. No trackers on guest pages."],
-  ["Can I print it?", "Not in the MVP. InviteStudio is a living digital invitation — the link is the invitation."],
+  ["Can I edit cards and download PNG or PDF for free like Canva?", "Yes. Open the Free Studio, click directly on any text on the card to edit it, and download PNG, JPG, or PDF files without logging in or paying."],
+  ["Why pay ₹99 when I can download an image for free?", "A static image cannot collect RSVPs, give guests one-tap Google Maps or calendar buttons, or update automatically if your venue or schedule changes. ₹99 unlocks a live interactive link, RSVP dashboard, QR pass, and test invoice PDF."],
+  ["Do my guests need an app or account?", "No. Guests open the link in any browser and respond in seconds without downloading anything."],
+  ["Do I have to fill both English and Tamil?", "No. You can use a single language (English by default, or Tamil) or turn on bilingual mode only if you want both."],
+  ["What happens if a venue or time changes after sending?", "Edit the invitation in your dashboard — the link never changes. Everyone sees the updated details immediately."],
+  ["How does family RSVP work?", "One response covers the whole household: representative name, total attendees, per-event counts, and meal/stay preferences."],
+  ["How long does the published invitation stay live?", "12 months from publishing, or 60 days after your final event — whichever is later."],
+  ["Is this a real payment?", "No. Payments run in Razorpay TEST MODE and invoices are clearly marked as test documents."],
 ];
 
 export default function FaqPage() {
@@ -20,35 +18,37 @@ export default function FaqPage() {
     <div className="flex min-h-screen flex-col">
       <AnimatedHeader />
 
-      <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-5 py-14 sm:py-20">
+      <main id="main-content" className="mx-auto w-full max-w-[1100px] flex-1 px-4 py-10 sm:px-6 lg:px-8">
         <p className="eyebrow">Frequently asked</p>
-        <h1 className="font-display mt-3 text-4xl tracking-tight sm:text-5xl">Questions, answered</h1>
-        <p className="mt-3 text-sm text-[var(--is-color-ink-700)] sm:text-base">
-          Everything about bilingual cards, family RSVPs, and publishing.
+        <h1 className="font-display mt-2 text-4xl font-bold tracking-tight text-[var(--is-color-ink-950)] sm:text-5xl">
+          Questions, answered
+        </h1>
+        <p className="mt-2 text-base text-[var(--is-color-ink-700)]">
+          Everything about free downloads, direct card editing, family RSVPs, and ₹99 publishing.
         </p>
 
-        <div className="mt-10 space-y-3">
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
           {faqs.map(([q, a]) => (
             <details
               key={q}
               open
-              className="group rounded-[14px] border border-[var(--is-color-ink-800)]/12 bg-[var(--is-color-paper-0)] p-5 shadow-[0_3px_14px_rgba(20,16,12,0.03)]"
+              className="group rounded-[14px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-0)] p-5 shadow-sm"
             >
-              <summary className="font-display flex cursor-pointer list-none items-center justify-between gap-4 text-lg text-[var(--is-color-ink-950)]">
+              <summary className="font-display flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold text-[var(--is-color-ink-950)]">
                 <span>{q}</span>
-                <span className="text-sm text-[var(--is-color-terracotta-600)] transition-transform group-open:rotate-45" aria-hidden="true">
+                <span className="text-base text-[var(--is-color-terracotta-600)] transition-transform group-open:rotate-45" aria-hidden="true">
                   +
                 </span>
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--is-color-ink-700)]">{a}</p>
+              <p className="mt-2.5 text-sm leading-relaxed text-[var(--is-color-ink-700)]">{a}</p>
             </details>
           ))}
         </div>
 
-        <div className="mt-12 text-center">
-          <p className="text-sm text-[var(--is-color-ink-600)]">
+        <div className="mt-10 text-center">
+          <p className="text-base text-[var(--is-color-ink-700)]">
             Still wondering about something?{" "}
-            <Link href="/support" className="font-medium text-[var(--is-color-terracotta-600)] underline underline-offset-4">
+            <Link href="/support" className="font-semibold text-[var(--is-color-terracotta-600)] underline underline-offset-4">
               Reach out to support →
             </Link>
           </p>

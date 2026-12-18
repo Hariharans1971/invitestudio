@@ -11,20 +11,36 @@ from typing import Any
 # Reusable palette & typography sets per design system (each template still varies composition/slots/motion)
 _PALETTES: dict[str, list[dict[str, str]]] = {
     "tamil-heritage": [
-        {"id": "default", "name": "Maroon & Gold", "bg": "#5c1a20", "fg": "#f8f3e9", "accent": "#c99a3c"},
-        {"id": "ivory", "name": "Ivory & Turmeric", "bg": "#fdfbf6", "fg": "#1f1a14", "accent": "#b4451f"},
+        {"id": "default", "name": "Royal Sapphire & Gold", "bg": "#1e3a8a", "fg": "#ffffff", "accent": "#fbbf24"},
+        {"id": "emerald", "name": "Emerald & Champagne", "bg": "#064e3b", "fg": "#ffffff", "accent": "#6ee7b7"},
+        {"id": "rose", "name": "Blush Rose & Berry", "bg": "#fff1f2", "fg": "#881337", "accent": "#be123c"},
+        {"id": "coral", "name": "Sunset Coral & Cream", "bg": "#fff7ed", "fg": "#7c2d12", "accent": "#c2410c"},
+        {"id": "indigo", "name": "Midnight Indigo", "bg": "#1e1b4b", "fg": "#ffffff", "accent": "#a5b4fc"},
+        {"id": "crisp", "name": "Crisp White & Cobalt", "bg": "#ffffff", "fg": "#0f172a", "accent": "#2563eb"},
     ],
     "modern-editorial": [
-        {"id": "default", "name": "Bone & Charcoal", "bg": "#faf8f4", "fg": "#171614", "accent": "#b4451f"},
-        {"id": "forest", "name": "Stone & Leaf", "bg": "#efeae0", "fg": "#171614", "accent": "#2f5d3a"},
+        {"id": "default", "name": "Crisp White & Indigo", "bg": "#ffffff", "fg": "#0f172a", "accent": "#4f46e5"},
+        {"id": "lavender", "name": "Lavender & Plum", "bg": "#f5f3ff", "fg": "#3b0764", "accent": "#6d28d9"},
+        {"id": "sky", "name": "Sky Blue & Navy", "bg": "#eff6ff", "fg": "#1e3a8a", "accent": "#1d4ed8"},
+        {"id": "sage", "name": "Sage & Botanical", "bg": "#f0fdf4", "fg": "#14532d", "accent": "#15803d"},
+        {"id": "slate", "name": "Slate Noir & Cyan", "bg": "#0f172a", "fg": "#ffffff", "accent": "#38bdf8"},
+        {"id": "rose", "name": "Rose Quartz", "bg": "#fff1f2", "fg": "#881337", "accent": "#be123c"},
     ],
     "joyful-celebrations": [
-        {"id": "default", "name": "Tangerine & Cream", "bg": "#fffaf1", "fg": "#231a15", "accent": "#d9532f"},
-        {"id": "teal", "name": "Peacock Teal & Marigold", "bg": "#fef1da", "fg": "#1b403f", "accent": "#1b6d6b"},
+        {"id": "default", "name": "Electric Violet & Sun", "bg": "#4c1d95", "fg": "#ffffff", "accent": "#fde047"},
+        {"id": "coral", "name": "Peach Coral & Terracotta", "bg": "#fff7ed", "fg": "#7c2d12", "accent": "#c2410c"},
+        {"id": "teal", "name": "Ocean Teal & Gold", "bg": "#0f766e", "fg": "#ffffff", "accent": "#fef08a"},
+        {"id": "rose", "name": "Blush Pink & Berry", "bg": "#fff1f2", "fg": "#881337", "accent": "#be123c"},
+        {"id": "sky", "name": "Cerulean Breeze", "bg": "#eff6ff", "fg": "#1e3a8a", "accent": "#1d4ed8"},
+        {"id": "emerald", "name": "Mint Botanical", "bg": "#f0fdf4", "fg": "#14532d", "accent": "#15803d"},
     ],
     "royal-luxury": [
-        {"id": "default", "name": "Emerald & Antique Gold", "bg": "#13312a", "fg": "#f7f0e2", "accent": "#d6ad53"},
-        {"id": "plum", "name": "Midnight Plum & Brass", "bg": "#241123", "fg": "#f7f0e2", "accent": "#ddb55f"},
+        {"id": "default", "name": "Emerald & Mint Gold", "bg": "#064e3b", "fg": "#ffffff", "accent": "#6ee7b7"},
+        {"id": "sapphire", "name": "Sapphire & Amber", "bg": "#1e3a8a", "fg": "#ffffff", "accent": "#fbbf24"},
+        {"id": "indigo", "name": "Midnight Indigo", "bg": "#1e1b4b", "fg": "#ffffff", "accent": "#a5b4fc"},
+        {"id": "plum", "name": "Royal Violet", "bg": "#4c1d95", "fg": "#ffffff", "accent": "#fde047"},
+        {"id": "lavender", "name": "Soft Lilac & Violet", "bg": "#f5f3ff", "fg": "#3b0764", "accent": "#6d28d9"},
+        {"id": "ivory", "name": "Pearl & Sapphire", "bg": "#ffffff", "fg": "#0f172a", "accent": "#1d4ed8"},
     ],
 }
 

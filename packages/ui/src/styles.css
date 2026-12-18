@@ -1,38 +1,38 @@
-/* InviteStudio base styles — consumes tokens as CSS variables.
-   Visual direction: "Kolam & Ink" — rice paper, deep ink, terracotta. */
+/* InviteStudio base styles — consumes Coolors high-contrast tokens as CSS variables.
+   Visual direction: Crisp White, Midnight Slate & Electric Indigo. */
 
 :root {
-  --is-color-ink-950: #14100c;
-  --is-color-ink-900: #1f1a14;
-  --is-color-ink-800: #2e271d;
-  --is-color-ink-700: #4a3f2f;
-  --is-color-ink-600: #6b5d47;
-  --is-color-ink-500: #8a7a5f;
+  --is-color-ink-950: #0f172a;
+  --is-color-ink-900: #1e293b;
+  --is-color-ink-800: #334155;
+  --is-color-ink-700: #475569;
+  --is-color-ink-600: #64748b;
+  --is-color-ink-500: #94a3b8;
   --is-color-paper-0: #ffffff;
-  --is-color-paper-50: #fdfbf6;
-  --is-color-paper-100: #f8f3e9;
-  --is-color-paper-200: #efe6d3;
-  --is-color-paper-300: #e2d3b8;
-  --is-color-terracotta-600: #b4451f;
-  --is-color-terracotta-500: #cf5427;
-  --is-color-terracotta-400: #e0703f;
-  --is-color-maroon-800: #5c1a20;
-  --is-color-maroon-700: #7a222a;
-  --is-color-maroon-600: #96303a;
-  --is-color-gold-500: #c99a3c;
-  --is-color-gold-400: #ddb55f;
-  --is-color-leaf-700: #2f5d3a;
-  --is-color-leaf-600: #3d7a4c;
-  --is-color-semantic-success: #2f7d4f;
-  --is-color-semantic-warning: #b07d1f;
-  --is-color-semantic-danger: #b3362b;
-  --is-color-semantic-info: #2f5d7d;
-  --is-font-family-display: "Fraunces", "Noto Serif Tamil", Georgia, serif;
+  --is-color-paper-50: #f8fafc;
+  --is-color-paper-100: #f1f5f9;
+  --is-color-paper-200: #e2e8f0;
+  --is-color-paper-300: #cbd5e1;
+  --is-color-terracotta-600: #4f46e5;
+  --is-color-terracotta-500: #4338ca;
+  --is-color-terracotta-400: #6366f1;
+  --is-color-maroon-800: #1e1b4b;
+  --is-color-maroon-700: #312e81;
+  --is-color-maroon-600: #4338ca;
+  --is-color-gold-500: #d97706;
+  --is-color-gold-400: #f59e0b;
+  --is-color-leaf-700: #059669;
+  --is-color-leaf-600: #10b981;
+  --is-color-semantic-success: #059669;
+  --is-color-semantic-warning: #d97706;
+  --is-color-semantic-danger: #dc2626;
+  --is-color-semantic-info: #2563eb;
+  --is-font-family-display: "Plus Jakarta Sans", "Noto Sans Tamil", system-ui, sans-serif;
   --is-font-family-body: "Inter", "Noto Sans Tamil", system-ui, sans-serif;
-  --is-font-family-tamil: "Noto Sans Tamil", "Arima", system-ui, sans-serif;
-  --is-radius-sm: 4px;
-  --is-radius-md: 8px;
-  --is-radius-lg: 14px;
+  --is-font-family-tamil: "Noto Sans Tamil", system-ui, sans-serif;
+  --is-radius-sm: 6px;
+  --is-radius-md: 10px;
+  --is-radius-lg: 16px;
   --is-motion-duration-fast: 150ms;
   --is-motion-duration-normal: 250ms;
   --is-motion-duration-slow: 400ms;
@@ -48,12 +48,12 @@
 
 .is-display {
   font-family: var(--is-font-family-display);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 .is-tamil {
   font-family: var(--is-font-family-tamil);
-  line-height: 1.9;
+  line-height: 1.85;
 }
 
 /* Reduced motion: every animation has a static alternative (NFR-A11Y-002). */

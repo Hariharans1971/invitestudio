@@ -1,13 +1,12 @@
 "use client";
 import { useState } from "react";
-import { Kolam } from "./marketing/Kolam";
 
 /** NFR-A11Y-002: semantic, touch/keyboard-accessible CSS envelope + greeting card fallback. */
 export function Envelope3D({
   open: controlled,
   onToggle,
-  envelopeColor = "#52161b",
-  pocketColor = "#752028",
+  envelopeColor = "#1e1b4b",
+  pocketColor = "#312e81",
 }: {
   open?: boolean;
   onToggle?: () => void;
@@ -28,26 +27,22 @@ export function Envelope3D({
         {open ? "Close invitation envelope" : "Open invitation envelope"}
       </span>
       <span className="paper-letter" aria-hidden="true">
-        <Kolam className="letter-kolam" aria-hidden="true" />
         <span className="eyebrow" aria-hidden="true">
-          Together with our families
+          Sample Celebration
         </span>
         <span className="letter-names" aria-hidden="true">
-          Karthik <i aria-hidden="true">&amp;</i> Priya
-        </span>
-        <span lang="ta" className="font-tamil text-xs text-[var(--is-color-ink-700)]" aria-hidden="true">
-          கார்த்திக் &amp; பிரியா · அன்புடன் அழைக்கிறோம்
+          Maya &amp; Liam
         </span>
         <span className="letter-unfold" aria-hidden="true">
-          10 FEBRUARY 2027 · 06:30 AM
+          SAT, 14 NOV 2026 - 6:00 PM
           <br />
-          Sri Krishna Mandapam · Chennai
+          Glasshouse Pavilion - City Center
         </span>
       </span>
       <span className="paper-pocket" style={{ background: pocketColor }} aria-hidden="true" />
       <span className="paper-flap" style={{ background: envelopeColor }} aria-hidden="true" />
       <span className="paper-seal" aria-hidden="true">
-        K · P
+        M - L
       </span>
     </button>
   );

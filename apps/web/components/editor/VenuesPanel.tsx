@@ -1,7 +1,7 @@
 "use client";
 
 import type { InvitationContent } from "@/lib/api";
-import { googleMapsSearchUrl, VENUE_CHIPS } from "@/components/editor/automation";
+import { googleMapsSearchUrl } from "@/components/editor/automation";
 import { BilingualInput, Field, inputCls } from "@/components/editor/EditorFields";
 import { uid } from "@/components/editor/types";
 
@@ -13,32 +13,11 @@ export function VenuesPanel({
   update: (p: Partial<InvitationContent>) => void;
 }) {
   return (
-    <div className="space-y-4 rounded-[14px] border border-[var(--is-color-ink-800)]/12 bg-white p-6">
-      <div className="flex flex-wrap items-center gap-1.5 rounded-[10px] bg-[var(--is-color-paper-100)] p-3">
-        <span className="mr-1 text-[11px] font-medium text-[var(--is-color-ink-600)]">Quick-add venue:</span>
-        {VENUE_CHIPS.map((chip) => (
-          <button
-            key={chip.label}
-            type="button"
-            onClick={() =>
-              update({
-                venues: [
-                  ...content.venues,
-                  {
-                    id: uid("v"),
-                    name: { en: chip.en, ta: chip.ta },
-                    address: chip.address,
-                    mapLink: googleMapsSearchUrl(chip.en, chip.address),
-                  },
-                ],
-              })
-            }
-            className="rounded-full border border-[var(--is-color-maroon-800)]/25 bg-white px-2.5 py-1 text-xs font-medium text-[var(--is-color-maroon-800)] hover:bg-[var(--is-color-paper-50)]"
-          >
-            {chip.label}
-          </button>
-        ))}
-      </div>
+    <div className="space-y-4 rounded-[14px] border border-[var(--is-color-paper-200)] bg-white p-6">
+      <p className="text-sm text-[var(--is-color-ink-700)]">
+        Add your venue name, street address, and optional Google Maps link for guest directions.
+      </p>
+
       {content.venues.map((venue, i) => {
         const setVenue = (patch: Partial<typeof venue>) => {
           const next = [...content.venues];
@@ -46,9 +25,9 @@ export function VenuesPanel({
           update({ venues: next });
         };
         return (
-          <div key={venue.id} className="rounded-[10px] border border-[var(--is-color-ink-800)]/12 p-4" data-field={`venues[${i}]`}>
+          <div key={venue.id} className="rounded-[12px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-50)] p-4" data-field={`venues[${i}]`}>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium tracking-wide text-[var(--is-color-ink-600)] uppercase">Venue {i + 1}</span>
+              <span className="text-xs font-semibold tracking-wider text-[var(--is-color-ink-600)] uppercase">Venue {i + 1}</span>
               <button
                 type="button"
                 onClick={() => {
@@ -57,21 +36,33 @@ export function VenuesPanel({
                     ceremonies: content.ceremonies.map((c) => (c.venueId === venue.id ? { ...c, venueId: null } : c)),
                   });
                 }}
-                className="text-xs text-[var(--is-color-semantic-danger)] hover:underline"
+                className="text-xs font-semibold text-[var(--is-color-semantic-danger)] hover:underline"
               >
                 Remove
               </button>
             </div>
             <div className="mt-3 space-y-3">
               <Field label="Venue name" fieldPath={`venues[${i}].name`}>
-                <BilingualInput value={venue.name} onChange={(v) => setVenue({ name: v })} placeholder="Sri Krishna Mandapam" label="Venue name" />
+                <BilingualInput
+                  value={venue.name}
+                  onChange={(v) => setVenue({ name: v })}
+                  placeholder="e.g., Glasshouse Pavilion"
+                  label="Venue name"
+                  languages={content.languages}
+                />
               </Field>
               <Field label="Address" fieldPath={`venues[${i}].address`}>
-                <textarea value={venue.address} onChange={(e) => setVenue({ address: e.target.value.slice(0, 300) })} className={`${inputCls} min-h-20`} maxLength={300} />
+                <textarea
+                  value={venue.address}
+                  onChange={(e) => setVenue({ address: e.target.value.slice(0, 300) })}
+                  placeholder="Street address, landmark, city"
+                  className={`${inputCls} min-h-20`}
+                  maxLength={300}
+                />
               </Field>
               <div className="flex items-end gap-2" data-field={`venues[${i}].mapLink`}>
                 <div className="flex-1">
-                  <Field label="Map link" hint="Google Maps link — guests tap to navigate">
+                  <Field label="Google Maps link" hint="Optional — guests tap to open directions">
                     <input
                       type="url"
                       value={venue.mapLink}
@@ -88,9 +79,9 @@ export function VenuesPanel({
                       mapLink: googleMapsSearchUrl(venue.name.en || venue.name.ta, venue.address),
                     })
                   }
-                  className="mb-0.5 shrink-0 rounded-[8px] border border-[var(--is-color-ink-800)]/20 bg-[var(--is-color-paper-50)] px-3 py-2.5 text-xs font-medium text-[var(--is-color-maroon-800)] hover:bg-[var(--is-color-paper-100)]"
+                  className="mb-0.5 shrink-0 rounded-[8px] border border-[var(--is-color-paper-300)] bg-white px-3 py-2.5 text-xs font-semibold text-[var(--is-color-terracotta-600)] hover:bg-[var(--is-color-paper-100)]"
                 >
-                  📍 Auto-link map
+                  Generate map link
                 </button>
               </div>
             </div>
@@ -102,7 +93,7 @@ export function VenuesPanel({
         onClick={() =>
           update({ venues: [...content.venues, { id: uid("v"), name: { en: "", ta: "" }, address: "", mapLink: "" }] })
         }
-        className="rounded-[8px] border border-[var(--is-color-ink-800)]/25 px-4 py-2 text-sm font-medium hover:bg-[var(--is-color-paper-200)]"
+        className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-[var(--is-color-paper-50)] px-4 py-2 text-sm font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)]"
       >
         + Add venue
       </button>

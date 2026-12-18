@@ -142,8 +142,8 @@ export const STUDIO_PRESETS: StudioPreset[] = [
       return {
         ...cur,
         category: "wedding",
-        title: "Karthik & Priya — Wedding Invitation",
-        names: { en: "Karthik & Priya", ta: "கார்த்திக் & பிரியா" },
+        title: "Maya & Liam — Wedding Invitation",
+        names: { en: "Maya & Liam", ta: "மாயா & லியாம்" },
         familyLines: [
           {
             en: "With the blessings of our parents & families",

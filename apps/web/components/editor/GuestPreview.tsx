@@ -6,8 +6,8 @@ import { GreetingCard } from "@/components/card/GreetingCard";
 import { InvitationEnvelope } from "@/components/card/InvitationEnvelope";
 
 /**
- * Guest-view preview renderer used in the editor (/create).
- * Lightweight: pure CSS/SVG, no heavy 3D libraries (NFR-PERF-001).
+ * Guest-view preview renderer used in /studio and /create.
+ * Supports Canva-style direct click-to-edit on the card when `editable` is true.
  */
 export function GuestPreview({
   content,
@@ -15,26 +15,29 @@ export function GuestPreview({
   device,
   language = "en",
   opened: initialOpened = true,
+  editable = false,
+  onEditContent,
 }: {
   content: InvitationContent;
   template: TemplateSummary | null;
   device: "mobile" | "desktop";
   language?: "en" | "ta";
   opened?: boolean;
+  editable?: boolean;
+  onEditContent?: (patch: Partial<InvitationContent>) => void;
 }) {
   const [envelopeOpen, setEnvelopeOpen] = useState(initialOpened);
 
   return (
     <div className="flex flex-col items-center">
-      {/* Envelope / Card state preview toggle */}
-      <div className="mb-2.5 flex items-center gap-1 rounded-full border border-[var(--is-color-ink-800)]/15 bg-[var(--is-color-paper-0)] p-0.5 text-[11px]">
+      <div className="mb-3 flex items-center gap-1 rounded-full border border-[var(--is-color-paper-300)] bg-[var(--is-color-paper-0)] p-0.5 text-xs">
         <button
           type="button"
           onClick={() => setEnvelopeOpen(false)}
           aria-pressed={!envelopeOpen}
-          className={`rounded-full px-2.5 py-1 transition-colors ${
+          className={`rounded-full px-3 py-1 font-medium transition-colors ${
             !envelopeOpen
-              ? "bg-[var(--is-color-maroon-800)] text-[var(--is-color-paper-50)]"
+              ? "bg-[var(--is-color-terracotta-600)] text-white"
               : "text-[var(--is-color-ink-700)] hover:text-[var(--is-color-ink-950)]"
           }`}
         >
@@ -44,9 +47,9 @@ export function GuestPreview({
           type="button"
           onClick={() => setEnvelopeOpen(true)}
           aria-pressed={envelopeOpen}
-          className={`rounded-full px-2.5 py-1 transition-colors ${
+          className={`rounded-full px-3 py-1 font-medium transition-colors ${
             envelopeOpen
-              ? "bg-[var(--is-color-maroon-800)] text-[var(--is-color-paper-50)]"
+              ? "bg-[var(--is-color-terracotta-600)] text-white"
               : "text-[var(--is-color-ink-700)] hover:text-[var(--is-color-ink-950)]"
           }`}
         >
@@ -54,16 +57,15 @@ export function GuestPreview({
         </button>
       </div>
 
-      {/* Device frame */}
       <div
         className={`mx-auto transition-all duration-300 ${
           device === "mobile"
-            ? "w-[336px] rounded-[30px] border-[6px] border-[var(--is-color-ink-900)]/85 bg-[var(--is-color-paper-100)] p-2 shadow-[0_22px_50px_rgba(20,16,12,0.2)]"
-            : "w-full max-w-xl"
+            ? "w-full max-w-[360px] rounded-[28px] border-4 border-[var(--is-color-ink-950)] bg-[var(--is-color-paper-100)] p-2.5 shadow-xl"
+            : "w-full max-w-[460px]"
         }`}
       >
         {!envelopeOpen ? (
-          <div className="rounded-[20px] bg-[var(--is-color-paper-100)] px-3 py-6">
+          <div className="rounded-[18px] bg-[var(--is-color-paper-100)] px-3 py-5">
             <InvitationEnvelope
               content={content}
               template={template}
@@ -79,6 +81,8 @@ export function GuestPreview({
             language={language}
             compact={device === "mobile"}
             animateReveal
+            editable={editable}
+            onEditContent={onEditContent}
           />
         )}
       </div>

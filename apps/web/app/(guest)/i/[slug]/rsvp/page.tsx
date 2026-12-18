@@ -113,7 +113,7 @@ function RsvpPageInner() {
           <div className="mt-6 rounded-[12px] border border-[var(--is-color-ink-800)]/10 bg-[var(--is-color-paper-100)] p-4 text-left text-sm">
             <p className="font-medium">Need to make a change?</p>
             <p className="mt-1 text-xs text-[var(--is-color-ink-700)]">
-              Keep this link private — it is the only way to edit <em>your</em> response:
+              Keep this link private — it is the only way to edit your response:
             </p>
             <code className="mt-2 block break-all rounded-[6px] bg-white p-2.5 text-xs">{`${typeof window !== "undefined" ? window.location.origin : ""}/r/${submission.token}`}</code>
           </div>

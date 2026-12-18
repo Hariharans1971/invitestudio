@@ -13,24 +13,19 @@ test.beforeAll(async () => {
   setup = await apiSetup(`a11y-${Date.now()}@example.com`);
 });
 
-const routes = ["/", "/features", "/showcase", "/how-it-works", "/pricing", "/faq", "/support", "/legal", "/auth"];
+const routes = ["/", "/studio", "/features", "/showcase", "/how-it-works", "/pricing", "/faq", "/support", "/legal", "/auth"];
 
 for (const route of routes) {
   test(`axe: ${route} has no serious/critical violations`, async ({ page }) => {
     await page.goto(route);
     await page.waitForLoadState("networkidle");
-    if (route === "/") {
-      const enterBtn = page.getByRole("button", { name: /Open the doors/i });
-      if (await enterBtn.isVisible()) {
-        await enterBtn.click();
-        await expect(enterBtn).toBeHidden({ timeout: 5_000 });
-      }
-    }
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();
     const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-    expect(serious.map((v) => `${v.id}: ${v.nodes.length} nodes`)).toEqual([]);
+    expect(
+      serious.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} (${n.failureSummary})`).join("; ")}`),
+    ).toEqual([]);
   });
 }
 

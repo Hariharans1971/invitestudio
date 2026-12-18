@@ -23,104 +23,61 @@ function drawCardTexture(): HTMLCanvasElement {
   c.height = 960;
   const ctx = c.getContext("2d")!;
 
-  // Warm handmade paper base with subtle radial highlight
-  const bg = ctx.createRadialGradient(720, 460, 80, 720, 480, 820);
-  bg.addColorStop(0, "#fffdf9");
-  bg.addColorStop(1, "#f7f0e2");
-  ctx.fillStyle = bg;
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, 1440, 960);
 
-  // Double gold filigree frame
-  ctx.strokeStyle = "#c99a3c";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(42, 42, 1356, 876);
+  // Clean architectural frame
+  ctx.strokeStyle = "#4f46e5";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(48, 48, 1344, 864);
+  ctx.strokeStyle = "#cbd5e1";
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(58, 58, 1324, 844);
+  ctx.strokeRect(64, 64, 1312, 832);
 
-  // Corner L-ornaments & dots
-  const corners: Array<[number, number, number, number]> = [
-    [76, 76, 1, 1],
-    [1364, 76, -1, 1],
-    [1364, 884, -1, -1],
-    [76, 884, 1, -1],
-  ];
-  for (const [cx, cy, dx, dy] of corners) {
-    ctx.beginPath();
-    ctx.moveTo(cx, cy + 44 * dy);
-    ctx.lineTo(cx, cy);
-    ctx.lineTo(cx + 44 * dx, cy);
-    ctx.strokeStyle = "#b4451f";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(cx + 12 * dx, cy + 12 * dy, 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = "#c99a3c";
-    ctx.fill();
-  }
-
-  // Top Kolam mandala motif
+  // Top monogram mark
   ctx.save();
-  ctx.translate(720, 152);
-  ctx.strokeStyle = "#c99a3c";
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 4; i++) {
-    ctx.rotate(Math.PI / 4);
-    ctx.strokeRect(-26, -26, 52, 52);
-  }
+  ctx.translate(720, 150);
+  ctx.strokeStyle = "#4f46e5";
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(0, 0, 42, 0, Math.PI * 2);
+  ctx.arc(0, 0, 34, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, Math.PI * 2);
-  ctx.fillStyle = "#5c1a20";
-  ctx.fill();
-  ctx.restore();
-
-  // Eyebrow
+  ctx.fillStyle = "#4f46e5";
   ctx.textAlign = "center";
-  ctx.fillStyle = "#6b5d47";
-  ctx.font = "600 22px Inter, system-ui, sans-serif";
-  ctx.fillText("TOGETHER WITH OUR FAMILIES", 720, 250);
-
-  // Couple display names
-  ctx.fillStyle = "#5c1a20";
-  ctx.font = "400 108px Fraunces, Georgia, serif";
-  ctx.fillText("Karthik & Priya", 720, 385);
-
-  // Tamil subtitle
-  const tamilFont = getComputedStyle(document.body).getPropertyValue("--font-noto-tamil") || "Noto Sans Tamil";
-  ctx.fillStyle = "#2e271d";
-  ctx.font = `500 44px ${tamilFont}, sans-serif`;
-  ctx.fillText("கார்த்திக் & பிரியா · அன்புடன் அழைக்கிறோம்", 720, 472);
-
-  // Ornamental divider
-  ctx.strokeStyle = "#c99a3c";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(520, 534);
-  ctx.lineTo(685, 534);
-  ctx.moveTo(755, 534);
-  ctx.lineTo(920, 534);
-  ctx.stroke();
-  ctx.save();
-  ctx.translate(720, 534);
-  ctx.rotate(Math.PI / 4);
-  ctx.strokeRect(-9, -9, 18, 18);
+  ctx.font = "700 22px Plus Jakarta Sans, Inter, sans-serif";
+  ctx.fillText("M · L", 0, 8);
   ctx.restore();
 
-  // Date & Venue
-  ctx.fillStyle = "#1f1a14";
-  ctx.font = "600 28px Inter, system-ui, sans-serif";
-  ctx.fillText("10 FEBRUARY 2027  ·  06:30 AM MUHURTHAM", 720, 622);
-  ctx.fillStyle = "#6b5d47";
-  ctx.font = "400 26px Inter, system-ui, sans-serif";
-  ctx.fillText("Sri Krishna Mandapam · Mylapore, Chennai", 720, 676);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#4f46e5";
+  ctx.font = "600 24px Inter, system-ui, sans-serif";
+  ctx.fillText("YOU ARE INVITED", 720, 250);
 
-  // Closing blessing
-  ctx.fillStyle = "#5c1a20";
-  ctx.font = "italic 34px Fraunces, Georgia, serif";
-  ctx.fillText("With love, always", 720, 790);
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "700 104px Plus Jakarta Sans, Inter, system-ui, sans-serif";
+  ctx.fillText("Maya & Liam", 720, 390);
+
+  ctx.fillStyle = "#475569";
+  ctx.font = "500 32px Inter, system-ui, sans-serif";
+  ctx.fillText("Celebrate with us — click any line to edit in studio", 720, 470);
+
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(460, 535);
+  ctx.lineTo(980, 535);
+  ctx.stroke();
+
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "600 30px Inter, system-ui, sans-serif";
+  ctx.fillText("SATURDAY, 14 NOV 2026 - 6:00 PM", 720, 625);
+  ctx.fillStyle = "#475569";
+  ctx.font = "400 28px Inter, system-ui, sans-serif";
+  ctx.fillText("Glasshouse Pavilion - City Center", 720, 680);
+
+  ctx.fillStyle = "#4f46e5";
+  ctx.font = "600 28px Inter, system-ui, sans-serif";
+  ctx.fillText("Download PNG Free - Or Publish Interactive Link", 720, 790);
 
   return c;
 }
@@ -130,38 +87,26 @@ function drawFoldTexture(): HTMLCanvasElement {
   c.width = 1024;
   c.height = 360;
   const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#f4ecdc";
+  ctx.fillStyle = "#eef2ff";
   ctx.fillRect(0, 0, 1024, 360);
-  ctx.strokeStyle = "#c99a3c";
+  ctx.strokeStyle = "#4f46e5";
   ctx.lineWidth = 2;
   ctx.strokeRect(24, 24, 976, 312);
-  ctx.fillStyle = "#5c1a20";
+  ctx.fillStyle = "#1e1b4b";
   ctx.textAlign = "center";
-  ctx.font = "600 22px Inter, system-ui, sans-serif";
-  ctx.fillText("TAP RSVP INSIDE · FAMILY & CEREMONY HEADCOUNTS", 512, 165);
-  ctx.fillStyle = "#6b5d47";
-  ctx.font = "400 20px Inter, system-ui, sans-serif";
-  ctx.fillText("One living link for every ceremony", 512, 215);
+  ctx.font = "700 24px Inter, system-ui, sans-serif";
+  ctx.fillText("1-CLICK FAMILY RSVP - MAPS - CALENDAR SYNC", 512, 165);
+  ctx.fillStyle = "#475569";
+  ctx.font = "500 20px Inter, system-ui, sans-serif";
+  ctx.fillText("Update venue or timings anytime with zero re-sending", 512, 215);
   return c;
 }
-
-const MOTE_COORDS: Array<[number, number, number, number]> = [
-  [-2.0, 1.3, 0.4, 0.032],
-  [2.1, 1.1, 0.3, 0.028],
-  [-1.7, 0.2, 0.7, 0.024],
-  [1.85, 0.4, 0.65, 0.03],
-  [-1.2, 1.9, 0.2, 0.025],
-  [1.35, 1.8, 0.25, 0.028],
-  [0.0, 2.2, 0.4, 0.022],
-  [-2.2, -0.4, 0.2, 0.022],
-  [2.2, -0.3, 0.2, 0.025],
-];
 
 function PaperScene({
   open,
   onToggle,
-  envelopeColor = "#52161b",
-  pocketColor = "#752028",
+  envelopeColor = "#1e1b4b",
+  pocketColor = "#312e81",
 }: {
   open: boolean;
   onToggle: () => void;
@@ -210,7 +155,6 @@ function PaperScene({
     const p = progress.current;
 
     if (group.current) {
-      // Shift envelope gently downward as it opens so the full greeting card stays centered in stage
       const targetY = -0.32 - p * 0.85;
       group.current.position.y = THREE.MathUtils.damp(group.current.position.y, targetY, 2.2, dt);
       group.current.rotation.y = THREE.MathUtils.damp(
@@ -265,28 +209,25 @@ function PaperScene({
       onPointerMove={() => invalidate()}
       onPointerOut={() => invalidate()}
     >
-      {/* Envelope back */}
       <mesh position={[0, 0, -0.09]}>
         <boxGeometry args={[3.64, 2.38, 0.06]} />
-        <meshStandardMaterial color={envelopeColor} roughness={0.92} />
+        <meshStandardMaterial color={envelopeColor} roughness={0.85} />
       </mesh>
 
-      {/* Extracted Greeting Card */}
       <group ref={card}>
         <mesh>
           <boxGeometry args={[3.32, 2.2, 0.035]} />
-          <meshStandardMaterial color="#fdfbf6" roughness={0.85} />
+          <meshStandardMaterial color="#ffffff" roughness={0.8} />
         </mesh>
         <mesh position={[0, 0, 0.024]}>
           <planeGeometry args={[3.3, 2.18]} />
           <meshBasicMaterial key={texture?.uuid ?? "loading"} map={texture} color="#ffffff" toneMapped={false} />
         </mesh>
 
-        {/* Bottom unfold wing */}
         <group ref={fold} position={[0, -1.1, 0]}>
           <mesh position={[0, -0.44, 0]}>
             <boxGeometry args={[3.32, 0.88, 0.02]} />
-            <meshStandardMaterial color="#efe6d3" roughness={0.95} />
+            <meshStandardMaterial color="#eef2ff" roughness={0.9} />
           </mesh>
           <mesh position={[0, -0.44, 0.016]}>
             <planeGeometry args={[3.16, 0.78]} />
@@ -295,38 +236,27 @@ function PaperScene({
         </group>
       </group>
 
-      {/* Front V-Pocket */}
       <mesh position={[0, 0, 0.25]}>
         <shapeGeometry args={[pocketShape]} />
-        <meshStandardMaterial color={pocketColor} roughness={0.9} side={THREE.DoubleSide} />
+        <meshStandardMaterial color={pocketColor} roughness={0.88} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Hinged top flap + Wax seal */}
       <group ref={flap} position={[0, 1.18, 0.29]}>
         <mesh>
           <shapeGeometry args={[flapShape]} />
-          <meshStandardMaterial color={envelopeColor} roughness={0.88} side={THREE.DoubleSide} />
+          <meshStandardMaterial color={envelopeColor} roughness={0.86} side={THREE.DoubleSide} />
         </mesh>
         <group ref={seal} position={[0, -1.06, 0.07]}>
           <mesh rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.26, 0.27, 0.075, 48]} />
-            <meshStandardMaterial color="#c99a3c" roughness={0.34} metalness={0.55} />
+            <meshStandardMaterial color="#f59e0b" roughness={0.32} metalness={0.5} />
           </mesh>
           <mesh position={[0, 0, 0.045]}>
             <ringGeometry args={[0.17, 0.19, 40]} />
-            <meshStandardMaterial color="#5c1a20" />
+            <meshStandardMaterial color="#1e1b4b" />
           </mesh>
         </group>
       </group>
-
-      {/* Subtle gold celebratory motes that bloom when opened */}
-      {open &&
-        MOTE_COORDS.map(([mx, my, mz, r], idx) => (
-          <mesh key={idx} position={[mx, my + 0.5, mz]}>
-            <sphereGeometry args={[r, 12, 12]} />
-            <meshStandardMaterial color="#ddb55f" emissive="#c99a3c" emissiveIntensity={0.75} roughness={0.25} />
-          </mesh>
-        ))}
     </group>
   );
 }
@@ -335,8 +265,8 @@ export function Hero3D({
   open,
   onToggle,
   onFailure,
-  envelopeColor = "#52161b",
-  pocketColor = "#752028",
+  envelopeColor = "#1e1b4b",
+  pocketColor = "#312e81",
 }: {
   open: boolean;
   onToggle: () => void;
@@ -348,7 +278,7 @@ export function Hero3D({
     <div
       className="paper-canvas"
       role="img"
-      aria-label="Maroon envelope and bilingual invitation; use the open invitation button below"
+      aria-label="Interactive envelope and invitation card; use the open button below"
     >
       <Canvas
         camera={{ position: [0, 0.2, 6.75], fov: 38 }}
@@ -361,7 +291,7 @@ export function Hero3D({
       >
         <ambientLight intensity={1.7} />
         <directionalLight position={[3, 6, 5]} intensity={2.4} />
-        <directionalLight position={[-4, -2, 3]} intensity={0.6} color="#ffeed6" />
+        <directionalLight position={[-4, -2, 3]} intensity={0.6} color="#e0e7ff" />
         <PaperScene open={open} onToggle={onToggle} envelopeColor={envelopeColor} pocketColor={pocketColor} />
       </Canvas>
     </div>

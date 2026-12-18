@@ -1,7 +1,7 @@
 "use client";
 
 import type { InvitationContent } from "@/lib/api";
-import { addHoursToTime, CEREMONY_CHIPS } from "@/components/editor/automation";
+import { addHoursToTime } from "@/components/editor/automation";
 import { BilingualInput, Field, inputCls } from "@/components/editor/EditorFields";
 import { uid } from "@/components/editor/types";
 
@@ -13,46 +13,11 @@ export function SchedulePanel({
   update: (p: Partial<InvitationContent>) => void;
 }) {
   const max = 6;
-  const chips = CEREMONY_CHIPS[content.category] ?? CEREMONY_CHIPS.wedding!;
   return (
-    <div className="space-y-4 rounded-[14px] border border-[var(--is-color-ink-800)]/12 bg-white p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-[var(--is-color-ink-700)]">
-          All times are India Standard Time. Up to {max} ceremonies.
-        </p>
-      </div>
-
-      {content.ceremonies.length < max && (
-        <div className="flex flex-wrap items-center gap-1.5 rounded-[10px] bg-[var(--is-color-paper-100)] p-3">
-          <span className="mr-1 text-[11px] font-medium text-[var(--is-color-ink-600)]">Quick-add:</span>
-          {chips.map((chip) => (
-            <button
-              key={chip.label}
-              type="button"
-              onClick={() => {
-                const d = new Date(Date.now() + chip.dayOffset * 86_400_000).toISOString().slice(0, 10);
-                update({
-                  ceremonies: [
-                    ...content.ceremonies,
-                    {
-                      id: uid("c"),
-                      name: { en: chip.en, ta: chip.ta },
-                      date: d,
-                      startTime: chip.startTime,
-                      endTime: chip.endTime,
-                      endsNextDay: false,
-                      venueId: content.venues[0]?.id ?? null,
-                    },
-                  ],
-                });
-              }}
-              className="rounded-full border border-[var(--is-color-maroon-800)]/25 bg-white px-2.5 py-1 text-xs font-medium text-[var(--is-color-maroon-800)] hover:bg-[var(--is-color-paper-50)]"
-            >
-              {chip.label}
-            </button>
-          ))}
-        </div>
-      )}
+    <div className="space-y-4 rounded-[14px] border border-[var(--is-color-paper-200)] bg-white p-6">
+      <p className="text-sm text-[var(--is-color-ink-700)]">
+        Add your event date and timings (up to {max} ceremonies). Keeping 1–3 events keeps the card compact.
+      </p>
 
       {content.ceremonies.map((cer, i) => {
         const setCer = (patch: Partial<typeof cer>) => {
@@ -61,20 +26,26 @@ export function SchedulePanel({
           update({ ceremonies: next });
         };
         return (
-          <div key={cer.id} className="rounded-[10px] border border-[var(--is-color-ink-800)]/12 p-4" data-field={`ceremonies[${i}]`}>
+          <div key={cer.id} className="rounded-[12px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-50)] p-4" data-field={`ceremonies[${i}]`}>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium tracking-wide text-[var(--is-color-ink-600)] uppercase">Ceremony {i + 1}</span>
+              <span className="text-xs font-semibold tracking-wider text-[var(--is-color-ink-600)] uppercase">Event {i + 1}</span>
               <button
                 type="button"
                 onClick={() => update({ ceremonies: content.ceremonies.filter((_, j) => j !== i) })}
-                className="text-xs text-[var(--is-color-semantic-danger)] hover:underline"
+                className="text-xs font-semibold text-[var(--is-color-semantic-danger)] hover:underline"
               >
                 Remove
               </button>
             </div>
             <div className="mt-3 space-y-3">
-              <Field label="Name" fieldPath={`ceremonies[${i}].name`}>
-                <BilingualInput value={cer.name} onChange={(v) => setCer({ name: v })} placeholder="Muhurtham" label="Ceremony name" />
+              <Field label="Event name" fieldPath={`ceremonies[${i}].name`}>
+                <BilingualInput
+                  value={cer.name}
+                  onChange={(v) => setCer({ name: v })}
+                  placeholder="e.g., Ceremony & Dinner"
+                  label="Ceremony name"
+                  languages={content.languages}
+                />
               </Field>
               <div className="grid gap-3 sm:grid-cols-3">
                 <Field label="Date" fieldPath={`ceremonies[${i}].date`}>
@@ -98,7 +69,7 @@ export function SchedulePanel({
                   <input type="time" value={cer.endTime} onChange={(e) => setCer({ endTime: e.target.value })} className={inputCls} />
                 </Field>
               </div>
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex items-center gap-2 text-sm text-[var(--is-color-ink-800)]">
                 <input type="checkbox" checked={cer.endsNextDay} onChange={(e) => setCer({ endsNextDay: e.target.checked })} />
                 Ends next day
               </label>
@@ -131,16 +102,16 @@ export function SchedulePanel({
             update({
               ceremonies: [
                 ...content.ceremonies,
-                { id: uid("c"), name: { en: "", ta: "" }, date: "", startTime: "", endTime: "", endsNextDay: false, venueId: null },
+                { id: uid("c"), name: { en: "", ta: "" }, date: "", startTime: "", endTime: "", endsNextDay: false, venueId: content.venues[0]?.id ?? null },
               ],
             })
           }
-          className="rounded-[8px] border border-[var(--is-color-ink-800)]/25 px-4 py-2 text-sm font-medium hover:bg-[var(--is-color-paper-200)]"
+          className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-[var(--is-color-paper-50)] px-4 py-2 text-sm font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)]"
         >
           + Add ceremony ({content.ceremonies.length}/{max})
         </button>
       ) : (
-        <p className="text-sm text-[var(--is-color-ink-600)]">Maximum of {max} ceremonies reached.</p>
+        <p className="text-sm text-[var(--is-color-ink-600)]">Maximum of {max} events reached.</p>
       )}
     </div>
   );

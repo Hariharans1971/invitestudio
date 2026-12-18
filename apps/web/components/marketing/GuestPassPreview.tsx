@@ -2,21 +2,19 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CardCorners, CardDivider, WaxSeal } from "@/components/card/CardOrnament";
 import { Reveal } from "@/components/Reveal";
 
-type GuestTab = "envelope" | "card" | "elder" | "pass";
+type GuestTab = "envelope" | "card" | "accessible" | "pass";
 
 const TABS: Array<{ id: GuestTab; label: string; caption: string }> = [
-  { id: "envelope", label: "01 · Sealed", caption: "Guests break your monogram wax seal in any browser." },
-  { id: "card", label: "02 · Living Card", caption: "Bilingual timings, map pin, and one-tap calendar save." },
-  { id: "elder", label: "03 · Elder View", caption: "High-contrast oversized typography for grandparents." },
-  { id: "pass", label: "04 · QR Pass", caption: "Confirmed household count + entry QR at the mandapam." },
+  { id: "envelope", label: "Envelope", caption: "Guests tap to open your sealed invitation in any browser." },
+  { id: "card", label: "Living Card", caption: "Event timings, Google Maps pin, and one-tap calendar save." },
+  { id: "accessible", label: "High Contrast", caption: "Large high-contrast view with audio read-aloud for elders." },
+  { id: "pass", label: "QR Pass", caption: "Confirmed household count plus scannable gate check-in QR." },
 ];
 
 /**
- * Interactive guest mobile showcase (inspired by Greenvelope unboxing & Invoria
- * mobile guest itineraries, built with pure CSS/SVG for zero-JS-heavy previews).
+ * Interactive guest mobile showcase without numbered prefixes or decorative clutter.
  */
 export function GuestPassPreview() {
   const [tab, setTab] = useState<GuestTab>("envelope");
@@ -24,25 +22,22 @@ export function GuestPassPreview() {
 
   return (
     <section
-      className="rule bg-[var(--is-color-paper-100)] py-20 sm:py-24"
+      className="rule bg-[var(--is-color-paper-100)] py-12 sm:py-16"
       aria-label="Interactive guest mobile experience"
     >
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-[1fr_0.95fr]">
+      <div className="mx-auto grid max-w-[1360px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_0.95fr] lg:px-8">
         <div>
-          <p className="eyebrow">04B / Designed for every guest</p>
-          <h2 className="font-display mt-2 text-3xl leading-[1.15] tracking-tight sm:text-5xl">
-            From breaking the seal to{" "}
-            <em className="text-[var(--is-color-maroon-800)] italic font-normal">
-              gate QR check-in.
-            </em>
+          <p className="eyebrow">Guest experience</p>
+          <h2 className="font-display mt-2 text-3xl font-bold leading-tight tracking-tight text-[var(--is-color-ink-950)] sm:text-4xl">
+            From opening the link to gate QR check-in.
           </h2>
-          <p className="mt-4 max-w-lg text-sm leading-relaxed text-[var(--is-color-ink-700)] sm:text-base">
-            No app store download. No guest sign-in. Tap through the exact four moments your
-            relatives experience when they open your WhatsApp link.
+          <p className="mt-3 max-w-lg text-base leading-relaxed text-[var(--is-color-ink-700)]">
+            No app download. No guest sign-in. Tap through the four steps guests see when they open
+            your WhatsApp link.
           </p>
 
           <div
-            className="mt-7 grid grid-cols-2 gap-2.5 sm:max-w-md"
+            className="mt-6 grid grid-cols-2 gap-2.5 sm:max-w-md"
             role="tablist"
             aria-label="Guest mobile preview stages"
           >
@@ -55,10 +50,10 @@ export function GuestPassPreview() {
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setTab(item.id)}
-                  className={`rounded-[12px] border px-3.5 py-2.5 text-left text-xs transition-all ${
+                  className={`rounded-[12px] border px-4 py-3 text-left text-sm font-semibold transition-all ${
                     selected
-                      ? "border-[var(--is-color-maroon-800)] bg-[var(--is-color-maroon-800)] font-medium text-[var(--is-color-paper-50)] shadow-sm"
-                      : "border-[var(--atelier-rule)] bg-[var(--is-color-paper-0)] text-[var(--is-color-ink-800)] hover:border-[var(--is-color-maroon-800)]/45"
+                      ? "border-[var(--is-color-terracotta-600)] bg-[var(--is-color-terracotta-600)] text-white shadow-sm"
+                      : "border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-0)] text-[var(--is-color-ink-900)] hover:border-[var(--is-color-terracotta-600)]"
                   }`}
                 >
                   {item.label}
@@ -67,71 +62,65 @@ export function GuestPassPreview() {
             })}
           </div>
 
-          <p className="mt-4 text-sm font-medium text-[var(--is-color-ink-800)]">
+          <p className="mt-4 text-base font-medium text-[var(--is-color-ink-800)]">
             {activeMeta.caption}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <Link href="/showcase" className="atelier-link">
-              Inspect full specimen viewer ↗
+            <Link href="/studio" className="atelier-button">
+              Try free studio →
             </Link>
             <Link href="/how-it-works" className="atelier-link">
-              How publishing works →
+              How publishing works
             </Link>
           </div>
         </div>
 
         <Reveal>
-          <div className="mx-auto w-full max-w-[340px] rounded-[34px] border-2 border-[var(--is-color-ink-900)]/20 bg-[var(--is-color-ink-950)] p-3 shadow-[0_28px_60px_rgba(20,16,12,0.22)]">
-            <div className="mx-auto mb-2.5 h-1.5 w-14 rounded-full bg-white/20" aria-hidden="true" />
-            <div className="relative min-h-[410px] overflow-hidden rounded-[24px] bg-[var(--is-color-paper-50)]">
+          <div className="mx-auto w-full max-w-[340px] rounded-[34px] border-4 border-[var(--is-color-ink-950)] bg-[var(--is-color-ink-950)] p-2.5 shadow-2xl">
+            <div className="mx-auto mb-2 h-1.5 w-14 rounded-full bg-white/25" aria-hidden="true" />
+            <div className="relative min-h-[390px] overflow-hidden rounded-[24px] bg-[var(--is-color-paper-0)]">
               {tab === "envelope" && (
-                <div className="flex h-[410px] flex-col items-center justify-center bg-[#5c1a20] px-6 text-center text-[#fdfbf6]">
-                  <p className="text-[10px] font-semibold tracking-[0.22em] text-[#edd38e] uppercase">
-                    CHENNAI POSTMARK · 2027
+                <div className="flex h-[390px] flex-col items-center justify-center bg-[#1e1b4b] px-6 text-center text-white">
+                  <p className="text-xs font-semibold tracking-[0.18em] text-[#a5b4fc] uppercase">
+                    You are invited
                   </p>
-                  <div className="my-6">
-                    <WaxSeal label="K·P" bg="#c99a3c" fg="#2e0a0e" size="lg" />
+                  <div className="my-5 flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#a5b4fc] bg-[#312e81] font-display text-lg font-bold text-white">
+                    M·L
                   </div>
-                  <p className="font-display text-2xl text-[#fdfbf6]">Karthik &amp; Priya</p>
-                  <p lang="ta" className="font-tamil mt-1 text-sm text-[#f8f3e9]">
-                    கார்த்திக் &amp; பிரியா
-                  </p>
+                  <p className="font-display text-2xl font-bold text-white">Maya &amp; Liam</p>
+                  <p className="mt-1 text-sm text-[#cbd5e1]">Saturday, 14 Nov 2026</p>
                   <button
                     type="button"
                     onClick={() => setTab("card")}
-                    className="mt-6 rounded-full border border-[#edd38e]/70 bg-[#2e0a0e] px-5 py-2 text-xs font-medium text-[#fdfbf6] transition-transform hover:scale-105"
+                    className="mt-6 rounded-full bg-[#4f46e5] px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-105"
                   >
-                    Tap seal to open ↗
+                    Open invitation →
                   </button>
                 </div>
               )}
 
               {tab === "card" && (
-                <div className="relative flex h-[410px] flex-col justify-between p-6 text-center">
-                  <CardCorners layout="ceremonial" color="var(--is-color-gold-500)" />
+                <div className="flex h-[390px] flex-col justify-between p-6 text-center">
                   <div>
-                    <p className="eyebrow">Subha Muhurtham</p>
-                    <h3 className="font-display mt-2 text-2xl text-[var(--is-color-maroon-800)]">
-                      Karthik &amp; Priya
+                    <p className="eyebrow">Ceremony &amp; Reception</p>
+                    <h3 className="font-display mt-2 text-2xl font-bold text-[var(--is-color-ink-950)]">
+                      Maya &amp; Liam
                     </h3>
-                    <p lang="ta" className="font-tamil mt-1 text-xs text-[var(--is-color-ink-700)]">
-                      அன்புடன் அழைக்கிறோம்
+                    <div className="my-4 h-px bg-[var(--is-color-paper-200)]" />
+                    <p className="text-sm font-semibold text-[var(--is-color-ink-950)]">
+                      14 NOV 2026 · 6:00 PM
                     </p>
-                    <CardDivider color="var(--is-color-gold-500)" className="my-4" />
-                    <p className="text-xs font-semibold tracking-wider text-[var(--is-color-ink-900)]">
-                      10 FEB 2027 · 06:30 AM IST
-                    </p>
-                    <p className="mt-1 text-xs text-[var(--is-color-ink-700)]">
-                      Sri Krishna Mandapam, Mylapore
+                    <p className="mt-1 text-sm text-[var(--is-color-ink-700)]">
+                      Glasshouse Pavilion, City Center
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-[11px] font-medium">
-                    <span className="rounded-[8px] border border-[var(--atelier-rule)] bg-white py-2 text-[var(--is-color-ink-900)]">
+                  <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
+                    <span className="rounded-[8px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-50)] py-2.5 text-[var(--is-color-ink-900)]">
                       + Save .ics
                     </span>
-                    <span className="rounded-[8px] border border-[var(--atelier-rule)] bg-white py-2 text-[var(--is-color-ink-900)]">
+                    <span className="rounded-[8px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-50)] py-2.5 text-[var(--is-color-ink-900)]">
                       Maps Pin ↗
                     </span>
                   </div>
@@ -139,50 +128,49 @@ export function GuestPassPreview() {
                   <button
                     type="button"
                     onClick={() => setTab("pass")}
-                    className="w-full rounded-[10px] bg-[var(--is-color-maroon-800)] py-2.5 text-xs font-medium text-[#fdfbf6]"
+                    className="w-full rounded-[10px] bg-[var(--is-color-terracotta-600)] py-3 text-sm font-semibold text-white"
                   >
-                    RSVP for family →
+                    RSVP in 10 seconds →
                   </button>
                 </div>
               )}
 
-              {tab === "elder" && (
-                <div className="flex h-[410px] flex-col justify-between bg-white p-6 text-left text-black">
+              {tab === "accessible" && (
+                <div className="flex h-[390px] flex-col justify-between bg-white p-6 text-left text-black">
                   <div>
-                    <span className="inline-block rounded bg-black px-2.5 py-1 text-[11px] font-bold tracking-wider text-white uppercase">
-                      Elder High-Contrast Mode
+                    <span className="inline-block rounded bg-black px-3 py-1 text-xs font-bold tracking-wider text-white uppercase">
+                      High-Contrast View
                     </span>
                     <h3 className="mt-4 text-2xl font-bold leading-snug">
-                      கார்த்திக் &amp; பிரியா திருமணம்
+                      Maya &amp; Liam Celebration
                     </h3>
                     <p className="mt-2 text-base font-semibold">
-                      10 Feb 2027 · 06:30 AM
+                      14 Nov 2026 · 6:00 PM
                     </p>
                     <p className="mt-2 text-sm leading-relaxed">
-                      Sri Krishna Mandapam, 14 Luz Church Rd, Mylapore, Chennai.
+                      Glasshouse Pavilion, 240 Harbor Blvd, City Center.
                     </p>
                   </div>
                   <div className="rounded-[10px] border-2 border-black p-3 text-sm font-bold">
-                    🔊 Listen in Tamil / English
+                    Audio playback available
                   </div>
                 </div>
               )}
 
               {tab === "pass" && (
-                <div className="flex h-[410px] flex-col items-center justify-between bg-[var(--is-color-paper-0)] p-6 text-center">
+                <div className="flex h-[390px] flex-col items-center justify-between bg-[var(--is-color-paper-0)] p-6 text-center">
                   <div>
-                    <p className="eyebrow text-[var(--is-color-semantic-success)]">RSVP Confirmed</p>
-                    <h3 className="font-display mt-1 text-2xl text-[var(--is-color-ink-950)]">
-                      Sundar Family
+                    <p className="eyebrow text-[#059669]">RSVP Confirmed</p>
+                    <h3 className="font-display mt-1 text-2xl font-bold text-[var(--is-color-ink-950)]">
+                      Patel Family
                     </h3>
-                    <p className="mt-1 text-xs text-[var(--is-color-ink-700)]">
-                      4 guests · Muhurtham &amp; Reception · Pure Veg
+                    <p className="mt-1 text-sm text-[var(--is-color-ink-700)]">
+                      4 guests · Vegetarian · Shuttle
                     </p>
                   </div>
 
-                  {/* Stylized static SVG QR preview */}
                   <div
-                    className="rounded-[14px] border border-[var(--atelier-rule)] bg-white p-3 shadow-sm"
+                    className="rounded-[14px] border border-[var(--is-color-paper-200)] bg-white p-3 shadow-sm"
                     aria-hidden="true"
                   >
                     <svg viewBox="0 0 84 84" className="h-28 w-28 text-[var(--is-color-ink-950)]">
@@ -203,7 +191,7 @@ export function GuestPassPreview() {
                     </svg>
                   </div>
 
-                  <p className="text-[11px] font-medium text-[var(--is-color-ink-700)]">
+                  <p className="text-xs font-medium text-[var(--is-color-ink-600)]">
                     Private token link included to edit headcounts later.
                   </p>
                 </div>

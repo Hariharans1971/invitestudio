@@ -6,32 +6,24 @@ import { expect, test } from "@playwright/test";
  */
 
 test.describe("landing", () => {
-  test("renders styled Kolam & Ink layout with working animations (desktop)", async ({ page }, testInfo) => {
+  test("renders high-contrast Coolors layout with scroll doors & animations (desktop)", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === "mobile", "desktop-only assertions");
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
-    // Entrance doors stay sealed until visitor clicks the center seal
-    const enterBtn = page.getByRole("button", { name: /Open the doors/i });
-    await expect(enterBtn).toBeVisible();
-    await page.waitForTimeout(1300);
-    await expect(enterBtn).toBeVisible();
-    await enterBtn.click();
-    await expect(enterBtn).toBeHidden({ timeout: 5_000 });
-
     // Token background + font stack applied (Tailwind pipeline live)
     const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bodyBg).toBe("rgb(253, 251, 246)");
+    expect(bodyBg).toBe("rgb(248, 250, 252)");
     const bodyFont = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
     expect(bodyFont).toMatch(/Inter/i);
 
-    // Hero display font (Fraunces via next/font variable)
+    // Hero display font (Plus Jakarta Sans via next/font variable)
     const h1Font = await page.locator("h1").first().evaluate((el) => getComputedStyle(el).fontFamily);
-    expect(h1Font).toMatch(/Fraunces/i);
+    expect(h1Font).toMatch(/Plus Jakarta Sans/i);
 
-    // Primary CTA terracotta ("Get started" directs unauthenticated visitors to sign-up)
-    const cta = page.locator('header a[href^="/auth?mode=signup"]').first();
-    await expect(cta).toHaveCSS("background-color", "rgb(180, 69, 31)");
+    // Primary CTA Electric Indigo ("Design free" opens the public studio without login)
+    const cta = page.getByRole("banner").getByRole("link", { name: "Design free" });
+    await expect(cta).toHaveCSS("background-color", "rgb(79, 70, 229)");
 
     // Nav links are not default-blue underlined anchors
     const navLink = page.locator("header nav a").first();
@@ -58,7 +50,7 @@ test.describe("landing", () => {
     const headerAfter = await page.locator("header").first().evaluate((el) => el.getBoundingClientRect().height);
     expect(headerAfter).toBeLessThan(headerBefore);
 
-    // GSAP ScrollTrigger storytelling reveals beats when scrolled
+    // Scroll-driven studio doors section activates on scroll
     await page.evaluate(async () => {
       const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
       for (let y = 0; y < document.body.scrollHeight; y += 600) {
@@ -67,33 +59,35 @@ test.describe("landing", () => {
       }
     });
     await page.waitForTimeout(600);
-    const beatStats = await page.evaluate(() => {
-      const beats = Array.from(document.querySelectorAll(".story-beat"));
+    const scrollDoors = page.locator('section[aria-label="Scroll doors — How InviteStudio works"]');
+    await expect(scrollDoors).toBeVisible();
+    const storyStats = await page.evaluate(() => {
+      const cards = Array.from(document.querySelectorAll(".story-paper"));
       return {
-        count: beats.length,
-        max: beats.length ? Math.max(...beats.map((b) => parseFloat(getComputedStyle(b).opacity))) : -1,
+        count: cards.length,
+        min: cards.length ? Math.min(...cards.map((b) => parseFloat(getComputedStyle(b).opacity))) : -1,
       };
     });
-    expect(beatStats.count).toBeGreaterThan(0);
-    expect(beatStats.max).toBe(1);
+    expect(storyStats.count).toBeGreaterThan(0);
+    expect(storyStats.min).toBe(1);
 
-    // Template showcase rendered with curated showcase links
-    await expect(page.locator('section[aria-label="Template showcase"] a[href^="/showcase?design="]')).toHaveCount(5);
+    // Template showcase rendered with direct studio links
+    await expect(page.locator('section[aria-label="Template showcase"] a[href^="/studio?template="]')).toHaveCount(5);
   });
 
   test("reduced motion: content visible without scrolling, no animation", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    const beatStats = await page.evaluate(() => {
-      const beats = Array.from(document.querySelectorAll(".story-beat"));
+    const storyStats = await page.evaluate(() => {
+      const cards = Array.from(document.querySelectorAll(".story-paper"));
       return {
-        count: beats.length,
-        min: beats.length ? Math.min(...beats.map((b) => parseFloat(getComputedStyle(b).opacity))) : -1,
+        count: cards.length,
+        min: cards.length ? Math.min(...cards.map((b) => parseFloat(getComputedStyle(b).opacity))) : -1,
       };
     });
-    expect(beatStats.count).toBeGreaterThan(0);
-    expect(beatStats.min).toBe(1);
+    expect(storyStats.count).toBeGreaterThan(0);
+    expect(storyStats.min).toBe(1);
     const revealOpacity = await page.evaluate(() => {
       const els = Array.from(document.querySelectorAll(".reveal"));
       return els.length === 0 ? 1 : Math.min(...els.map((el) => parseFloat(getComputedStyle(el).opacity)));
@@ -104,10 +98,6 @@ test.describe("landing", () => {
   test("landing has no horizontal overflow and shows hero (mobile-safe)", async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    const enterBtn = page.getByRole("button", { name: /Open the doors/i });
-    if (await enterBtn.isVisible()) {
-      await enterBtn.click();
-    }
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

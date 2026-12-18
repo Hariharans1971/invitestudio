@@ -6,26 +6,25 @@ import Link from "next/link";
 import { api, type TemplateSummary } from "@/lib/api";
 import { AnimatedHeader } from "@/components/marketing/AnimatedHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
-import { GetStartedLink } from "@/components/marketing/GetStartedLink";
 import { TemplateCardArt } from "@/components/card/TemplateCardArt";
 import { TemplateSpecimenViewer } from "@/components/card/TemplateSpecimenViewer";
 
 const DESIGN_FAMILIES = [
   {
-    name: "Tamil Heritage",
-    summary: "Temple architecture, kolam linework, handmade paper, brass gold and maroon.",
+    name: "Modern Editorial",
+    summary: "Clean geometric typography, generous margins, and crisp contrast.",
   },
   {
-    name: "Modern Editorial",
-    summary: "Magazine typography, quiet whitespace and restrained geometric framing.",
+    name: "Classic Heritage",
+    summary: "Framed arch proportions, warm accents, and timeless formal balance.",
   },
   {
     name: "Joyful Celebrations",
-    summary: "Festive botanicals, expressive colourways and warm birthday energy.",
+    summary: "Energetic palettes for birthdays, showers, and milestone gatherings.",
   },
   {
-    name: "Royal Luxury",
-    summary: "Deep jewel tones, gold foil borders and ceremonial heirloom proportions.",
+    name: "Minimal Luxe",
+    summary: "Deep midnight tones with sharp accent lines and modern spacing.",
   },
 ] as const;
 
@@ -62,34 +61,32 @@ function ShowcaseInner() {
   return (
     <div className="flex min-h-screen flex-col">
       <AnimatedHeader />
-      <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-5 py-12 sm:py-16">
+      <main id="main-content" className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-10 sm:px-6 lg:px-8">
         <p className="eyebrow">Design showcase</p>
-        <h1 className="font-display mt-3 text-4xl tracking-tight sm:text-5xl">
-          Curated greeting card specimens
+        <h1 className="font-display mt-2 text-4xl font-bold tracking-tight text-[var(--is-color-ink-950)] sm:text-5xl">
+          Curated invitation templates
         </h1>
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--is-color-ink-700)]">
-          Inspect how InviteStudio pairs Tamil &amp; English typography, sealed envelopes and ceremony
-          schedules across occasions. Sign in to unlock the full template studio.
+        <p className="mt-2 max-w-2xl text-base leading-relaxed text-[var(--is-color-ink-700)]">
+          Preview how each template looks, then open any design in the Free Studio to edit directly
+          on the card and download PNG or PDF at no cost.
         </p>
 
-        {/* Four design system pillars */}
-        <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Design systems overview">
+        <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Design systems overview">
           {DESIGN_FAMILIES.map((fam) => (
             <div
               key={fam.name}
-              className="rounded-[14px] border border-[var(--is-color-ink-800)]/12 bg-[var(--is-color-paper-0)] p-4"
+              className="rounded-[14px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-0)] p-5 shadow-sm"
             >
-              <h2 className="font-display text-lg text-[var(--is-color-maroon-800)]">{fam.name}</h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--is-color-ink-700)]">{fam.summary}</p>
+              <h2 className="font-display text-lg font-bold text-[var(--is-color-ink-950)]">{fam.name}</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--is-color-ink-700)]">{fam.summary}</p>
             </div>
           ))}
         </section>
 
-        {/* Interactive curated specimen */}
         {loading ? (
-          <div className="mt-10 h-96 animate-pulse rounded-[22px] bg-[var(--is-color-paper-200)]" />
+          <div className="mt-8 h-96 animate-pulse rounded-[20px] bg-[var(--is-color-paper-200)]" />
         ) : active ? (
-          <section className="mt-10 grid gap-8 lg:grid-cols-[280px_1fr]" aria-label="Interactive showcase specimen">
+          <section className="mt-8 grid gap-6 lg:grid-cols-[300px_1fr]" aria-label="Interactive showcase specimen">
             <div className="space-y-3">
               <p className="text-xs font-semibold tracking-wider text-[var(--is-color-ink-600)] uppercase">
                 Curated examples ({examples.length})
@@ -104,46 +101,45 @@ function ShowcaseInner() {
                     aria-pressed={isSelected}
                     className={`flex w-full items-center gap-3 rounded-[14px] border p-3 text-left transition-all ${
                       isSelected
-                        ? "border-[var(--is-color-maroon-800)] bg-[var(--is-color-paper-0)] shadow-sm"
-                        : "border-[var(--is-color-ink-800)]/12 bg-[var(--is-color-paper-0)]/70 hover:bg-[var(--is-color-paper-0)]"
+                        ? "border-[var(--is-color-terracotta-600)] bg-[var(--is-color-paper-0)] shadow-sm"
+                        : "border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-0)]/80 hover:bg-[var(--is-color-paper-0)]"
                     }`}
                   >
                     <div className="w-16 shrink-0">
                       <TemplateCardArt template={item} heightClass="h-16" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[0.65rem] font-semibold tracking-wider text-[var(--is-color-terracotta-600)] uppercase">
+                      <p className="text-xs font-semibold tracking-wider text-[var(--is-color-terracotta-600)] uppercase">
                         {item.category}
                       </p>
-                      <p className="font-display truncate text-base">{item.name}</p>
+                      <p className="font-display truncate text-base font-bold text-[var(--is-color-ink-950)]">{item.name}</p>
                     </div>
                   </button>
                 );
               })}
             </div>
 
-            <div className="rounded-[22px] border border-[var(--is-color-ink-800)]/12 bg-[var(--is-color-paper-100)] p-5 sm:p-8">
+            <div className="rounded-[20px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-100)] p-5 sm:p-8">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="eyebrow">{active.category}</p>
-                  <h2 className="font-display text-2xl sm:text-3xl">{active.name}</h2>
+                  <h2 className="font-display text-2xl font-bold text-[var(--is-color-ink-950)] sm:text-3xl">{active.name}</h2>
                   <p className="mt-1 text-sm text-[var(--is-color-ink-700)]">{active.description}</p>
                 </div>
-                <GetStartedLink
-                  authenticatedHref={`/create?template=${active.id}`}
-                  next={`/create?template=${active.id}`}
+                <Link
+                  href={`/studio?template=${active.id}`}
                   className="atelier-button"
                 >
-                  Use this style in studio <span aria-hidden="true">↗</span>
-                </GetStartedLink>
+                  Edit &amp; download free →
+                </Link>
               </div>
               <TemplateSpecimenViewer template={active} />
             </div>
           </section>
         ) : (
-          <div className="mt-10 rounded-[16px] border border-[var(--is-color-ink-800)]/12 bg-[var(--is-color-paper-0)] p-10 text-center">
-            <p className="font-display text-xl">Curated examples are temporarily unavailable</p>
-            <Link href="/how-it-works" className="mt-3 inline-block text-sm underline">
+          <div className="mt-8 rounded-[16px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-0)] p-10 text-center">
+            <p className="font-display text-xl font-bold">Curated examples are temporarily unavailable</p>
+            <Link href="/how-it-works" className="mt-3 inline-block text-sm font-semibold underline">
               See how InviteStudio works →
             </Link>
           </div>

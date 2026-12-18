@@ -11,35 +11,33 @@ import { SchedulePanel } from "@/components/editor/SchedulePanel";
 import { VenuesPanel } from "@/components/editor/VenuesPanel";
 import { PhotosPanel } from "@/components/editor/PhotosPanel";
 import { AppearancePanel, SwitchModal } from "@/components/editor/AppearancePanel";
-import { CulturalAssistModal } from "@/components/editor/CulturalAssistModal";
 import { exportInvitationImage, printInvitationPdf } from "@/lib/export-card";
 import { emptyContent, uid, type PanelId } from "@/components/editor/types";
 import { TemplateCardArt } from "@/components/card/TemplateCardArt";
 import { CardCrest } from "@/components/card/CardOrnament";
-import { smartCompleteMissing, STUDIO_PRESETS } from "@/components/editor/automation";
 import { useAuth } from "@/providers/AuthProvider";
 
 const CATEGORIES = [
-  { id: "wedding", label: "Wedding", ta: "திருமணம்" },
-  { id: "engagement", label: "Engagement", ta: "நிச்சயதார்த்தம்" },
-  { id: "birthday", label: "Birthday", ta: "பிறந்தநாள்" },
-  { id: "housewarming", label: "Housewarming", ta: "கிருகப் பிரவேசம்" },
-  { id: "anniversary", label: "Anniversary", ta: "திருமண நாள்" },
-  { id: "baby-shower", label: "Baby shower", ta: "வளைகாப்பு" },
-  { id: "naming-ceremony", label: "Naming ceremony", ta: "பெயர் சூட்டு விழா" },
-  { id: "ear-piercing", label: "Ear piercing", ta: "காது குத்து விழா" },
-  { id: "half-saree", label: "Half-saree", ta: "மஞ்சள் நீராட்டு விழா" },
-  { id: "reception", label: "Reception", ta: "வரவேற்பு" },
-  { id: "religious", label: "Religious", ta: "பூஜை & ஆன்மீகம்" },
-  { id: "festival", label: "Festivals", ta: "பண்டிகை" },
-  { id: "retirement", label: "Retirement", ta: "பணி நிறைவு விழா" },
-  { id: "graduation", label: "Graduation", ta: "பட்டமளிப்பு" },
-  { id: "college", label: "College events", ta: "கல்லூரி விழா" },
-  { id: "corporate", label: "Corporate", ta: "நிறுவன நிகழ்வு" },
-  { id: "inauguration", label: "Shop inauguration", ta: "திறப்பு விழா" },
-  { id: "reunion", label: "Reunion", ta: "சந்திப்பு விழா" },
-  { id: "conference", label: "Conferences", ta: "மாநாடு" },
-  { id: "sports", label: "Sports events", ta: "விளையாட்டு விழா" },
+  { id: "wedding", label: "Wedding" },
+  { id: "engagement", label: "Engagement" },
+  { id: "birthday", label: "Birthday" },
+  { id: "housewarming", label: "Housewarming" },
+  { id: "anniversary", label: "Anniversary" },
+  { id: "baby-shower", label: "Baby shower" },
+  { id: "naming-ceremony", label: "Naming ceremony" },
+  { id: "ear-piercing", label: "Ear piercing" },
+  { id: "half-saree", label: "Half-saree" },
+  { id: "reception", label: "Reception" },
+  { id: "religious", label: "Religious" },
+  { id: "festival", label: "Festivals" },
+  { id: "retirement", label: "Retirement" },
+  { id: "graduation", label: "Graduation" },
+  { id: "college", label: "College events" },
+  { id: "corporate", label: "Corporate" },
+  { id: "inauguration", label: "Shop inauguration" },
+  { id: "reunion", label: "Reunion" },
+  { id: "conference", label: "Conferences" },
+  { id: "sports", label: "Sports events" },
 ] as const;
 
 const PANELS: Array<{ id: PanelId; label: string }> = [
@@ -70,7 +68,6 @@ function EditorInner() {
   const [showHealth, setShowHealth] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [switchOpen, setSwitchOpen] = useState(false);
-  const [assistOpen, setAssistOpen] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [conflictDraft, setConflictDraft] = useState<{
     local: InvitationContent;
@@ -121,7 +118,6 @@ function EditorInner() {
           setContent(cloudContent);
           resetHistory();
 
-          // FR-DRAFT-005/006: detect differing local draft for this invitation without silent overwrite
           const raw = localStorage.getItem(LOCAL_DRAFT_KEY);
           if (raw) {
             try {
@@ -185,7 +181,7 @@ function EditorInner() {
       try {
         localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify({ content, invitationId }));
       } catch {
-        /* storage full — non-fatal */
+        /* storage full */
       }
     }, 1500);
     return () => {
@@ -389,16 +385,16 @@ function EditorInner() {
 
   if (!content) {
     return (
-      <main id="main-content" className="mx-auto max-w-5xl px-5 py-10 sm:py-14">
-        <p className="eyebrow">Step 01 · Choose your occasion</p>
-        <h1 className="font-display mt-2 text-3xl tracking-tight sm:text-4xl">
+      <main id="main-content" className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8">
+        <p className="eyebrow">Choose your occasion</p>
+        <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-[var(--is-color-ink-950)] sm:text-4xl">
           What are you celebrating?
         </h1>
-        <p className="mt-2 text-sm text-[var(--is-color-ink-700)]">
-          Pick an occasion to see curated Tamil &amp; English greeting card designs.
+        <p className="mt-2 text-base text-[var(--is-color-ink-700)]">
+          Pick an occasion to browse templates, edit directly on the card, and download free.
         </p>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
           {CATEGORIES.map((c) => {
             const selected = category === c.id;
             return (
@@ -407,72 +403,45 @@ function EditorInner() {
                 type="button"
                 onClick={() => setCategory(c.id)}
                 aria-pressed={selected}
-                className={`group rounded-[16px] border p-5 text-left transition-all ${
+                className={`group rounded-[14px] border p-4 text-left transition-all ${
                   selected
-                    ? "border-[var(--is-color-maroon-800)] bg-[var(--is-color-paper-0)] shadow-[0_12px_30px_rgba(92,26,32,0.12)]"
-                    : "border-[var(--is-color-ink-800)]/14 bg-[var(--is-color-paper-0)] hover:-translate-y-0.5 hover:border-[var(--is-color-terracotta-600)]/45 hover:shadow-[0_10px_26px_rgba(20,16,12,0.08)]"
+                    ? "border-[var(--is-color-terracotta-600)] bg-white shadow-md ring-1 ring-[var(--is-color-terracotta-600)]"
+                    : "border-[var(--is-color-paper-200)] bg-white hover:-translate-y-0.5 hover:border-[var(--is-color-terracotta-600)]/50 hover:shadow-sm"
                 }`}
               >
-                <div className="mb-3 text-[var(--is-color-maroon-800)]">
-                  <CardCrest
-                    layout={c.id === "birthday" ? "festive" : c.id === "housewarming" ? "minimal" : "ceremonial"}
-                    category={c.id}
-                    className="h-8 w-12"
-                  />
+                <div className="mb-2 text-[var(--is-color-terracotta-600)]">
+                  <CardCrest layout="editorial" className="h-5 w-14" />
                 </div>
-                <span className="font-display block text-xl">{c.label}</span>
-                <span lang="ta" className="font-tamil mt-0.5 block text-sm text-[var(--is-color-ink-600)]">
-                  {c.ta}
-                </span>
+                <span className="font-display block text-lg font-bold text-[var(--is-color-ink-950)]">{c.label}</span>
               </button>
             );
           })}
         </div>
 
         {category && (
-          <div className="mt-12">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="eyebrow">Step 02 · Pick a greeting card</p>
-                <h2 className="font-display mt-1 text-2xl">Choose a design</h2>
-              </div>
-              <p className="text-xs text-[var(--is-color-ink-600)]">
-                Tip: Use <strong>Auto-fill sample</strong> inside the studio to populate Tamil &amp; English details in one click.
-              </p>
-            </div>
-            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10">
+            <p className="eyebrow">Pick a template</p>
+            <h2 className="font-display mt-1 text-2xl font-bold text-[var(--is-color-ink-950)]">
+              Choose a starting card
+            </h2>
+            <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {templates
                 .filter((t) => t.category === category)
                 .map((t) => (
-                  <div
+                  <button
                     key={t.id}
-                    className="group flex flex-col rounded-[16px] border border-[var(--is-color-ink-800)]/14 bg-[var(--is-color-paper-0)] p-4 text-left transition-all hover:-translate-y-1 hover:border-[var(--is-color-terracotta-600)]/50 hover:shadow-[0_14px_34px_rgba(20,16,12,0.1)]"
+                    type="button"
+                    onClick={() => setContent(emptyContent(category, t.id))}
+                    className="group flex flex-col rounded-[16px] border border-[var(--is-color-paper-200)] bg-white p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[var(--is-color-terracotta-600)] hover:shadow-md"
                   >
-                    <button
-                      type="button"
-                      onClick={() => setContent(emptyContent(category, t.id))}
-                      className="text-left"
-                    >
-                      <TemplateCardArt template={t} heightClass="h-44" />
-                      <span className="font-display mt-3.5 block text-lg group-hover:text-[var(--is-color-terracotta-600)]">
-                        {t.name}
-                      </span>
-                      <span className="mt-1 block text-xs leading-relaxed text-[var(--is-color-ink-600)]">
-                        {t.description}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const preset =
-                          STUDIO_PRESETS.find((p) => p.category === category) ?? STUDIO_PRESETS[0]!;
-                        setContent(preset.build(emptyContent(category, t.id)));
-                      }}
-                      className="mt-3 inline-flex items-center justify-center rounded-[8px] border border-[var(--is-color-maroon-800)]/25 bg-[var(--is-color-paper-50)] px-3 py-1.5 text-xs font-medium text-[var(--is-color-maroon-800)] transition-colors hover:bg-[var(--is-color-paper-100)]"
-                    >
-                      ⚡ Quick-start with sample details
-                    </button>
-                  </div>
+                    <TemplateCardArt template={t} heightClass="h-44" />
+                    <span className="font-display mt-3 block text-lg font-bold text-[var(--is-color-ink-950)] group-hover:text-[var(--is-color-terracotta-600)]">
+                      {t.name}
+                    </span>
+                    <span className="mt-1 block text-xs leading-relaxed text-[var(--is-color-ink-600)]">
+                      {t.description}
+                    </span>
+                  </button>
                 ))}
             </div>
           </div>
@@ -483,11 +452,11 @@ function EditorInner() {
 
   return (
     <div>
-      <div className="sticky top-0 z-40 border-b border-[var(--is-color-ink-800)]/10 bg-[var(--is-color-paper-50)]/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4">
-          <span className="font-display text-lg">Studio</span>
+      <div className="sticky top-0 z-40 border-b border-[var(--is-color-paper-200)] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+          <span className="font-display text-lg font-bold text-[var(--is-color-ink-950)]">Card Studio</span>
           <div className="flex items-center gap-2 text-sm">
-            <span aria-live="polite" className="hidden text-xs text-[var(--is-color-ink-600)] sm:inline">
+            <span aria-live="polite" className="hidden text-xs font-medium text-[var(--is-color-ink-600)] sm:inline">
               {saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved" : saveState === "error" ? "Save failed" : ""}
             </span>
             <button
@@ -496,7 +465,7 @@ function EditorInner() {
               disabled={past.current.length === 0}
               title="Undo (Ctrl+Z)"
               aria-label="Undo"
-              className="min-h-9 rounded-[8px] border border-[var(--is-color-ink-800)]/25 px-2.5 font-medium hover:bg-[var(--is-color-paper-200)] disabled:opacity-40"
+              className="min-h-9 rounded-[8px] border border-[var(--is-color-paper-300)] px-2.5 font-medium hover:bg-[var(--is-color-paper-100)] disabled:opacity-40"
             >
               ↶
             </button>
@@ -506,21 +475,21 @@ function EditorInner() {
               disabled={future.current.length === 0}
               title="Redo (Ctrl+Shift+Z)"
               aria-label="Redo"
-              className="min-h-9 rounded-[8px] border border-[var(--is-color-ink-800)]/25 px-2.5 font-medium hover:bg-[var(--is-color-paper-200)] disabled:opacity-40"
+              className="min-h-9 rounded-[8px] border border-[var(--is-color-paper-300)] px-2.5 font-medium hover:bg-[var(--is-color-paper-100)] disabled:opacity-40"
             >
               ↷
             </button>
-            <button type="button" onClick={saveCloud} className="rounded-[8px] border border-[var(--is-color-ink-800)]/25 px-3 py-1.5 font-medium hover:bg-[var(--is-color-paper-200)]">
+            <button type="button" onClick={saveCloud} className="rounded-[8px] border border-[var(--is-color-paper-300)] px-3 py-1.5 font-semibold hover:bg-[var(--is-color-paper-100)]">
               Save
             </button>
-            <button type="button" onClick={runHealth} className="rounded-[8px] border border-[var(--is-color-ink-800)]/25 px-3 py-1.5 font-medium hover:bg-[var(--is-color-paper-200)]">
+            <button type="button" onClick={runHealth} className="rounded-[8px] border border-[var(--is-color-paper-300)] px-3 py-1.5 font-semibold hover:bg-[var(--is-color-paper-100)]">
               Health check
             </button>
             <button
               type="button"
               onClick={publish}
               disabled={publishing}
-              className="rounded-[8px] bg-[var(--is-color-terracotta-600)] px-4 py-1.5 font-medium text-[var(--is-color-paper-50)] hover:bg-[var(--is-color-terracotta-500)] disabled:opacity-50"
+              className="rounded-[8px] bg-[var(--is-color-terracotta-600)] px-4 py-1.5 font-semibold text-white hover:bg-[var(--is-color-terracotta-500)] disabled:opacity-50"
             >
               {publishing ? "…" : "Publish"}
             </button>
@@ -531,7 +500,7 @@ function EditorInner() {
       {conflictDraft && (
         <div
           role="alert"
-          className="mx-auto mt-4 flex max-w-7xl flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--is-color-semantic-warning)]/40 bg-[#f7edd6] px-4 py-3 text-sm"
+          className="mx-auto mt-4 flex max-w-[1440px] flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--is-color-semantic-warning)]/40 bg-[#fef3c7] px-4 py-3 text-sm"
         >
           <span>
             You have unsaved local edits in this browser that differ from the saved cloud version.
@@ -544,7 +513,7 @@ function EditorInner() {
                 setConflictDraft(null);
                 resetHistory();
               }}
-              className="rounded-[8px] bg-[var(--is-color-maroon-800)] px-3 py-1.5 text-xs font-medium text-white"
+              className="rounded-[8px] bg-[var(--is-color-terracotta-600)] px-3 py-1.5 text-xs font-semibold text-white"
             >
               Keep local edits
             </button>
@@ -559,7 +528,7 @@ function EditorInner() {
                 setConflictDraft(null);
                 resetHistory();
               }}
-              className="rounded-[8px] border border-[var(--is-color-ink-800)]/25 bg-white px-3 py-1.5 text-xs font-medium"
+              className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-white px-3 py-1.5 text-xs font-semibold"
             >
               Use cloud version
             </button>
@@ -567,55 +536,25 @@ function EditorInner() {
         </div>
       )}
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[1fr_400px]">
+      <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_480px]">
         <div>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--is-color-gold-500)]/45 bg-[var(--is-color-paper-100)] px-3.5 py-2.5">
-            <div className="text-xs text-[var(--is-color-ink-800)]">
-              <strong className="text-[var(--is-color-maroon-800)]">Smart Assist:</strong>{" "}
-              <span className="text-[var(--is-color-ink-700)]">
-                Skip manual typing — fill bilingual details in one tap.
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const preset =
-                    STUDIO_PRESETS.find((p) => p.category === content.category) ?? STUDIO_PRESETS[0]!;
-                  update(preset.build(content));
-                }}
-                className="rounded-full border border-[var(--is-color-maroon-800)]/30 bg-[var(--is-color-paper-0)] px-3 py-1 text-xs font-medium text-[var(--is-color-maroon-800)] transition-colors hover:bg-[var(--is-color-maroon-800)] hover:text-[var(--is-color-paper-50)]"
-              >
-                ⚡ Auto-fill sample
-              </button>
-              <button
-                type="button"
-                onClick={() => update(smartCompleteMissing(content))}
-                className="rounded-full border border-[var(--is-color-ink-800)]/20 bg-[var(--is-color-paper-0)] px-3 py-1 text-xs font-medium text-[var(--is-color-ink-800)] transition-colors hover:bg-[var(--is-color-paper-200)]"
-              >
-                ✨ Complete missing fields
-              </button>
-              <button
-                type="button"
-                onClick={() => setAssistOpen(true)}
-                className="rounded-full border border-[var(--is-color-terracotta-600)]/35 bg-[var(--is-color-paper-0)] px-3 py-1 text-xs font-medium text-[var(--is-color-terracotta-600)] transition-colors hover:bg-[var(--is-color-paper-200)]"
-              >
-                ✦ Cultural assist
-              </button>
-            </div>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--is-color-paper-200)] bg-white px-4 py-2.5 text-sm">
+            <p className="text-[var(--is-color-ink-700)]">
+              <strong className="text-[var(--is-color-ink-950)]">Tip:</strong> Click directly on text in the card preview to edit inline, or use the tabs below.
+            </p>
           </div>
 
-          <nav className="flex gap-1 overflow-x-auto" aria-label="Editor panels">
+          <nav className="flex gap-1.5 overflow-x-auto" aria-label="Editor panels">
             {PANELS.map((p) => (
               <button
                 key={p.id}
                 type="button"
                 onClick={() => setPanel(p.id)}
                 aria-current={panel === p.id}
-                className={`rounded-full px-4 py-1.5 text-sm whitespace-nowrap transition-colors ${
+                className={`rounded-full px-4 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors ${
                   panel === p.id
-                    ? "bg-[var(--is-color-ink-900)] text-[var(--is-color-paper-50)]"
-                    : "border border-[var(--is-color-ink-800)]/20 hover:bg-[var(--is-color-paper-200)]"
+                    ? "bg-[var(--is-color-terracotta-600)] text-white"
+                    : "border border-[var(--is-color-paper-300)] bg-white text-[var(--is-color-ink-800)] hover:bg-[var(--is-color-paper-100)]"
                 }`}
               >
                 {p.label}
@@ -623,7 +562,7 @@ function EditorInner() {
             ))}
           </nav>
 
-          <div className="mt-6 space-y-6" data-panel={panel}>
+          <div className="mt-5 space-y-5" data-panel={panel}>
             {panel === "details" && <DetailsPanel content={content} update={update} />}
             {panel === "schedule" && <SchedulePanel content={content} update={update} />}
             {panel === "venues" && <VenuesPanel content={content} update={update} />}
@@ -640,70 +579,79 @@ function EditorInner() {
         </div>
 
         <aside className="lg:sticky lg:top-20 lg:h-fit">
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex gap-1 rounded-full border border-[var(--is-color-ink-800)]/20 p-0.5" role="group" aria-label="Preview device">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex gap-1 rounded-full border border-[var(--is-color-paper-300)] bg-white p-0.5" role="group" aria-label="Preview device">
               {(["mobile", "desktop"] as const).map((d) => (
                 <button
                   key={d}
                   type="button"
                   onClick={() => setDevice(d)}
                   aria-pressed={device === d}
-                  className={`rounded-full px-3 py-1 text-xs ${device === d ? "bg-[var(--is-color-ink-900)] text-[var(--is-color-paper-50)]" : ""}`}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${device === d ? "bg-[var(--is-color-terracotta-600)] text-white" : "text-[var(--is-color-ink-700)]"}`}
                 >
                   {d}
                 </button>
               ))}
             </div>
-            <div className="flex gap-1 rounded-full border border-[var(--is-color-ink-800)]/20 p-0.5" role="group" aria-label="Preview language">
-              {(["en", "ta"] as const).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  onClick={() => setLang(l)}
-                  aria-pressed={lang === l}
-                  className={`rounded-full px-3 py-1 text-xs ${lang === l ? "bg-[var(--is-color-ink-900)] text-[var(--is-color-paper-50)]" : ""}`}
-                >
-                  {l === "en" ? "English" : "தமிழ்"}
-                </button>
-              ))}
-            </div>
+            {content.languages.length > 1 && (
+              <div className="flex gap-1 rounded-full border border-[var(--is-color-paper-300)] bg-white p-0.5" role="group" aria-label="Preview language">
+                {(["en", "ta"] as const).map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    onClick={() => setLang(l)}
+                    aria-pressed={lang === l}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${lang === l ? "bg-[var(--is-color-ink-950)] text-white" : "text-[var(--is-color-ink-700)]"}`}
+                  >
+                    {l === "en" ? "English" : "தமிழ்"}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-          <GuestPreview content={content} template={template} device={device} language={lang} />
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
+          <GuestPreview
+            content={content}
+            template={template}
+            device={device}
+            language={content.languages.includes("ta") && !content.languages.includes("en") ? "ta" : lang}
+            editable
+            onEditContent={update}
+          />
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
             <button
               type="button"
               onClick={() => {
                 const pal =
                   template?.palettes.find((p) => p.id === content.appearance.paletteId) ??
-                  template?.palettes[0] ?? { bg: "#fdfbf6", fg: "#1f1a14", accent: "#5c1a20" };
-                void exportInvitationImage(content, pal, "png");
+                  template?.palettes[0] ?? { bg: "#ffffff", fg: "#0f172a", accent: "#4f46e5" };
+                void exportInvitationImage(content, pal, "png", lang);
               }}
-              className="rounded-[8px] border border-[var(--is-color-ink-800)]/20 bg-white px-3 py-1 text-xs font-medium hover:bg-[var(--is-color-paper-100)]"
+              className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)]"
             >
-              Export PNG
+              Download PNG (Free)
             </button>
             <button
               type="button"
               onClick={() => {
                 const pal =
                   template?.palettes.find((p) => p.id === content.appearance.paletteId) ??
-                  template?.palettes[0] ?? { bg: "#fdfbf6", fg: "#1f1a14", accent: "#5c1a20" };
-                void exportInvitationImage(content, pal, "jpeg");
+                  template?.palettes[0] ?? { bg: "#ffffff", fg: "#0f172a", accent: "#4f46e5" };
+                void exportInvitationImage(content, pal, "jpeg", lang);
               }}
-              className="rounded-[8px] border border-[var(--is-color-ink-800)]/20 bg-white px-3 py-1 text-xs font-medium hover:bg-[var(--is-color-paper-100)]"
+              className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)]"
             >
-              Export JPG
+              Download JPG (Free)
             </button>
             <button
               type="button"
               onClick={() => printInvitationPdf()}
-              className="rounded-[8px] border border-[var(--is-color-ink-800)]/20 bg-white px-3 py-1 text-xs font-medium hover:bg-[var(--is-color-paper-100)]"
+              className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)]"
             >
               Print / PDF
             </button>
           </div>
           <p className="mt-2 text-center text-xs text-[var(--is-color-ink-600)]">
-            This is what your guests will see. Updates appear as you type.
+            Download static image free anytime, or click Publish for a live RSVP link.
           </p>
         </aside>
       </div>
@@ -716,13 +664,6 @@ function EditorInner() {
       )}
 
       {showHealth && health && <HealthPanel report={health} onFix={focusField} onClose={() => setShowHealth(false)} />}
-      {assistOpen && (
-        <CulturalAssistModal
-          content={content}
-          onApply={(patch) => update(patch)}
-          onClose={() => setAssistOpen(false)}
-        />
-      )}
       {switchOpen && (
         <SwitchModal
           content={content}

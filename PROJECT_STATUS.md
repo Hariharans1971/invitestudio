@@ -314,3 +314,26 @@ half-finished migration in the working tree:
 | Playwright E2E (`--project=mobile`: `landing`) | **2/2 executed passed** (1 desktop-only skipped) |
 | Vercel Production Deploy (`invitestudio-api` + `invitestudio-web`, 2026-12-18) | **READY** (`https://invitestudio-api.vercel.app` & `https://invitestudio-web.vercel.app`, `/api/health` 200, `/` 200) |
 | Live Vercel Production Razorpay TEST E2E (Chromium) | **PASS** (Netbanking → Success → `PublishSuccessCard` → PDF `TI-9169874C` (`%PDF-1.3`, 17,329 bytes) → live `https://invitestudio-web.vercel.app/i/yLbwokp9gkAoJvrr` guest page) |
+
+## Canva-Style Redesign, Multi-Color Templates & Public Studio (`feat/modern-canva-studio`) — 2026-12-18
+
+- **Coolors High-Contrast Redesign (`packages/tokens`, `packages/ui`, `apps/web`)**:
+  - Replaced cream/terracotta palette and `Fraunces` italic headings with high-contrast Slate/White/Midnight Navy/Electric Indigo (`#f8fafc`, `#ffffff`, `#0f172a`, `#4f46e5`) and unified `Plus Jakarta Sans` + `Inter` + `Noto Sans Tamil` typography.
+  - Replaced blocking `"Door intro"` modal & replay buttons with scroll-scrubbed twin studio doors (`ScrollCinema`), removed rangoli/temple/flower imagery, sparkle symbols (`✦`, `✨`), numbered prefixes (`01 /`), middle-dot copy separators (`·` -> `-`), dummy `"Karthik & Priya"` defaults, and `"Auto-fill"` buttons.
+  - Split duplicate header CTAs into distinct **`Sign in`** (`/auth`) vs **`Design free`** (`/studio`), widened marketing/dashboard containers (`max-w-[1360px]`–`1600px`), and replaced empty-state blanks with quick-start templates.
+- **Public Free Studio & Canva-Beating Differentiation (`/studio`, `/create`, `CompetitorComparison.tsx`)**:
+  - Launched public `/studio` (no sign-in required) with direct click-to-edit on the card preview (`GreetingCard` `editable`), free PNG/JPG/Print-PDF downloads, 1-click WhatsApp invite copy, and seamless ₹99 live-link upgrade handoff via `localStorage`.
+- **Multi-Color Templates & Compact Pocket Cards (`templates_registry.py`, `expanded.py`, `GreetingCard.tsx`, `GuestInvitationClient.tsx`, `InvitationEnvelope.tsx`, `LiveCountdown.tsx`)**:
+  - Expanded all 83 templates to 6 vivid WCAG AA palettes per template (Royal Sapphire & Gold, Emerald & Mint, Blush Rose & Berry, Lavender & Plum, Sunset Coral, Ocean Teal, Electric Violet, Sage Botanical, Crisp White).
+  - Made `GreetingCard` compact (`max-w-[390px]`), replaced square countdown boxes with a single-line pill strip, replaced monochrome brown guest backgrounds with a gallery studio backdrop + crisp white control pills, moved Maps & Calendar `.ics`/Google sync cleanly below the card, and upgraded `InvitationEnvelope` to a fanned card-stack unfold reveal.
+
+### Verified test results (2026-12-18, post-final-edit on `feat/modern-canva-studio`)
+
+| Suite | Result |
+|---|---|
+| `invitation-core` Vitest | **29/29 passed** (`pnpm --filter @invitestudio/invitation-core test`) |
+| API Pytest | **64/64 passed** (`cd apps/api; uv run pytest -q`) |
+| TypeScript (`web` + `design-system`) | **PASS** (`tsc --noEmit --typeRoots ./node_modules/@types,../../node_modules/@types` exit 0) |
+| Production builds (`web` + `design-system`) | **PASS** (`next build` with `INVITESTUDIO_BUILD_DIR=.next-verify`: 37 routes on `web`, 11 routes on `design-system`) |
+| Playwright E2E (`--project=desktop`, post-final-edit) | **38/38 executed passed** (1 mobile-only skipped; covers `a11y`, `atelier`, `auth`, `journey`, `landing`, `responsive-security` 320–1920px, `visual`) |
+| Playwright E2E (`--project=mobile`, post-final-edit) | **3/3 executed passed** (4 desktop-only skipped) |

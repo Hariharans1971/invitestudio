@@ -6,11 +6,11 @@
 @source "../**/*.{ts,tsx}";
 @source "../../../packages/ui/src/**/*.{ts,tsx}";
 
-/* App-level composition. Direction: Kolam & Ink — paper, ink, terracotta. */
+/* App-level composition. Coolors high-contrast palette: crisp slate, white, deep navy & electric indigo. */
 
 :root {
-  /* next/font exposes --font-fraunces / --font-inter / --font-noto-tamil on <html> */
-  --font-display: var(--font-fraunces), "Noto Serif Tamil", Georgia, serif;
+  /* next/font exposes --font-jakarta / --font-inter / --font-noto-tamil on <html> */
+  --font-display: var(--font-jakarta), "Noto Sans Tamil", system-ui, sans-serif;
   --font-sans: var(--font-inter), "Noto Sans Tamil", system-ui, sans-serif;
 }
 
@@ -51,15 +51,15 @@ body {
   hyphens: auto;
 }
 
-/* Kolam-inspired dot grid used sparingly as texture (marketing only) */
+/* Subtle studio dot grid used sparingly */
 .kolam-dots {
-  background-image: radial-gradient(circle, rgba(31, 26, 20, 0.14) 1px, transparent 1.5px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(circle, rgba(15, 23, 42, 0.08) 1px, transparent 1.5px);
+  background-size: 24px 24px;
 }
 
 /* Hairline rule used across sections */
 .rule {
-  border-top: 1px solid rgba(31, 26, 20, 0.12);
+  border-top: 1px solid rgba(15, 23, 42, 0.1);
 }
 
 /* Scroll-reveal: visible by default (no-JS, contrast & reduced-motion safe) */

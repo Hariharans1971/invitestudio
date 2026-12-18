@@ -1,40 +1,39 @@
 import Link from "next/link";
 import { AnimatedHeader } from "@/components/marketing/AnimatedHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
-import { GetStartedLink } from "@/components/marketing/GetStartedLink";
 import { CompetitorComparison } from "@/components/marketing/CompetitorComparison";
 import { Reveal } from "@/components/Reveal";
 
 const PILLARS = [
   {
-    eyebrow: "01 · Tamil & English first",
-    title: "Bilingual by design, never bolted on",
-    body: "Every ceremony name, family blessing and venue line carries Tamil and English side by side. Fonts are loaded cleanly with automatic overflow measurement so long Tamil compound words wrap gracefully on 320px phones.",
+    tag: "Canva-style canvas",
+    title: "Click directly on the card to edit",
+    body: "Click any headline, subtitle, date, or venue right on the invitation preview to customize it immediately — with clean placeholders instead of annoying sample text to delete.",
   },
   {
-    eyebrow: "02 · Invitation Health Check",
-    title: "Catch missing details before guests do",
-    body: "Deterministic checks flag missing muhurtham dates, overlapping ceremonies, incomplete venue addresses, broken map links, low colour contrast and Tamil text overflow — and jump straight to the exact field to fix it.",
+    tag: "Free downloads",
+    title: "Export PNG, JPG & PDF with zero paywall",
+    body: "Download crisp, ready-to-share card images for WhatsApp or print completely free without creating an account.",
   },
   {
-    eyebrow: "03 · Smart Template Switching",
-    title: "Change the look without losing a word",
-    body: "Your names, family lines, ceremonies, venues and photos live in a structured document separate from the visual card. Switch templates anytime within your occasion without re-entering anything.",
+    tag: "Flexible language",
+    title: "English, Tamil, or bilingual when you want it",
+    body: "Use a single clean language on your card by default, or turn on bilingual Tamil + English whenever your family needs both.",
   },
   {
-    eyebrow: "04 · Family RSVP",
-    title: "One reply for the whole household",
-    body: "Guests never download an app or create an account. One family representative enters total guests and per-ceremony headcounts (Muhurtham, Reception, Grihapravesam), then receives a private edit link if plans change.",
+    tag: "Pre-publish check",
+    title: "Catch missing venues and dates automatically",
+    body: "Deterministic checks flag missing event dates, overlapping times, missing addresses, broken map links, and low contrast before you share.",
   },
   {
-    eyebrow: "05 · One living link",
-    title: "Update times or venues after publishing",
-    body: "If the mandapam hall shifts or the reception moves an hour later, edit once in your host workspace. The shared invitation URL never changes and every guest sees the latest details immediately.",
+    tag: "One living link",
+    title: "Edit venues or times after sharing",
+    body: "If the hall or schedule changes later, update once in your dashboard. The shared URL never changes and every guest sees the latest info.",
   },
   {
-    eyebrow: "06 · Privacy & light guest pages",
-    title: "Fast on 4G, respectful of elders",
-    body: "Guest pages avoid heavy 3D bundles, offer a one-tap Simple Text mode, honour reduced-motion preferences, and never expose pending-guest lists or other families' responses.",
+    tag: "Family RSVP",
+    title: "One reply per household, zero guest logins",
+    body: "Guests tap your link in any browser, submit family headcounts and meal notes in seconds, and receive a private edit link plus gate QR pass.",
   },
 ] as const;
 
@@ -42,38 +41,38 @@ export default function FeaturesPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <AnimatedHeader />
-      <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-5 py-14 sm:py-20">
+      <main id="main-content" className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-10 sm:px-6 lg:px-8">
         <p className="eyebrow">Platform capabilities</p>
-        <h1 className="font-display mt-3 text-4xl tracking-tight sm:text-5xl">
-          Thoughtfully built for Indian celebrations.
+        <h1 className="font-display mt-2 text-4xl font-bold tracking-tight text-[var(--is-color-ink-950)] sm:text-5xl">
+          Creative control meets live event tracking.
         </h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--is-color-ink-700)]">
-          From multi-ceremony Tamil weddings to intimate housewarmings, InviteStudio keeps your
-          storytelling personal and your guest counts effortless.
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--is-color-ink-700)]">
+          Design freely and download static images like Canva, or publish an interactive link with
+          RSVP headcounts, Google Maps pins, and calendar sync for ₹99.
         </p>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2">
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {PILLARS.map((p, idx) => (
-            <Reveal key={p.eyebrow} delay={idx * 35}>
-              <article className="h-full rounded-[16px] border border-[var(--is-color-ink-800)]/12 bg-[var(--is-color-paper-0)] p-6 shadow-[0_6px_20px_rgba(20,16,12,0.04)]">
-                <p className="eyebrow">{p.eyebrow}</p>
-                <h2 className="font-display mt-2 text-2xl text-[var(--is-color-ink-950)]">{p.title}</h2>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--is-color-ink-700)]">{p.body}</p>
+            <Reveal key={p.tag} delay={idx * 30}>
+              <article className="h-full rounded-[16px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-0)] p-6 shadow-sm">
+                <p className="eyebrow">{p.tag}</p>
+                <h2 className="font-display mt-2 text-xl font-bold text-[var(--is-color-ink-950)]">{p.title}</h2>
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--is-color-ink-700)]">{p.body}</p>
               </article>
             </Reveal>
           ))}
         </div>
 
-        <div className="mt-14">
+        <div className="mt-10">
           <CompetitorComparison />
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
-          <GetStartedLink className="atelier-button">
-            Get started <span aria-hidden="true">↗</span>
-          </GetStartedLink>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <Link href="/studio" className="atelier-button">
+            Open free studio →
+          </Link>
           <Link href="/showcase" className="atelier-link">
-            Explore design showcase →
+            Browse templates
           </Link>
         </div>
       </main>

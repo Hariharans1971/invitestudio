@@ -54,62 +54,37 @@ export function LiveCountdown({
 
   if (parts.past) {
     return (
-      <div className="mt-6 flex justify-center">
+      <div className="mt-4 flex justify-center">
         <p
-          className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium"
+          className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold"
           style={{ borderColor: `${accent}55`, color: accent }}
         >
-          <span aria-hidden="true">✦</span>
           <span>{language === "ta" ? "விழா நன்னாள்!" : "The celebration is here!"}</span>
         </p>
       </div>
     );
   }
 
-  const units = [
-    { value: parts.days, label: language === "ta" ? "நாட்கள்" : "Days" },
-    { value: parts.hours, label: language === "ta" ? "மணி" : "Hrs" },
-    { value: parts.mins, label: language === "ta" ? "நிமிடம்" : "Min" },
-    { value: parts.secs, label: language === "ta" ? "விநாடி" : "Sec" },
-  ];
-
   return (
     <div
-      className={compact ? "mt-5" : "mt-7"}
-      aria-label={`${parts.days} days, ${parts.hours} hours, ${parts.mins} minutes until ceremony`}
+      className={compact ? "mt-3 flex justify-center" : "mt-4 flex justify-center"}
+      aria-label={`${parts.days} days, ${parts.hours} hours, ${parts.mins} minutes until event`}
     >
-      <p
-        className="mb-2.5 text-center text-[0.6rem] font-semibold tracking-[0.22em] uppercase opacity-80"
-        style={{ color: accent }}
+      <div
+        className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold tabular-nums"
+        style={{
+          borderColor: `${accent}45`,
+          background: `${fg}08`,
+          color: fg,
+        }}
       >
-        {language === "ta" ? "சுப முகூர்த்தத்திற்கு இன்னும்" : "Counting down to the muhurtham"}
-      </p>
-      <div className="mx-auto grid max-w-xs grid-cols-4 gap-2">
-        {units.map((u) => (
-          <div
-            key={u.label}
-            className="flex flex-col items-center rounded-[10px] border px-2 py-2 text-center"
-            style={{
-              borderColor: `${accent}40`,
-              background: `${fg}08`,
-            }}
-          >
-            <span
-              className="font-display text-xl leading-none tabular-nums sm:text-2xl"
-              style={{ color: accent }}
-            >
-              {String(u.value).padStart(2, "0")}
-            </span>
-            <span
-              className={`mt-1 text-[0.56rem] tracking-[0.12em] uppercase opacity-75 ${
-                language === "ta" ? "font-tamil tracking-normal" : ""
-              }`}
-              style={{ color: fg }}
-            >
-              {u.label}
-            </span>
-          </div>
-        ))}
+        <span style={{ color: accent }}>
+          {language === "ta" ? "இன்னும்" : "Starts in"}
+        </span>
+        <span>
+          {String(parts.days).padStart(2, "0")}d - {String(parts.hours).padStart(2, "0")}h -{" "}
+          {String(parts.mins).padStart(2, "0")}m - {String(parts.secs).padStart(2, "0")}s
+        </span>
       </div>
     </div>
   );

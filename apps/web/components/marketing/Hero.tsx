@@ -5,9 +5,6 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useReducedMotion } from "motion/react";
 import { Envelope3D } from "@/components/Envelope3D";
-import { Kolam } from "./Kolam";
-import { FloatingPetals } from "@/components/card/CardAtmosphere";
-import { GetStartedLink } from "./GetStartedLink";
 
 const Hero3D = dynamic(() => import("./Hero3D").then((m) => m.Hero3D), {
   ssr: false,
@@ -28,9 +25,11 @@ class SceneBoundary extends Component<
 }
 
 const HERO_ENVELOPE_THEMES = [
-  { id: "maroon", label: "Maroon Silk", back: "#52161b", pocket: "#752028" },
-  { id: "emerald", label: "Royal Emerald", back: "#13312a", pocket: "#1b453b" },
-  { id: "ink", label: "Midnight Brass", back: "#1c1917", pocket: "#2b2521" },
+  { id: "sapphire", label: "Royal Sapphire", back: "#1e3a8a", pocket: "#1d4ed8" },
+  { id: "emerald", label: "Forest Emerald", back: "#064e3b", pocket: "#047857" },
+  { id: "berry", label: "Rose Berry", back: "#881337", pocket: "#be123c" },
+  { id: "violet", label: "Electric Violet", back: "#4c1d95", pocket: "#6d28d9" },
+  { id: "teal", label: "Ocean Teal", back: "#0f766e", pocket: "#0d9488" },
 ] as const;
 
 export function Hero() {
@@ -65,47 +64,39 @@ export function Hero() {
 
   return (
     <section
-      className="relative overflow-hidden bg-[var(--is-color-paper-50)]"
-      aria-label="An invitation worth opening"
+      className="relative overflow-hidden bg-[var(--is-color-paper-0)]"
+      aria-label="Interactive invitation studio"
     >
       <div className="atelier-hero">
         <div className="atelier-hero-copy">
-          <p className="eyebrow">Made for togetherness · தமிழ் &amp; English</p>
+          <p className="eyebrow">Design free - Download image or publish live link</p>
           <h1>
-            A little paper.
-            <br />A lifetime of
-            <br />
-            <em>meaning.</em>
+            Design invitations like Canva. Share a living link.
           </h1>
           <p className="hero-description">
-            The warmth of a handwritten invitation. The ease of one living link. Bring your people
-            together, beautifully.
+            Click directly on any template to edit names, dates, and venues, and download PNG or PDF
+            cards for free. Ready for RSVPs? Publish a permanent link with instant family headcounts,
+            Google Maps, and live updates for ₹99.
           </p>
           <div className="hero-actions">
-            <GetStartedLink className="atelier-button is-foil-shine relative overflow-hidden">
-              Get started <span aria-hidden="true">↗</span>
-            </GetStartedLink>
+            <Link href="/studio" className="atelier-button">
+              Design in free studio →
+            </Link>
             <Link className="atelier-link" href="/showcase">
-              Explore design showcase <span aria-hidden="true">→</span>
+              Explore templates
             </Link>
           </div>
           <div className="hero-meta">
-            <span>Free to create &amp; preview</span>
-            <span aria-hidden="true">·</span>
-            <span>₹99 one-time publish</span>
-            <span aria-hidden="true">·</span>
-            <span>Test mode</span>
+            <span>No login needed to edit &amp; download</span>
+            <span aria-hidden="true">-</span>
+            <span>₹99 one-time interactive link</span>
+            <span aria-hidden="true">-</span>
+            <span>Test mode checkout</span>
           </div>
         </div>
 
         <div className="atelier-hero-art">
-          <FloatingPetals
-            color="var(--is-color-gold-500)"
-            secondary="var(--is-color-terracotta-400)"
-            density="subtle"
-          />
-          <Kolam className="hero-kolam is-kolam-ambient" />
-          <p className="edition-label">THE TOGETHER COLLECTION / 01</p>
+          <p className="edition-label">Interactive card preview</p>
           <div className={`invitation-stage ${open ? "is-open" : ""}`}>
             {capable ? (
               <SceneBoundary fallback={fallback}>
@@ -128,9 +119,12 @@ export function Hero() {
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
             >
-              {open ? "↶ Fold & return" : "Break the seal · Open invitation"}
+              {open ? "Close envelope" : "Open sample invitation"}
             </button>
-            <div className="flex items-center gap-1.5 rounded-full border border-[var(--atelier-rule)] bg-[var(--is-color-paper-0)] px-2 py-1" aria-label="Envelope finish">
+            <div
+              className="flex items-center gap-1.5 rounded-full border border-[var(--atelier-rule)] bg-[var(--is-color-paper-0)] px-2.5 py-1.5"
+              aria-label="Envelope finish"
+            >
               {HERO_ENVELOPE_THEMES.map((t, idx) => (
                 <button
                   key={t.id}
@@ -139,7 +133,9 @@ export function Hero() {
                   aria-label={`Try ${t.label} envelope`}
                   aria-pressed={idx === themeIdx}
                   className={`h-5 w-5 rounded-full border transition-transform ${
-                    idx === themeIdx ? "scale-110 border-[var(--is-color-ink-950)] ring-1 ring-[var(--is-color-gold-500)]" : "border-black/15"
+                    idx === themeIdx
+                      ? "scale-110 border-[var(--is-color-ink-950)] ring-2 ring-[var(--is-color-terracotta-600)]"
+                      : "border-black/20"
                   }`}
                   style={{ background: t.back }}
                 />
@@ -147,7 +143,7 @@ export function Hero() {
             </div>
           </div>
           <p className="hero-art-caption">
-            Karthik &amp; Priya <span lang="ta">· கார்த்திக் &amp; பிரியா</span>
+            Sample card - Maya &amp; Liam
           </p>
         </div>
       </div>

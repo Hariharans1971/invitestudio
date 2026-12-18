@@ -1,44 +1,38 @@
 import Link from "next/link";
 import { AnimatedHeader } from "@/components/marketing/AnimatedHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
-import { GetStartedLink } from "@/components/marketing/GetStartedLink";
 import { Reveal } from "@/components/Reveal";
 
 const sections = [
   {
-    step: "01",
-    title: "Choose your design",
-    body: "Pick from curated templates crafted for weddings, engagements, birthdays and housewarmings. Every design renders Tamil and English together — no broken glyphs, no overflow surprises.",
+    tag: "Pick a template",
+    title: "Choose a compact card design",
+    body: "Start with clean, fixed-proportion card templates for weddings, birthdays, engagements, housewarmings, and more — with zero clutter.",
   },
   {
-    step: "02",
-    title: "Fill in the details",
-    body: "A calm form studio: names, family lines, ceremonies with times and venues, up to three photographs. Watch the live mobile & desktop greeting card update as you type.",
+    tag: "Direct editing",
+    title: "Click on the card to edit",
+    body: "Click directly on the headline, subtitle, date, or venue right on the preview to customize your card without deleting pre-filled dummy text.",
   },
   {
-    step: "03",
-    title: "Switch designs freely",
-    body: "Changed your mind about the look? Switch templates without re-entering anything. Your content lives separately from the design.",
+    tag: "Free export",
+    title: "Download PNG, JPG, or PDF free",
+    body: "Just want an image to send on WhatsApp or print? Export high-resolution files right from the studio for free without signing up.",
   },
   {
-    step: "04",
-    title: "Run the health check",
-    body: "Missing muhurtham time? Venue without an address? Text overflowing in Tamil? The health check catches these before your guests do — and jumps straight to the fix.",
+    tag: "Switch styles",
+    title: "Change themes without re-typing",
+    body: "Swap color palettes or switch templates within your occasion anytime while keeping every detail intact.",
   },
   {
-    step: "05",
-    title: "Publish for ₹99",
-    body: "Pay once (test mode in this build). Your greeting card goes live at a private link. A test PDF invoice is generated automatically.",
+    tag: "Publish for ₹99",
+    title: "Unlock a living interactive link",
+    body: "Pay ₹99 once (test mode in this build) to publish a permanent link with an automated test PDF invoice and downloadable QR pass.",
   },
   {
-    step: "06",
-    title: "Share and relax",
-    body: "Send the link on WhatsApp. Guests break the seal in any browser — no app, no account — and RSVP for themselves or the whole family, ceremony by ceremony.",
-  },
-  {
-    step: "07",
-    title: "Update anytime",
-    body: "Venue moved? Time changed? Edit after publishing. The link stays the same, and your dashboard shows live headcounts ready for the caterer.",
+    tag: "Collect RSVPs",
+    title: "Track headcounts & update live",
+    body: "Guests RSVP without accounts, get Google Maps & calendar buttons, and see live updates whenever you edit timings or venues.",
   },
 ];
 
@@ -47,22 +41,22 @@ export default function HowItWorksPage() {
     <div className="min-h-screen flex flex-col">
       <AnimatedHeader />
 
-      <main id="main-content" className="mx-auto w-full max-w-4xl flex-1 px-5 py-14 sm:py-20">
+      <main id="main-content" className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-10 sm:px-6 lg:px-8">
         <p className="eyebrow">How InviteStudio works</p>
-        <h1 className="font-display mt-3 text-4xl tracking-tight sm:text-5xl">
-          From blank card to living link in minutes.
+        <h1 className="font-display mt-2 text-4xl font-bold tracking-tight text-[var(--is-color-ink-950)] sm:text-5xl">
+          From blank card to free download or living link in minutes.
         </h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--is-color-ink-700)]">
-          Thoughtfully structured for Indian celebrations — multi-ceremony schedules, bilingual
-          Tamil &amp; English cards, and family-level RSVPs.
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--is-color-ink-700)]">
+          Design freely like Canva and export images at no cost — or publish an interactive
+          invitation link with family RSVP tracking for ₹99.
         </p>
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2">
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {sections.map((s, idx) => (
-            <Reveal key={s.step} delay={idx * 40}>
-              <section className="h-full rounded-[16px] border border-[var(--is-color-ink-800)]/12 bg-[var(--is-color-paper-0)] p-6 shadow-[0_6px_22px_rgba(20,16,12,0.04)] transition-shadow hover:shadow-[0_12px_30px_rgba(20,16,12,0.08)]">
-                <p className="eyebrow">{s.step}</p>
-                <h2 className="font-display mt-2 text-xl text-[var(--is-color-ink-950)]">{s.title}</h2>
+            <Reveal key={s.tag} delay={idx * 30}>
+              <section className="h-full rounded-[16px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-0)] p-6 shadow-sm">
+                <p className="eyebrow">{s.tag}</p>
+                <h2 className="font-display mt-2 text-xl font-bold text-[var(--is-color-ink-950)]">{s.title}</h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-[var(--is-color-ink-700)]">{s.body}</p>
               </section>
             </Reveal>
@@ -71,40 +65,40 @@ export default function HowItWorksPage() {
 
         <section
           aria-label="Included deliverables"
-          className="mt-12 rounded-[18px] border border-[var(--is-color-gold-500)]/45 bg-[var(--is-color-paper-100)] p-6 sm:p-8"
+          className="mt-10 rounded-[18px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-100)] p-6 sm:p-8"
         >
-          <p className="eyebrow">Delivered instantly on test payment</p>
-          <h2 className="font-display mt-1.5 text-2xl text-[var(--is-color-ink-950)]">
+          <p className="eyebrow">Delivered instantly on ₹99 test payment</p>
+          <h2 className="font-display mt-1.5 text-2xl font-bold text-[var(--is-color-ink-950)]">
             What you receive right after checkout
           </h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-[12px] border border-[var(--atelier-rule)] bg-[var(--is-color-paper-0)] p-4">
-              <p className="text-xs font-semibold text-[var(--is-color-maroon-800)]">01 · Living URL</p>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--is-color-ink-700)]">
+            <div className="rounded-[12px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-0)] p-5">
+              <p className="text-sm font-bold text-[var(--is-color-terracotta-600)]">Living Invitation URL</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--is-color-ink-700)]">
                 A permanent <code className="rounded bg-[var(--is-color-paper-100)] px-1">/i/slug</code> invitation link with one-tap WhatsApp share.
               </p>
             </div>
-            <div className="rounded-[12px] border border-[var(--atelier-rule)] bg-[var(--is-color-paper-0)] p-4">
-              <p className="text-xs font-semibold text-[var(--is-color-maroon-800)]">02 · Test Invoice PDF</p>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--is-color-ink-700)]">
-                A bilingual ReportLab PDF receipt marked <span className="font-medium">TEST DOCUMENT</span> with order &amp; payment IDs.
+            <div className="rounded-[12px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-0)] p-5">
+              <p className="text-sm font-bold text-[var(--is-color-terracotta-600)]">Test Invoice PDF</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--is-color-ink-700)]">
+                A downloadable PDF receipt marked <span className="font-semibold">TEST DOCUMENT</span> with order and payment IDs.
               </p>
             </div>
-            <div className="rounded-[12px] border border-[var(--atelier-rule)] bg-[var(--is-color-paper-0)] p-4">
-              <p className="text-xs font-semibold text-[var(--is-color-maroon-800)]">03 · QR Gate Pass</p>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--is-color-ink-700)]">
-                Downloadable QR PNG for printed inserts plus live RSVP headcount &amp; CSV exports.
+            <div className="rounded-[12px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-0)] p-5">
+              <p className="text-sm font-bold text-[var(--is-color-terracotta-600)]">QR Pass &amp; RSVP Dashboard</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--is-color-ink-700)]">
+                Downloadable QR PNG for printed cards plus live headcounts and CSV guest exports.
               </p>
             </div>
           </div>
         </section>
 
-        <div className="mt-14 flex flex-wrap items-center justify-center gap-4">
-          <GetStartedLink className="atelier-button">
-            Get started — free <span aria-hidden="true">↗</span>
-          </GetStartedLink>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <Link href="/studio" className="atelier-button">
+            Open free studio →
+          </Link>
           <Link href="/showcase" className="atelier-link">
-            Explore design showcase →
+            Explore templates
           </Link>
         </div>
       </main>

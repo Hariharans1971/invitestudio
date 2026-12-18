@@ -81,7 +81,7 @@ function TemplateCard({
           <button
             type="button"
             onClick={() => onQuickPreview(template, activePalette)}
-            className="absolute top-2.5 right-2.5 z-20 rounded-full border border-[var(--is-color-ink-800)]/15 bg-[var(--is-color-paper-50)]/95 px-2.5 py-1 text-[0.68rem] font-medium text-[var(--is-color-ink-900)] shadow-sm backdrop-blur transition-transform hover:scale-105"
+            className="absolute top-2.5 right-2.5 z-20 rounded-full border border-[var(--is-color-ink-800)]/15 bg-[var(--is-color-paper-50)]/95 px-2.5 py-1 text-xs font-medium text-[var(--is-color-ink-900)] shadow-sm backdrop-blur transition-transform hover:scale-105"
             aria-label={`Interactive card preview for ${template.name}`}
           >
             Preview ↗
@@ -117,10 +117,10 @@ function TemplateCard({
               aria-label={`Preview ${pal.name} palette`}
             />
           ))}
-          <span className="ml-auto truncate text-[0.68rem] text-[var(--is-color-ink-600)]">{p.name}</span>
+          <span className="ml-auto truncate text-xs text-[var(--is-color-ink-600)]">{p.name}</span>
         </div>
 
-        <p className="mt-3 text-[0.68rem] font-semibold tracking-[0.16em] text-[var(--is-color-terracotta-600)] uppercase">
+        <p className="mt-3 text-xs font-semibold tracking-[0.12em] text-[var(--is-color-terracotta-600)] uppercase">
           {OCCASION_LABELS[template.category] ?? template.category}
           {template.format ? ` · ${template.format}` : ""}
         </p>

@@ -6,7 +6,6 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import { sanitizeRedirectPath } from "@/lib/auth-redirect";
 import { useAuth } from "@/providers/AuthProvider";
-import { CardCorners } from "@/components/card/CardOrnament";
 
 type AuthMode = "login" | "signup" | "forgot" | "reset";
 
@@ -100,8 +99,7 @@ function AuthInner() {
   return (
     <div className="flex min-h-screen items-center justify-center px-5 py-10">
       <div className="auth-paper relative w-full max-w-md">
-        <CardCorners layout="editorial" color="var(--is-color-gold-500)" />
-        <Link href="/" className="font-display text-2xl tracking-tight">
+        <Link href="/" className="font-display text-2xl font-bold tracking-tight">
           Invite<span className="text-[var(--is-color-terracotta-600)]">Studio</span>
         </Link>
 

@@ -5,20 +5,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useScroll, useSpring, useMotionValueEvent } from "motion/react";
 import { useAuth } from "@/providers/AuthProvider";
-import { GetStartedLink } from "./GetStartedLink";
 
 const PUBLIC_NAV = [
   ["/", "Home"],
+  ["/studio", "Free Studio"],
+  ["/showcase", "Templates"],
   ["/features", "Features"],
-  ["/showcase", "Design Showcase"],
-  ["/how-it-works", "How It Works"],
   ["/pricing", "Pricing"],
   ["/faq", "FAQ"],
-  ["/support", "Support"],
 ] as const;
 
 /**
- * Animated public marketing navigation: scroll-progress hairline + condensing header.
+ * Clean studio navigation: distinct Sign in vs Open Free Studio actions,
+ * scroll-progress hairline, zero duplicate auth links.
  */
 export function AnimatedHeader() {
   const pathname = usePathname();
@@ -29,18 +28,17 @@ export function AnimatedHeader() {
   const [menu, setMenu] = useState(false);
 
   useMotionValueEvent(scrollYProgress, "change", () => {
-    const y = window.scrollY;
-    setCondensed(y > 32);
+    setCondensed(window.scrollY > 32);
   });
 
   const isAuthenticated = status === "authenticated";
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b bg-[var(--is-color-paper-50)]/92 backdrop-blur transition-[height,border-color,box-shadow] duration-300 ${
+      className={`sticky top-0 z-40 border-b bg-[var(--is-color-paper-0)] transition-[height,border-color,box-shadow] duration-200 ${
         condensed
-          ? "h-13 border-[var(--is-color-ink-800)]/14 shadow-[0_4px_20px_rgba(20,16,12,0.06)]"
-          : "h-16 border-[var(--is-color-ink-800)]/8"
+          ? "h-14 border-[var(--is-color-paper-200)] shadow-sm"
+          : "h-16 border-[var(--is-color-paper-200)]"
       }`}
     >
       <a className="skip-link" href="#main-content">Skip to content</a>
@@ -49,67 +47,71 @@ export function AnimatedHeader() {
         style={{ scaleX: progress }}
         aria-hidden
       />
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-5">
-        <Link href="/" className="font-display shrink-0 text-xl tracking-tight">
+      <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="font-display shrink-0 text-xl font-bold tracking-tight text-[var(--is-color-ink-950)]">
           Invite<span className="text-[var(--is-color-terracotta-600)]">Studio</span>
         </Link>
-        <nav className="hidden items-center gap-5 text-sm text-[var(--is-color-ink-700)] lg:flex" aria-label="Main">
+
+        <nav className="hidden items-center gap-6 text-[15px] text-[var(--is-color-ink-700)] lg:flex" aria-label="Main">
           {PUBLIC_NAV.map(([href, label]) => (
             <Link
               key={href}
               href={href}
               aria-current={pathname === href ? "page" : undefined}
               className={`whitespace-nowrap transition-colors hover:text-[var(--is-color-ink-950)] ${
-                pathname === href ? "font-medium text-[var(--is-color-ink-950)]" : ""
+                pathname === href ? "font-semibold text-[var(--is-color-terracotta-600)]" : "font-medium"
               }`}
             >
               {label}
             </Link>
           ))}
         </nav>
-        <div className="flex shrink-0 items-center gap-3">
-          {pathname === "/" && (
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent("invitestudio:replay-entrance"))}
-              className="hidden rounded-full border border-[var(--is-color-maroon-800)]/25 px-3 py-1 text-xs font-medium text-[var(--is-color-maroon-800)] transition-colors hover:bg-[var(--is-color-paper-100)] xl:inline-flex"
-            >
-              ✦ Door intro
-            </button>
-          )}
+
+        <div className="flex shrink-0 items-center gap-2.5">
           <button
             type="button"
-            className="mobile-menu-toggle lg:hidden"
+            className="mobile-menu-toggle rounded-[8px] border border-[var(--is-color-paper-200)] lg:hidden"
             aria-expanded={menu}
             aria-controls="mobile-navigation"
             onClick={() => setMenu((v) => !v)}
           >
             Menu {menu ? "−" : "+"}
           </button>
+
           {isAuthenticated ? (
-            <Link
-              href="/dashboard"
-              className="hidden text-sm font-medium text-[var(--is-color-ink-800)] transition-colors hover:text-[var(--is-color-ink-950)] sm:block"
-            >
-              Dashboard
-            </Link>
+            <>
+              <Link
+                href="/dashboard"
+                className="hidden rounded-[8px] border border-[var(--is-color-paper-300)] px-3.5 py-2 text-sm font-semibold text-[var(--is-color-ink-900)] transition-colors hover:bg-[var(--is-color-paper-100)] sm:inline-flex"
+              >
+                Dashboard
+              </Link>
+              <Link
+                href="/create"
+                className="rounded-[8px] bg-[var(--is-color-terracotta-600)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--is-color-terracotta-500)]"
+              >
+                Create invite
+              </Link>
+            </>
           ) : (
-            <Link
-              href="/auth"
-              className="hidden text-sm text-[var(--is-color-ink-700)] transition-colors hover:text-[var(--is-color-ink-950)] sm:block"
-            >
-              Sign in
-            </Link>
+            <>
+              <Link
+                href="/auth"
+                className="hidden rounded-[8px] border border-[var(--is-color-paper-300)] px-3.5 py-2 text-sm font-semibold text-[var(--is-color-ink-900)] transition-colors hover:bg-[var(--is-color-paper-100)] sm:inline-flex"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/studio"
+                className="rounded-[8px] bg-[var(--is-color-terracotta-600)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--is-color-terracotta-500)]"
+              >
+                Design free
+              </Link>
+            </>
           )}
-          <GetStartedLink
-            authenticatedHref="/dashboard"
-            next="/dashboard"
-            className="rounded-[8px] bg-[var(--is-color-terracotta-600)] px-4 py-2 text-sm font-medium text-[var(--is-color-paper-50)] transition-colors hover:bg-[var(--is-color-terracotta-500)]"
-          >
-            {isAuthenticated ? "Open workspace" : "Get started"}
-          </GetStartedLink>
         </div>
       </div>
+
       {menu && (
         <nav
           id="mobile-navigation"

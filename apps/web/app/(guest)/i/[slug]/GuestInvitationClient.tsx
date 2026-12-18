@@ -7,6 +7,7 @@ import { api, type GuestInvitation } from "@/lib/api";
 import { GreetingCard, bestContrastOn } from "@/components/card/GreetingCard";
 import { InvitationEnvelope } from "@/components/card/InvitationEnvelope";
 import { LiveCountdown } from "@/components/card/LiveCountdown";
+import { CalendarActions } from "@/components/card/CalendarActions";
 
 /**
  * Guest invitation — lightweight, accessible, mobile-first (NFR-PERF-001).
@@ -160,55 +161,60 @@ export function GuestInvitationClient() {
   if (!data || !content) return null;
 
   const highContrast = textFirst || elderMode;
-  const bg = highContrast ? "#fdfbf6" : (palette?.bg ?? "#fdfbf6");
-  const fg = highContrast ? "#14100c" : (palette?.fg ?? "#1f1a14");
-  const accent = highContrast ? "#5c1a20" : (palette?.accent ?? "#b4451f");
-  const onAccent = highContrast ? "#fdfbf6" : bestContrastOn(accent, bg, fg);
-  const controlFg = pickTextColor(bg, fg, "#fdfbf6");
+  const bg = highContrast ? "#ffffff" : (palette?.bg ?? "#1e3a8a");
+  const fg = highContrast ? "#0f172a" : (palette?.fg ?? "#ffffff");
+  const accent = highContrast ? "#4f46e5" : (palette?.accent ?? "#fbbf24");
+  const onAccent = highContrast ? "#ffffff" : bestContrastOn(accent, bg, fg);
+  const controlBg = "#ffffff";
+  const controlFg = "#0f172a";
 
   const ceremonies = [...content.ceremonies].sort((a, b) =>
     `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`),
   );
   const bilingual = content.languages.length > 1;
   const outerBackdrop = highContrast
-    ? "#fdfbf6"
-    : `radial-gradient(circle at 50% 18%, color-mix(in srgb, ${bg} 86%, white) 0%, ${bg} 78%)`;
+    ? "#ffffff"
+    : "linear-gradient(155deg, #f8fafc 0%, #eef2ff 50%, #e2e8f0 100%)";
 
   const speechAvailable = typeof window !== "undefined" && "speechSynthesis" in window;
 
   return (
     <div
       className={`min-h-screen overflow-x-clip transition-colors duration-300 ${elderMode ? "text-lg leading-relaxed" : ""}`}
-      style={{ background: outerBackdrop, color: fg }}
+      style={{ background: outerBackdrop, color: controlFg }}
     >
-      {/* Guest controls */}
+      {/* Clean floating guest controls */}
       <div className="mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2 px-5 pt-5">
-        <div
-          className="flex gap-1 rounded-full border p-0.5 text-xs"
-          style={{ borderColor: `${controlFg}33`, background: `${bg}cc` }}
-        >
-          {bilingual &&
-            content.languages.map((l) => (
+        {bilingual ? (
+          <div
+            className="flex gap-1 rounded-full border border-slate-300 p-0.5 text-xs shadow-xs"
+            style={{ background: controlBg }}
+          >
+            {content.languages.map((l) => (
               <button
                 key={l}
                 type="button"
                 onClick={() => setLang(l)}
                 aria-pressed={lang === l}
-                className={`rounded-full px-3 py-1 transition-colors ${lang === l ? "font-medium" : "opacity-80"}`}
-                style={lang === l ? { background: accent, color: onAccent } : { color: controlFg }}
+                className={`rounded-full px-3 py-1 transition-colors ${lang === l ? "font-semibold" : ""}`}
+                style={lang === l ? { background: "#4f46e5", color: "#ffffff" } : { color: controlFg }}
               >
                 {l === "en" ? "English" : "தமிழ்"}
               </button>
             ))}
-        </div>
+          </div>
+        ) : (
+          <span className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+            Digital Invitation
+          </span>
+        )}
 
         <div className="flex flex-wrap items-center gap-2">
           {opened && !highContrast && (
             <button
               type="button"
               onClick={() => setOpened(false)}
-              className="rounded-full border px-3 py-1 text-xs opacity-85 transition-opacity hover:opacity-100"
-              style={{ borderColor: `${controlFg}33`, color: controlFg }}
+              className="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-900 shadow-xs hover:bg-slate-50"
             >
               Seal card
             </button>
@@ -221,8 +227,7 @@ export function GuestInvitationClient() {
               if (next) setOpened(true);
             }}
             aria-pressed={elderMode}
-            className="rounded-full border px-3 py-1 text-xs opacity-90 transition-opacity hover:opacity-100"
-            style={{ borderColor: `${controlFg}33`, color: controlFg }}
+            className="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-900 shadow-xs hover:bg-slate-50"
           >
             {elderMode ? "Standard view" : "Elder view"}
           </button>
@@ -230,8 +235,7 @@ export function GuestInvitationClient() {
             type="button"
             onClick={() => setTextFirst((v) => !v)}
             aria-pressed={textFirst}
-            className="rounded-full border px-3 py-1 text-xs opacity-90 transition-opacity hover:opacity-100"
-            style={{ borderColor: `${controlFg}33`, color: controlFg }}
+            className="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-900 shadow-xs hover:bg-slate-50"
           >
             {textFirst ? "Show design" : "Simple text"}
           </button>
@@ -240,8 +244,7 @@ export function GuestInvitationClient() {
               type="button"
               onClick={toggleVoicePlayback}
               aria-pressed={speaking}
-              className="rounded-full border px-3 py-1 text-xs opacity-90 transition-opacity hover:opacity-100"
-              style={{ borderColor: `${controlFg}33`, color: controlFg }}
+              className="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-900 shadow-xs hover:bg-slate-50"
             >
               {speaking ? "Stop audio" : "Listen"}
             </button>
@@ -260,7 +263,7 @@ export function GuestInvitationClient() {
           }}
         />
       ) : (
-        <main className={`mx-auto max-w-xl px-4 py-6 sm:px-5 sm:py-9 ${elderMode ? "space-y-6" : ""}`}>
+        <main className={`mx-auto max-w-md px-4 py-6 sm:px-5 sm:py-8 ${elderMode ? "space-y-6" : ""}`}>
           <GreetingCard
             content={content}
             template={template ?? null}
@@ -282,27 +285,72 @@ export function GuestInvitationClient() {
             }
           />
 
-          {/* Digital Guestbook / Wishes (Phase 21) */}
+          {/* Compact Guest Utility Bar below the card (Maps + Calendar Sync without stretching the card) */}
+          {ceremonies.length > 0 && !highContrast && (
+            <section
+              className="mx-auto mt-5 max-w-[390px] rounded-[14px] border border-slate-200 bg-white p-4 shadow-sm"
+              aria-label="Directions and calendar sync"
+            >
+              <p className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                Quick Actions - Maps &amp; Calendar
+              </p>
+              <div className="mt-2.5 space-y-2.5">
+                {ceremonies.slice(0, 2).map((cer) => {
+                  const venue = content.venues.find((v) => v.id === cer.venueId);
+                  const cerName = (lang === "ta" ? cer.name.ta || cer.name.en : cer.name.en || cer.name.ta) || "Event";
+                  const locationStr = venue
+                    ? `${lang === "ta" ? venue.name.ta || venue.name.en : venue.name.en || venue.name.ta}${venue.address ? `, ${venue.address}` : ""}`
+                    : "";
+                  const invTitle = (lang === "ta" ? content.names.ta || content.names.en : content.names.en || content.names.ta) || content.title || "Event";
+                  return (
+                    <div key={cer.id} className="rounded-[10px] border border-slate-200 bg-slate-50 px-3 py-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate text-xs font-semibold text-slate-900">{cerName}</span>
+                        {venue?.mapLink && (
+                          <a
+                            href={venue.mapLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="shrink-0 rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-semibold text-white hover:bg-indigo-700"
+                          >
+                            Open Map ↗
+                          </a>
+                        )}
+                      </div>
+                      <CalendarActions
+                        title={invTitle}
+                        ceremonyName={cerName}
+                        date={cer.date}
+                        startTime={cer.startTime}
+                        endTime={cer.endTime}
+                        endsNextDay={cer.endsNextDay}
+                        location={locationStr}
+                        accent="#4f46e5"
+                        fg="#0f172a"
+                        language={lang}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Digital Guestbook / Wishes */}
           {content.wishesEnabled && wishes.length > 0 && (
             <section
-              className="mt-8 rounded-[16px] border p-5"
-              style={{
-                background: highContrast ? "#ffffff" : `${bg}`,
-                borderColor: `${controlFg}26`,
-                color: fg,
-              }}
+              className="mx-auto mt-5 max-w-[390px] rounded-[14px] border border-slate-200 bg-white p-4 shadow-sm"
               aria-label="Guest wishes"
             >
-              <h2 className="font-display text-xl">Warm wishes</h2>
-              <ul className="mt-3 space-y-2.5">
-                {wishes.slice(0, 10).map((w, idx) => (
+              <h2 className="font-display text-lg font-bold text-slate-900">Warm wishes</h2>
+              <ul className="mt-2.5 space-y-2">
+                {wishes.slice(0, 8).map((w, idx) => (
                   <li
                     key={idx}
-                    className="rounded-[10px] border p-3 text-sm"
-                    style={{ borderColor: `${controlFg}1f` }}
+                    className="rounded-[10px] border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800"
                   >
-                    <p className="italic">“{w.message}”</p>
-                    <p className="mt-1 text-xs opacity-75">— {w.name}</p>
+                    <p>“{w.message}”</p>
+                    <p className="mt-1 text-xs font-medium text-slate-600">- {w.name}</p>
                   </li>
                 ))}
               </ul>

@@ -23,7 +23,7 @@ export function emptyContent(category: string, templateId: string): InvitationCo
     venues: [],
     photos: [],
     appearance: { templateId, paletteId: "default", typographyId: "default", animationId: "default" },
-    languages: ["en", "ta"],
+    languages: ["en"],
     passwordHash: null,
     rsvpDeadline: null,
   };

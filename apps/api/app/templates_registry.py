@@ -21,8 +21,12 @@ _BASE_TEMPLATES: list[dict[str, Any]] = [
         "supportsWishes": True,
         "supportsMultipleCeremonies": True,
         "palettes": [
-            {"id": "default", "name": "Maroon & Gold", "bg": "#5c1a20", "fg": "#f8f3e9", "accent": "#c99a3c"},
-            {"id": "ivory", "name": "Ivory & Leaf", "bg": "#fdfbf6", "fg": "#1f1a14", "accent": "#2f5d3a"},
+            {"id": "default", "name": "Royal Sapphire & Gold", "bg": "#1e3a8a", "fg": "#ffffff", "accent": "#fbbf24"},
+            {"id": "emerald", "name": "Emerald & Mint", "bg": "#064e3b", "fg": "#ffffff", "accent": "#6ee7b7"},
+            {"id": "rose", "name": "Rose Blush & Berry", "bg": "#fff1f2", "fg": "#881337", "accent": "#be123c"},
+            {"id": "lavender", "name": "Lavender Luxe", "bg": "#f5f3ff", "fg": "#3b0764", "accent": "#6d28d9"},
+            {"id": "coral", "name": "Sunset Coral", "bg": "#fff7ed", "fg": "#7c2d12", "accent": "#c2410c"},
+            {"id": "indigo", "name": "Midnight Indigo", "bg": "#1e1b4b", "fg": "#ffffff", "accent": "#a5b4fc"},
         ],
         "typographies": [
             {"id": "default", "name": "Editorial Serif", "display": "serif", "body": "sans"},
@@ -43,7 +47,9 @@ _BASE_TEMPLATES: list[dict[str, Any]] = [
         "supportsWishes": True,
         "supportsMultipleCeremonies": True,
         "palettes": [
-            {"id": "default", "name": "Turmeric & Ink", "bg": "#f8f3e9", "fg": "#1f1a14", "accent": "#b4451f"},
+            {"id": "default", "name": "Ocean Teal & Sun", "bg": "#0f766e", "fg": "#ffffff", "accent": "#fef08a"},
+            {"id": "sage", "name": "Sage Botanical", "bg": "#f0fdf4", "fg": "#14532d", "accent": "#15803d"},
+            {"id": "sky", "name": "Cerulean & Navy", "bg": "#eff6ff", "fg": "#1e3a8a", "accent": "#1d4ed8"},
         ],
         "typographies": [
             {"id": "default", "name": "Quiet Sans", "display": "sans", "body": "sans"},
@@ -170,8 +176,8 @@ _BASE_TEMPLATES: list[dict[str, Any]] = [
         "supportsWishes": True,
         "supportsMultipleCeremonies": True,
         "palettes": [
-            {"id": "default", "name": "Terracotta Dusk", "bg": "#b4451f", "fg": "#fdfbf6", "accent": "#ddb55f"},
-            {"id": "paper", "name": "Rice Paper", "bg": "#fdfbf6", "fg": "#2e271d", "accent": "#b4451f"},
+            {"id": "default", "name": "Rose Blush & Berry", "bg": "#fff1f2", "fg": "#881337", "accent": "#be123c"},
+            {"id": "lavender", "name": "Lavender Violet", "bg": "#f5f3ff", "fg": "#3b0764", "accent": "#6d28d9"},
         ],
         "typographies": [
             {"id": "default", "name": "Editorial Serif", "display": "serif", "body": "sans"},
@@ -274,8 +280,8 @@ _BASE_TEMPLATES: list[dict[str, Any]] = [
         "supportsWishes": True,
         "supportsMultipleCeremonies": False,
         "palettes": [
-            {"id": "default", "name": "Festival Night", "bg": "#1f1a14", "fg": "#f8f3e9", "accent": "#ddb55f"},
-            {"id": "marigold", "name": "Marigold", "bg": "#f8f3e9", "fg": "#2e271d", "accent": "#cf5427"},
+            {"id": "default", "name": "Electric Violet & Sun", "bg": "#4c1d95", "fg": "#ffffff", "accent": "#fde047"},
+            {"id": "coral", "name": "Sunset Coral & Cream", "bg": "#fff7ed", "fg": "#7c2d12", "accent": "#c2410c"},
         ],
         "typographies": [
             {"id": "default", "name": "Warm Display", "display": "serif", "body": "sans"},
@@ -420,7 +426,8 @@ _BASE_TEMPLATES: list[dict[str, Any]] = [
         "supportsWishes": True,
         "supportsMultipleCeremonies": True,
         "palettes": [
-            {"id": "default", "name": "Clay & Cream", "bg": "#fdfbf6", "fg": "#1f1a14", "accent": "#96303a"},
+            {"id": "default", "name": "Sage Botanical & Forest", "bg": "#f0fdf4", "fg": "#14532d", "accent": "#15803d"},
+            {"id": "teal", "name": "Ocean Teal", "bg": "#0f766e", "fg": "#ffffff", "accent": "#fef08a"},
         ],
         "typographies": [
             {"id": "default", "name": "Quiet Sans", "display": "sans", "body": "sans"},
@@ -546,14 +553,42 @@ def _infer_design_system(t: dict[str, Any]) -> str:
     if t["layout"] in ("editorial", "minimal"):
         return "modern-editorial"
     bg = (t.get("palettes") or [{}])[0].get("bg", "")
-    if bg in ("#14100c", "#13312a", "#241123", "#232a3b"):
+    if bg in ("#14100c", "#13312a", "#241123", "#232a3b", "#1e3a8a", "#1e1b4b", "#064e3b", "#4c1d95"):
         return "royal-luxury"
     return "tamil-heritage"
+
+
+_DESIGNER_SWATCHES: list[dict[str, str]] = [
+    {"id": "sapphire", "name": "Royal Sapphire & Gold", "bg": "#1e3a8a", "fg": "#ffffff", "accent": "#fbbf24"},
+    {"id": "emerald", "name": "Emerald & Mint", "bg": "#064e3b", "fg": "#ffffff", "accent": "#6ee7b7"},
+    {"id": "blush", "name": "Blush Rose & Berry", "bg": "#fff1f2", "fg": "#881337", "accent": "#be123c"},
+    {"id": "lavender", "name": "Lavender & Plum", "bg": "#f5f3ff", "fg": "#3b0764", "accent": "#6d28d9"},
+    {"id": "coral", "name": "Sunset Coral", "bg": "#fff7ed", "fg": "#7c2d12", "accent": "#c2410c"},
+    {"id": "sage", "name": "Sage Botanical", "bg": "#f0fdf4", "fg": "#14532d", "accent": "#15803d"},
+    {"id": "teal", "name": "Ocean Teal & Sun", "bg": "#0f766e", "fg": "#ffffff", "accent": "#fef08a"},
+    {"id": "indigo", "name": "Midnight Indigo", "bg": "#1e1b4b", "fg": "#ffffff", "accent": "#a5b4fc"},
+    {"id": "crisp", "name": "Crisp White & Cobalt", "bg": "#ffffff", "fg": "#0f172a", "accent": "#2563eb"},
+]
+
+
+def _enrich_palettes(palettes: list[dict[str, str]]) -> list[dict[str, str]]:
+    existing_ids = {p["id"] for p in palettes}
+    existing_bgs = {p["bg"].lower() for p in palettes}
+    out = list(palettes)
+    for sw in _DESIGNER_SWATCHES:
+        if len(out) >= 6:
+            break
+        if sw["id"] not in existing_ids and sw["bg"].lower() not in existing_bgs:
+            out.append(sw)
+            existing_ids.add(sw["id"])
+            existing_bgs.add(sw["bg"].lower())
+    return out
 
 
 TEMPLATES: list[dict[str, Any]] = [
     {
         **t,
+        "palettes": _enrich_palettes(t.get("palettes", [])),
         "designSystem": _infer_design_system(t),
         "format": t.get("format", "portrait"),
     }

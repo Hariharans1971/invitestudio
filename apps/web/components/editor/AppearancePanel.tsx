@@ -42,7 +42,7 @@ export function AppearancePanel({
           ))}
         </div>
       </Field>
-      <Field label="Typography" fieldPath="appearance.typographyId" hint="Curated pairings tested for Tamil + English">
+      <Field label="Typography" fieldPath="appearance.typographyId" hint="Curated high-contrast typography pairings">
         <div className="flex flex-wrap gap-2">
           {template.typographies.map((t) => (
             <button

@@ -25,6 +25,7 @@ test.describe("customer journey (desktop)", () => {
     // editor coalesces edits within 700ms into one undo entry; wait so Undo
     // restores this title rather than the initial empty state.
     await page.waitForTimeout(800);
+    await page.getByRole("button", { name: "Bilingual (EN + தமிழ்)", exact: true }).click();
     await page.getByLabel("Names — English").fill("Arun & Meera");
     await page.getByLabel("Names — தமிழ்").fill("அருண் & மீரா");
     await page.waitForTimeout(900);
@@ -35,7 +36,7 @@ test.describe("customer journey (desktop)", () => {
     await page.getByRole("button", { name: /Add venue/ }).click();
     await page.getByLabel("Venue name — English").fill("Community Hall");
     await page.getByLabel("Address", { exact: true }).fill("5 Gandhi Street, Chennai");
-    await page.getByRole("textbox", { name: /^Map link/ }).fill("https://maps.google.com/?q=community-hall");
+    await page.getByRole("textbox", { name: /^Google Maps link/ }).fill("https://maps.google.com/?q=community-hall");
     await page.waitForTimeout(900);
 
     // Ceremony
