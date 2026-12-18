@@ -1,5 +1,7 @@
 "use client";
-import {prepareImage,writeTransfer} from "@/lib/transfer";
+import {TripPlan} from "@/components/TripPlan";
+import {center} from "@/lib/photography";
+import {prepareImage,writeTransfer,readTransfer} from "@/lib/transfer";
 import {PhotoChoice,type LocalPhoto} from "@/components/editor/PhotoChoice";
 import {Suspense,useEffect,useState} from "react";
 import {useRouter,useSearchParams} from "next/navigation";
@@ -33,7 +35,36 @@ function Studio(){
   const [notice,tell]=useState("");
   const [page,select]=useState(0);
   const [panel,open]=useState("Design");
-  const [last,remember]=useState<InvitationContent|null>(null);
+  const [past,remember]=useState<InvitationContent[]>([]);
+  const [future,redo]=useState<InvitationContent[]>([]);
+  const [saved,available]=useState(false);
+  useEffect(()=>{try{available(!!readTransfer("studio"))}catch{available(false)}},[]);
+  function travel(back:boolean){
+    const next=(back?past:future).at(-1);if(!next)return;
+    if(back){remember(past.slice(0,-1));redo([...future,card])}
+    else{redo(future.slice(0,-1));remember([...past,card])}
+    setCard(next);setFile(null);tell("");
+  }
+  async function saveDraft(){
+    if(saved&&!confirm("Replace the draft saved in this tab?"))return;
+    try{
+      const picture=image?await prepareImage(card.appearance.templateId,image.url,image.crop):undefined;
+      writeTransfer("studio",{content:card,image:picture,created:Date.now()});
+      available(true);tell("Saved in this tab for up to 24 hours, including your current crop");
+    }catch{tell("Unable to save in this tab. Allow storage or use a smaller picture.")}
+  }
+  async function restore(){
+    if((past.length||image||card.names.en)&&!confirm("Replace the current card with your saved draft?"))return;
+    try{
+      const draft=readTransfer("studio");
+      let photo:LocalPhoto|undefined;
+      if(draft.image){
+        const img=new Image();img.src=draft.image;await img.decode();
+        photo={url:draft.image,w:img.naturalWidth,h:img.naturalHeight,crop:center};
+      }
+      setImage(photo);setCard(draft.content);select(0);remember([]);redo([]);setFile(null);tell("Draft restored");
+    }catch{tell("Draft expired or unavailable")}
+  }
   const {templateId,paletteId}=card.appearance;
   const ink=colors(templateId,paletteId);
   useEffect(()=>{
@@ -46,7 +77,7 @@ function Studio(){
     return ()=>{live=false}
   },[]);
   function update(patch:Partial<InvitationContent>){
-    setFile(null);remember(card);tell("");setCard({...card,...patch});
+    setFile(null);remember([...past.slice(-59),card]);redo([]);tell("");setCard({...card,...patch});
   }
   const [busy,lock]=useState(false);
   async function publish(){
@@ -68,7 +99,10 @@ function Studio(){
   const index=card.ceremonies[page]?page:0;
   return <><AnimatedHeader/><main className="press-wrap" id="main-content">
     <div className="press-tools"><h1>Free card studio</h1>
-      <div className="press-filters"><button disabled={!last} onClick={()=>{if(last){setFile(null);remember(card);setCard(last)}}}>Undo / redo</button>
+      <div className="press-filters"><button disabled={!past.length} onClick={()=>travel(true)}>Undo</button>
+      <button disabled={!future.length} onClick={()=>travel(false)}>Redo</button>
+      <button onClick={saveDraft}>Save in tab</button>
+      {saved&&<button onClick={restore}>Restore draft</button>}
       <button onClick={copy}>Copy for WhatsApp</button>
       <button className="press-cta" disabled={busy} onClick={publish}>{busy?"Preparing…":"Continue to live RSVP - ₹99 test"}</button></div></div>
     {notice&&<p role="status">{notice}</p>}
@@ -80,7 +114,7 @@ function Studio(){
         {file&&<p role="status">Card ready - <a className="underline" download={file.name} href={file.url}>Save {file.name}</a></p>}
         <p>Free - no watermark{card.ceremonies.length>1?" - exports the selected ceremony":""}</p>
       </div>
-      <section><div className="press-filters">{["Design","Photo","Schedule","Venue"].map(x=><button key={x} aria-pressed={panel===x} onClick={()=>open(x)}>{x}</button>)}</div>
+      <section><div className="press-filters">{["Design","Photo","Schedule","Venue","Guest view"].map(x=><button key={x} aria-pressed={panel===x} onClick={()=>open(x)}>{x}</button>)}</div>
       {panel==="Design"?<>
         <h3>Colour - {ink.name}</h3>
         <div className="press-swatches">{DESIGNER_PALETTES.map(({id})=>{
@@ -91,7 +125,7 @@ function Studio(){
         <div className="press-options">{list.map(t=><button key={t.id} aria-pressed={templateId===t.id} onClick={()=>update({category:t.category,appearance:{...card.appearance,templateId:t.id,paletteId:"default"}})}>
           <Specimen {...t}/>{styles[design(t.id)]} - {t.category.replaceAll("-"," ")}
         </button>)}</div>
-      </>:panel==="Photo"?<PhotoChoice image={image} set={v=>{setImage(v);setFile(null)}}/>:panel==="Schedule"?<SchedulePanel content={card} update={update}/>:<VenuesPanel content={card} update={update}/>}
+      </>:panel==="Guest view"?<><h3>Guest view</h3><GreetingCard content={card} template={null} localPhoto={image?.url} crop={image?.crop} animateReveal/><TripPlan content={card} lang="en" scope="preview"/>{!card.ceremonies.some(e=>e.date&&e.startTime)&&<p>Add a date and time to preview your guest schedule</p>}</>:panel==="Photo"?<PhotoChoice image={image} set={v=>{setImage(v);setFile(null)}}/>:panel==="Schedule"?<SchedulePanel content={card} update={update}/>:<VenuesPanel content={card} update={update}/>}
       </section>
     </div>
   </main></>

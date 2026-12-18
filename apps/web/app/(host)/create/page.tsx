@@ -57,6 +57,7 @@ function EditorInner() {
   const searchParams = useSearchParams();
   const transfer=searchParams.get("transfer");
   const [picture,setPicture]=useState<string>();
+  const savedSnapshot=useRef<InvitationContent|null>(null);
   const pending=useRef(false);
   const templateParam = searchParams.get("template");
   const invitationParam = searchParams.get("invitation");
@@ -291,7 +292,7 @@ function EditorInner() {
       if(transfer&&!invitationParam)writeTransfer(transfer,{content:latest,id,created:Date.now()});
       else localStorage.setItem(LOCAL_DRAFT_KEY,JSON.stringify({content:latest,invitationId:id}));
       if(latest!==value)throw Error("You made changes during saving. Save again to include them.");
-      setSaveState("saved");
+      savedSnapshot.current=value;setSaveState("saved");
       return id;
     }catch(err){setSaveState("error");setError(err instanceof Error?err.message:"Save failed")}
     finally{pending.current=false}
@@ -362,12 +363,14 @@ function EditorInner() {
     try {
       const id=await persist();if(!id)return;
       const { report } = await api.health(id);
+      if(contentRef.current!==savedSnapshot.current)throw Error("Your card changed. Review it before continuing.");
       if (!report.publishEligible) {
         setHealth(report);
         setShowHealth(true);
         return;
       }
       const details = await api.invitationDetails(id);
+      if(contentRef.current!==savedSnapshot.current)throw Error("Your card changed. Review it before continuing.");
       if (details.entitlementActive) {
         const { invitation: published } = await api.publish(id);
         router.push(`/dashboard/invitations/${published.id}`);
@@ -464,7 +467,7 @@ function EditorInner() {
       <div className="sticky top-0 z-40 border-b border-[var(--is-color-paper-200)] bg-white/95 backdrop-blur">
         <div className="mx-auto flex min-h-14 flex-wrap py-2 w-full items-center justify-between gap-3 px-4 sm:px-6">
           <span className="font-display text-lg font-bold text-[var(--is-color-ink-950)]">Card Studio</span>
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
             <span aria-live="polite" className="hidden text-xs font-medium text-[var(--is-color-ink-600)] sm:inline">
               {saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved" : saveState === "error" ? "Save failed" : ""}
             </span>

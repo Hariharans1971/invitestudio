@@ -352,3 +352,5 @@ Added /design-system on the web deployment, an unlisted interactive reference us
 ## Event suite preview - 18 December 2026
 
 Isolated branch feat/event-suite. Free studio transfers a cropped JPEG and invitation fields through tab storage. Account save, check and publish use one save path. The dashboard estimates meal orders using per-event counts and stores capacity and rates on this device. Selected events export as an India-time calendar and offline text. The home page includes a sample-only interactive tour. Preview verification tracked separately from payment and authenticated tests.
+
+Studio follow-up - added same-tab 24-hour draft restore, wording and layout history, guest preview and a change guard before publishing. Node checks passed for overnight calendar dates, UTF-8 folding, draft expiry and 162 simulated image crops.

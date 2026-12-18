@@ -287,16 +287,14 @@ export function GuestInvitationClient() {
             }
           />
 
-          </div><div><TripPlan content={content} lang={lang} scope={slug}/>
+          </div><div><TripPlan content={content} lang={lang} scope={String(Array.from(slug).reduce((v,ch)=>Math.imul(v^ch.charCodeAt(0),16777619),2166136261)>>>0)}/>
           {/* Compact Guest Utility Bar below the card (Maps + Calendar Sync without stretching the card) */}
           {ceremonies.length > 0 && (
             <section
               className="mx-auto mt-5 max-w-full rounded-[14px] border border-slate-200 bg-white p-4 shadow-sm"
               aria-label="Directions and calendar sync"
             >
-              <p className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
-                Schedule and directions
-              </p>
+              <details><summary className="cursor-pointer font-bold">Maps and individual calendars</summary>
               <div className="mt-2.5 space-y-2.5">
                 {ceremonies.map((cer) => {
                   const venue = content.venues.find((v) => v.id === cer.venueId);
@@ -336,7 +334,7 @@ export function GuestInvitationClient() {
                     </div>
                   );
                 })}
-              </div>
+              </div></details>
             </section>
           )}
 
