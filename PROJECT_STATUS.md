@@ -340,3 +340,5 @@ half-finished migration in the working tree:
 
 ## Press studio comparison - 18 December 2026
 Based on feat/modern-canva-studio. Free studio, scroll doors, shared card renderer, ceremony-specific downloads and compact guest view. Existing bilingual records retained. No payment changes. Check /, /studio, /showcase and /i/[slug]. Local checkout unavailable in connector workspace. Full web and API suites pending. Verify preview before merging.
+
+Preview verification - first build passed Next.js compilation, type checks and 33 static pages on Vercel. Desktop Chrome verified door scrolling, anonymous studio, blank headline and palette change retaining text. PNG event timed out in cloud browser. Added explicit save fallback, merged featured and built-in catalogues and updated Playwright tests. Checked text/background contrast 8.52 to 12.91 and ran stubbed canvas smoke checks on 96 combinations. Full browser and API suites remain unverified.

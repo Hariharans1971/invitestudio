@@ -27,9 +27,12 @@ export async function exportInvitationImage(c:InvitationContent,_palette:Paint,f
     const link=document.createElement("a");
     link.href=canvas.toDataURL("image/"+format,0.97);
     link.download="invitation-"+(index+1)+(format==="jpeg"?".jpg":".png");
+    document.body.appendChild(link);
     link.click();
+    link.remove();
+    return {url:link.href,name:link.download};
   }catch{window.alert("Unable to prepare the card - check the photo and try again")}
 }
-export function printInvitationPdf(c:InvitationContent,lang:"en"|"ta"="en"){
-  return exportInvitationImage(c,colors(c.appearance.templateId,c.appearance.paletteId),"print",lang);
+export function printInvitationPdf(c:InvitationContent,lang:"en"|"ta"="en",index=0){
+  return exportInvitationImage(c,colors(c.appearance.templateId,c.appearance.paletteId),"print",lang,index);
 }

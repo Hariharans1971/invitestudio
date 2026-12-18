@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { pickTextColor } from "@/lib/contrast";
 import type { InvitationContent, TemplateSummary } from "@/lib/api";
-import { CardCrest, WaxSeal } from "./CardOrnament";
+import { WaxSeal } from "./CardOrnament";
 import { bestContrastOn } from "./GreetingCard";
 
 function initialsFrom(names: string): string {
@@ -12,7 +12,7 @@ function initialsFrom(names: string): string {
     .map((s) => s.trim())
     .filter(Boolean);
   if (parts.length >= 2) {
-    return `${parts[0]![0] ?? ""}·${parts[1]![0] ?? ""}`.toUpperCase();
+    return `${parts[0]![0] ?? ""}-${parts[1]![0] ?? ""}`.toUpperCase();
   }
   return (names.trim()[0] ?? "IS").toUpperCase();
 }
@@ -37,7 +37,7 @@ export function InvitationEnvelope({
 
   const palette =
     template?.palettes.find((p) => p.id === content.appearance.paletteId) ?? template?.palettes[0];
-  const cardBg = palette?.bg ?? "#1e3a8a";
+  const cardBg = palette?.bg ?? "#520d40";
   const cardFg = palette?.fg ?? "#ffffff";
   const accent = palette?.accent ?? "#fbbf24";
   const cardAccentText = pickTextColor(cardBg, accent, cardFg);
@@ -56,7 +56,7 @@ export function InvitationEnvelope({
   return (
     <div
       className={`relative flex flex-col items-center justify-center overflow-hidden ${
-        compact ? "py-5" : "min-h-[72vh] px-4 py-8"
+        compact ? "py-5" : "px-4 py-10"
       }`}
     >
       <button
@@ -98,7 +98,7 @@ export function InvitationEnvelope({
             }}
           >
             <div style={{ color: cardAccentText }}>
-              <CardCrest layout={template?.layout ?? "editorial"} className="h-5 w-16" />
+              <span className="block h-1 w-12 rounded-full" style={{background:cardFg}}/>
             </div>
 
             <div>
@@ -106,7 +106,7 @@ export function InvitationEnvelope({
                 {language === "ta" ? "அன்புடன் அழைக்கிறோம்" : "You are invited"}
               </p>
               <p
-                className={`font-display mt-2 font-bold leading-tight ${
+                className={`font-display mt-2 break-words font-bold leading-tight ${
                   compact ? "text-xl" : "text-2xl sm:text-3xl"
                 } ${language === "ta" ? "font-tamil" : ""}`}
                 style={{ color: cardFg }}
@@ -122,7 +122,7 @@ export function InvitationEnvelope({
         </div>
 
         <span
-          className="relative mt-6 inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-2.5 text-xs font-semibold tracking-[0.14em] text-slate-900 uppercase shadow-sm transition-all duration-200 group-hover:border-indigo-600 group-hover:bg-indigo-600 group-hover:text-white"
+          className="relative mt-6 inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-2.5 text-xs font-semibold tracking-[0.14em] text-slate-900 uppercase shadow-sm transition-all duration-200 group-hover:border-[var(--is-color-terracotta-600)] group-hover:bg-[var(--is-color-terracotta-600)] group-hover:text-white"
         >
           <span className="sr-only">Open invitation envelope - </span>
           <span>{language === "ta" ? "திறக்க தட்டவும்" : "Tap to open card"}</span>

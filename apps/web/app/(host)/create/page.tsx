@@ -63,6 +63,8 @@ function EditorInner() {
   const [invitationId, setInvitationId] = useState<string | null>(invitationParam);
   const [panel, setPanel] = useState<PanelId>("details");
   const [device, setDevice] = useState<"mobile" | "desktop">("mobile");
+  const [cardPage,setCardPage]=useState(0);
+  const exportIndex=content?.ceremonies[cardPage]?cardPage:0;
   const [lang, setLang] = useState<"en" | "ta">("en");
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [health, setHealth] = useState<HealthReport | null>(null);
@@ -610,7 +612,7 @@ function EditorInner() {
               </div>
             )}
           </div>
-          <GuestPreview
+          <GuestPreview page={exportIndex} onPage={setCardPage}
             content={content}
             template={template}
             device={device}
@@ -625,7 +627,7 @@ function EditorInner() {
                 const pal =
                   template?.palettes.find((p) => p.id === content.appearance.paletteId) ??
                   template?.palettes[0] ?? { bg: "#ffffff", fg: "#111111", accent: "#0f5132" };
-                void exportInvitationImage(content, pal, "png", lang);
+                void exportInvitationImage(content, pal, "png", lang, exportIndex);
               }}
               className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)]"
             >
@@ -637,7 +639,7 @@ function EditorInner() {
                 const pal =
                   template?.palettes.find((p) => p.id === content.appearance.paletteId) ??
                   template?.palettes[0] ?? { bg: "#ffffff", fg: "#111111", accent: "#0f5132" };
-                void exportInvitationImage(content, pal, "jpeg", lang);
+                void exportInvitationImage(content, pal, "jpeg", lang, exportIndex);
               }}
               className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)]"
             >
@@ -645,7 +647,7 @@ function EditorInner() {
             </button>
             <button
               type="button"
-              onClick={() => printInvitationPdf(content,lang)}
+              onClick={() => printInvitationPdf(content,lang,exportIndex)}
               className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)]"
             >
               Print / PDF

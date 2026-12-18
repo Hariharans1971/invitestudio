@@ -12,12 +12,7 @@ import { TiltCard } from "@/components/card/CardAtmosphere";
 const FAV_KEY = "invitestudio-fav-templates";
 const RECENT_KEY = "invitestudio-recent-templates";
 
-const LANGUAGE_FILTERS = [
-  { id: "all", label: "All languages" },
-  { id: "bilingual", label: "Tamil & English" },
-  { id: "en", label: "English" },
-  { id: "ta", label: "Tamil" },
-] as const;
+
 
 const SYSTEM_FILTERS = [
   { id: "", label: "All design systems" },
@@ -27,13 +22,7 @@ const SYSTEM_FILTERS = [
   { id: "royal-luxury", label: "Royal Luxury" },
 ] as const;
 
-const FORMAT_FILTERS = [
-  { id: "", label: "All formats" },
-  { id: "portrait", label: "Portrait" },
-  { id: "landscape", label: "Landscape" },
-  { id: "square", label: "Square" },
-  { id: "suite", label: "Multi-card suite" },
-] as const;
+
 
 const OCCASION_LABELS: Record<string, string> = {
   wedding: "Wedding",
@@ -123,7 +112,6 @@ function TemplateCard({
 
         <p className="mt-3 text-xs font-semibold tracking-[0.12em] text-[var(--is-color-terracotta-600)] uppercase">
           {OCCASION_LABELS[template.category] ?? template.category}
-          {template.format ? ` - ${template.format}` : ""}
         </p>
         <h2 className="font-display mt-0.5 text-xl text-[var(--is-color-ink-950)]">
           <Link
@@ -163,8 +151,6 @@ export default function TemplatesPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [systemFilter, setSystemFilter] = useState("");
-  const [formatFilter, setFormatFilter] = useState("");
-  const [languageFilter, setLanguageFilter] = useState("all");
   const [onlyFavourites, setOnlyFavourites] = useState(false);
   const [sortBy, setSortBy] = useState<"featured" | "name" | "ceremonies">("featured");
   const [favourites, setFavourites] = useState<Set<string>>(new Set());
@@ -218,20 +204,13 @@ export default function TemplatesPage() {
         label.includes(q);
       const matchesCategory = !categoryFilter || t.category === categoryFilter;
       const matchesSystem = !systemFilter || t.designSystem === systemFilter;
-      const matchesFormat = !formatFilter || t.format === formatFilter;
       const matchesFav = !onlyFavourites || favourites.has(t.id);
-      const matchesLanguage =
-        languageFilter === "all" ||
-        languageFilter === "bilingual" ||
-        languageFilter === "en" ||
-        languageFilter === "ta";
+
       return (
         matchesSearch &&
         matchesCategory &&
         matchesSystem &&
-        matchesFormat &&
-        matchesFav &&
-        matchesLanguage
+        matchesFav
       );
     });
 
@@ -247,10 +226,8 @@ export default function TemplatesPage() {
     searchQuery,
     categoryFilter,
     systemFilter,
-    formatFilter,
     onlyFavourites,
     favourites,
-    languageFilter,
     sortBy,
   ]);
 
@@ -372,22 +349,7 @@ export default function TemplatesPage() {
 
           {/* Pill Filters */}
           <div className="flex flex-wrap items-center gap-2 border-y border-[var(--atelier-rule)] py-3.5">
-            {FORMAT_FILTERS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFormatFilter(f.id)}
-                aria-pressed={formatFilter === f.id}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                  formatFilter === f.id
-                    ? "bg-[var(--is-color-ink-900)] text-[var(--is-color-paper-50)]"
-                    : "border border-[var(--is-color-ink-800)]/18 bg-[var(--is-color-paper-0)] text-[var(--is-color-ink-700)] hover:bg-[var(--is-color-paper-100)]"
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-            <span className="mx-1 hidden h-4 w-px bg-[var(--atelier-rule)] sm:inline-block" aria-hidden="true" />
+            
             
             <button
               type="button"
@@ -458,9 +420,7 @@ export default function TemplatesPage() {
                   setSearchQuery("");
                   setCategoryFilter("");
                   setSystemFilter("");
-                  setFormatFilter("");
                   setOnlyFavourites(false);
-                  setLanguageFilter("all");
                 }}
                 className="mt-4 text-sm font-medium text-[var(--is-color-terracotta-600)] hover:underline"
               >

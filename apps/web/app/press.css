@@ -95,3 +95,15 @@ body.is-body {
   body:has(#press-print)>:not(#press-print){display:none!important}
   #press-print{display:block;width:100%;max-height:95vh;object-fit:contain;margin:auto}
 }
+
+.press-hero h1{letter-spacing:-.04em;word-spacing:.035em}
+@media(min-width:801px){
+  .press-hero{min-height:0;padding-block:clamp(36px,5vw,90px)}
+  .press-fan{max-width:72svh}
+}
+@media(max-width:390px){
+  .product-surface header .font-display{font-size:17px}
+  .product-surface header .mobile-menu-toggle{padding:7px}
+  .product-surface header a[href="/studio"]{font-size:14px}
+}
+.press-track::after{display:block;content:"";height:38svh}

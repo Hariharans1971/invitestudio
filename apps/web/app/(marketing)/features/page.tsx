@@ -12,7 +12,7 @@ const PILLARS = [
   },
   {
     tag: "Free downloads",
-    title: "Export PNG, JPG & PDF with zero paywall",
+    title: "Export PNG, JPG & PDF for free",
     body: "Download crisp, ready-to-share card images for WhatsApp or print completely free without creating an account.",
   },
   {
@@ -44,7 +44,7 @@ export default function FeaturesPage() {
       <main id="main-content" className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-10 sm:px-6 lg:px-8">
         <p className="eyebrow">Platform capabilities</p>
         <h1 className="font-display mt-2 text-4xl font-bold tracking-tight text-[var(--is-color-ink-950)] sm:text-5xl">
-          Creative control meets live event tracking.
+          Design a card and collect replies
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--is-color-ink-700)]">
           Design freely and download static images, or publish an interactive link with
@@ -63,9 +63,7 @@ export default function FeaturesPage() {
           ))}
         </div>
 
-        <div className="mt-10">
-          
-        </div>
+        
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
           <Link href="/studio" className="atelier-button">

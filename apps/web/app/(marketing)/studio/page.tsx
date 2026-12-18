@@ -7,7 +7,7 @@ import {GreetingCard} from "@/components/card/GreetingCard";
 import {emptyContent} from "@/components/editor/types";
 import {SchedulePanel} from "@/components/editor/SchedulePanel";
 import {VenuesPanel} from "@/components/editor/VenuesPanel";
-import {starters,Specimen} from "@/components/PressLibrary";
+import {starters,Specimen,catalogue} from "@/components/PressLibrary";
 import {colors,design,styles,linesOf} from "@/lib/press";
 import {DESIGNER_PALETTES} from "@/lib/palettes";
 import {exportInvitationImage} from "@/lib/export-card";
@@ -25,6 +25,7 @@ function Studio(){
   const initial=useSearchParams().get("template")||"wedding-01";
   const [list,setList]=useState(starters);
   const [card,setCard]=useState(()=>fresh(initial));
+  const [file,setFile]=useState<{url:string;name:string}|null>(null);
   const [notice,tell]=useState("");
   const [page,select]=useState(0);
   const [panel,open]=useState("Design");
@@ -35,13 +36,13 @@ function Studio(){
     let live=true;
     void api.showcaseTemplates().then(({templates})=>{
       if(!live||!templates.length)return;
-      setList(templates);
+      setList(catalogue(templates));
       setCard(prev=>({...prev,category:templates.find(t=>t.id===prev.appearance.templateId)?.category??prev.category}));
     }).catch(()=>{if(live)tell("Showing built-in templates while the catalogue reconnects")});
     return ()=>{live=false}
   },[]);
   function update(patch:Partial<InvitationContent>){
-    remember(card);tell("");setCard({...card,...patch});
+    setFile(null);remember(card);tell("");setCard({...card,...patch});
   }
   function publish(){
     try{
@@ -53,22 +54,23 @@ function Studio(){
     }catch{tell("Allow browser storage to continue with your card")}
   }
   async function copy(){
-    const parts=card.ceremonies.map((e,i)=>[linesOf(card,"en",i)[0],linesOf(card,"en",i)[3],linesOf(card,"en",i)[4],card.venues.find(v=>v.id===e.venueId)?.mapLink].filter(Boolean).join(" - "));
+    const parts=card.ceremonies.map((e,i)=>[linesOf(card,"en",i)[0],linesOf(card,"en",i)[3],linesOf(card,"en",i)[4],card.venues.find(v=>v.id===e.venueId)?.address,card.venues.find(v=>v.id===e.venueId)?.mapLink].filter(Boolean).join(" - "));
     try{await navigator.clipboard.writeText([card.names.en,card.familyLines[0]?.en,...parts].filter(Boolean).join("\n"));tell("Invitation copied")}
     catch{tell("Clipboard unavailable - download your card instead")}
   }
   const index=card.ceremonies[page]?page:0;
   return <><AnimatedHeader/><main className="press-wrap" id="main-content">
     <div className="press-tools"><h1>Free card studio</h1>
-      <div className="press-filters"><button disabled={!last} onClick={()=>{if(last){remember(card);setCard(last)}}}>Undo / redo</button>
+      <div className="press-filters"><button disabled={!last} onClick={()=>{if(last){setFile(null);remember(card);setCard(last)}}}>Undo / redo</button>
       <button onClick={copy}>Copy for WhatsApp</button>
-      <button className="press-cta" onClick={publish}>Set up live RSVP - ₹99</button></div></div>
+      <button className="press-cta" onClick={publish}>Live RSVP - ₹99 test</button></div></div>
     {notice&&<p role="status">{notice}</p>}
     <div className="press-desk">
       <div className="press-stage">
         <p>Tap any line to edit it</p>
-        <GreetingCard content={card} template={null} editable onEditContent={update} onPage={select} page={index}/>
-        <div className="press-filters">{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>void exportInvitationImage(card,ink,f,"en",index)}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}</div>
+        <GreetingCard content={card} template={null} editable onEditContent={update} onPage={i=>{select(i);setFile(null)}} page={index}/>
+        <div className="press-filters">{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>void exportInvitationImage(card,ink,f,"en",index).then(result=>{if(result)setFile(result)})}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}</div>
+        {file&&<p role="status">Card ready - <a className="underline" download={file.name} href={file.url}>Save {file.name}</a></p>}
         <p>Free - no watermark{card.ceremonies.length>1?" - exports the selected ceremony":""}</p>
       </div>
       <section><div className="press-filters">{["Design","Schedule","Venue"].map(x=><button key={x} aria-pressed={panel===x} onClick={()=>open(x)}>{x}</button>)}</div>

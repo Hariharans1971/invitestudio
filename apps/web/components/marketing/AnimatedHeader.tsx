@@ -75,7 +75,7 @@ export function AnimatedHeader() {
             aria-controls="mobile-navigation"
             onClick={() => setMenu((v) => !v)}
           >
-            Menu {menu ? "−" : "+"}
+            Menu
           </button>
 
           {isAuthenticated ? (
@@ -88,7 +88,7 @@ export function AnimatedHeader() {
               </Link>
               <Link
                 href="/create"
-                className="rounded-[8px] bg-[var(--is-color-terracotta-600)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--is-color-terracotta-500)]"
+                className="rounded-[8px] bg-[var(--is-color-terracotta-600)] px-2 py-2 text-sm font-semibold text-white sm:px-4 transition-colors hover:bg-[var(--is-color-terracotta-500)]"
               >
                 Create invite
               </Link>

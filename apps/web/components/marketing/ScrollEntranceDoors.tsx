@@ -42,8 +42,8 @@ export function ScrollEntranceDoors({ children }: { children: ReactNode }) {
   const slidePct = progress * 102;
 
   return (
-    <div ref={trackRef} className={reducedMotion?"relative":"relative h-[140svh]"}>
-      <div className={reducedMotion?"":"sticky top-14 flex h-[calc(100svh-3.5rem)] items-center overflow-hidden"}>
+    <div ref={trackRef} className={reducedMotion?"relative":"relative press-track"}>
+      <div className={reducedMotion?"":"sticky top-14 flex items-center overflow-hidden"}>
         <div className="w-full" inert={!fullyOpen}>{children}</div>
 
         {/* Twin architectural doors — scroll smoothly parts left & right */}

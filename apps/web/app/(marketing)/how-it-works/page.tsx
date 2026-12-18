@@ -75,7 +75,7 @@ export default function HowItWorksPage() {
             <div className="rounded-[12px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-0)] p-5">
               <p className="text-sm font-bold text-[var(--is-color-terracotta-600)]">Living Invitation URL</p>
               <p className="mt-1.5 text-sm leading-relaxed text-[var(--is-color-ink-700)]">
-                A permanent <code className="rounded bg-[var(--is-color-paper-100)] px-1">/i/slug</code> invitation link with one-tap WhatsApp share.
+                Share the published invitation link on WhatsApp.
               </p>
             </div>
             <div className="rounded-[12px] border border-[var(--is-color-paper-200)] bg-[var(--is-color-paper-0)] p-5">
