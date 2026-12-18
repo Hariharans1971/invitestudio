@@ -11,7 +11,7 @@ export default function PricingPage() {
       <main id="main-content" className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-10 sm:px-6 lg:px-8">
         <p className="eyebrow">Simple pricing</p>
         <h1 className="font-display mt-2 text-4xl font-bold tracking-tight text-[var(--is-color-ink-950)] sm:text-5xl">
-          Free to design &amp; download. ₹99 to publish live.
+          Free downloads - ₹99 for a live link
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--is-color-ink-700)]">
           No subscriptions, no per-guest fees, no hidden watermarks. Export PNG/PDF cards free — or
@@ -31,7 +31,7 @@ export default function PricingPage() {
                   "Edit text directly on any showcase template",
                   "Download crisp PNG, JPG, and print PDF files free",
                   "Live mobile and desktop card preview",
-                  "Single-language or bilingual Tamil + English option",
+                  "Edit your wording directly on the card",
                   "Automated invitation health check",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5">

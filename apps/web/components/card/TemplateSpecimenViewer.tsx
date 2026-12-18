@@ -6,39 +6,10 @@ import { GreetingCard } from "./GreetingCard";
 import { InvitationEnvelope } from "./InvitationEnvelope";
 
 export function sampleContentForTemplate(template: TemplateSummary, paletteId?: string): InvitationContent {
-  const samples: Record<
-    string,
-    { names: { en: string; ta: string }; family: { en: string; ta: string }; cer: { en: string; ta: string }; venue: { en: string; ta: string } }
-  > = {
-    wedding: {
-      names: { en: "Maya & Liam", ta: "மாயா & லியாம்" },
-      family: { en: "Join us for our wedding celebration", ta: "திருமண விழாவிற்கு அன்புடன் அழைக்கிறோம்" },
-      cer: { en: "Ceremony & Dinner", ta: "விழா & விருந்து" },
-      venue: { en: "Glasshouse Pavilion", ta: "கிளாஸ்ஹவுஸ் மண்டபம்" },
-    },
-    engagement: {
-      names: { en: "Nikhil & Sara", ta: "நிகில் & சாரா" },
-      family: { en: "Celebrating our engagement", ta: "நிச்சயதார்த்த விழா" },
-      cer: { en: "Engagement Reception", ta: "நிச்சயதார்த்தம்" },
-      venue: { en: "Skyline Terrace", ta: "ஸ்கைலைன் டெரஸ்" },
-    },
-    birthday: {
-      names: { en: "Aria turns 5", ta: "ஆரியா 5வது பிறந்தநாள்" },
-      family: { en: "Games, cake & dinner", ta: "பிறந்தநாள் விருந்து" },
-      cer: { en: "Birthday Party", ta: "பிறந்தநாள் விழா" },
-      venue: { en: "Garden Loft", ta: "கார்டன் லாப்ட்" },
-    },
-    housewarming: {
-      names: { en: "The Rao Family", ta: "ராவ் குடும்பத்தினர்" },
-      family: { en: "Step into our new home", ta: "புதிய இல்லம் புகுவிழா" },
-      cer: { en: "Open House & Brunch", ta: "கிருகப் பிரவேசம்" },
-      venue: { en: "312 Elm Street", ta: "312 எல்ம் தெரு" },
-    },
-  };
-  const s = samples[template.category] ?? samples.wedding!;
+  const s={names:{en:"Save the date",ta:""},family:{en:"Come celebrate with us",ta:""},cer:{en:template.category.replaceAll("-"," "),ta:""},venue:{en:"The Pavilion",ta:""}};
   return {
     schemaVersion: 1,
-    title: template.name,
+    title: "Sample invitation",
     category: template.category,
     names: s.names,
     familyLines: [s.family],
@@ -148,21 +119,7 @@ export function TemplateSpecimenViewer({
         </div>
 
         <div className="flex items-center gap-1 rounded-full border border-[var(--is-color-paper-300)] bg-[var(--is-color-paper-0)] p-0.5 text-xs">
-          {(["en", "ta"] as const).map((l) => (
-            <button
-              key={l}
-              type="button"
-              onClick={() => setLang(l)}
-              aria-pressed={lang === l}
-              className={`rounded-full px-3 py-1 font-medium transition-colors ${
-                lang === l
-                  ? "bg-[var(--is-color-ink-950)] text-white"
-                  : "text-[var(--is-color-ink-700)]"
-              }`}
-            >
-              {l === "en" ? "English" : "தமிழ்"}
-            </button>
-          ))}
+          
         </div>
       </div>
 

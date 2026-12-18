@@ -11,15 +11,14 @@ export function SiteFooter() {
 
   return (
     <footer className="rule relative overflow-hidden bg-[var(--is-color-paper-0)]">
-      <div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-start">
           <div className="max-w-sm">
             <p className="font-display text-xl font-bold text-[var(--is-color-ink-950)]">
               Invite<span className="text-[var(--is-color-terracotta-600)]">Studio</span>
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[var(--is-color-ink-700)]">
-              Design invitations free like Canva, download PNG/PDF anytime, or publish an
-              interactive link with instant RSVP tracking and map pins for ₹99.
+              Free card downloads - optional live RSVPs
             </p>
           </div>
 
@@ -47,7 +46,7 @@ export function SiteFooter() {
         </div>
 
         <div className="rule mt-8 flex flex-col gap-2 pt-5 text-sm text-[var(--is-color-ink-600)] sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} InviteStudio. Payments run in Razorpay test mode.</p>
+          <p>© {new Date().getFullYear()} InviteStudio - Razorpay test mode</p>
           <p>Free PNG &amp; PDF exports - ₹99 interactive publishing</p>
         </div>
       </div>

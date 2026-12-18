@@ -13,7 +13,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 export function ScrollEntranceDoors({ children }: { children: ReactNode }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(true);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -26,8 +26,8 @@ export function ScrollEntranceDoors({ children }: { children: ReactNode }) {
     gsap.registerPlugin(ScrollTrigger);
     const trigger = ScrollTrigger.create({
       trigger: track,
-      start: "top top",
-      end: "bottom bottom",
+      start: "top 56px",
+      end: () => "+="+Math.round(window.innerHeight*0.38),
       scrub: 0.25,
       onUpdate: (self) => {
         setProgress(Math.min(1, Math.max(0, self.progress / 0.65)));
@@ -36,30 +36,21 @@ export function ScrollEntranceDoors({ children }: { children: ReactNode }) {
     return () => trigger.kill();
   }, []);
 
-  function openByScroll() {
-    const track = trackRef.current;
-    if (!track) return;
-    const dist = Math.max(420, Math.round((track.offsetHeight - window.innerHeight) * 0.72));
-    window.scrollTo({ top: dist, behavior: "smooth" });
-  }
+  
 
-  if (reducedMotion) {
-    return <>{children}</>;
-  }
-
-  const fullyOpen = progress >= 0.96;
+  const fullyOpen = reducedMotion || progress >= 0.96;
   const slidePct = progress * 102;
 
   return (
-    <div ref={trackRef} className="relative md:h-[155vh]">
-      <div className="md:sticky md:top-16 md:flex md:min-h-[calc(100vh-4rem)] md:items-center md:overflow-hidden">
-        <div className="w-full">{children}</div>
+    <div ref={trackRef} className={reducedMotion?"relative":"relative h-[140svh]"}>
+      <div className={reducedMotion?"":"sticky top-14 flex h-[calc(100svh-3.5rem)] items-center overflow-hidden"}>
+        <div className="w-full" inert={!fullyOpen}>{children}</div>
 
         {/* Twin architectural doors — scroll smoothly parts left & right */}
         {!fullyOpen && (
           <div
             aria-label="Architectural scroll entrance doors"
-            className={`absolute inset-0 z-20 hidden overflow-hidden md:flex ${
+            className={`absolute inset-0 z-20 flex overflow-hidden ${
               progress > 0.75 ? "pointer-events-none" : ""
             }`}
           >
@@ -100,16 +91,9 @@ export function ScrollEntranceDoors({ children }: { children: ReactNode }) {
                 InviteStudio
               </p>
               <h2 className="font-display mt-3 max-w-lg text-3xl font-bold text-white sm:text-5xl">
-                Design invitations with craft. Share them live.
+                You’re invited
               </h2>
-              <button
-                type="button"
-                onClick={openByScroll}
-                className="mt-7 inline-flex items-center gap-2 rounded-full border border-[#e5c158]/80 bg-[#0c291e]/90 px-7 py-3 text-sm font-semibold tracking-wider text-white uppercase shadow-xl transition-transform hover:scale-105 hover:bg-[#14402f]"
-              >
-                <span>Scroll to open</span>
-                <span aria-hidden="true">↓</span>
-              </button>
+              <p className="mt-6 text-lg font-semibold text-white">Scroll to open ↓</p>
             </div>
           </div>
         )}

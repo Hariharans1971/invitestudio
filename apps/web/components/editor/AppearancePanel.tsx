@@ -147,7 +147,7 @@ export function SwitchModal({
               <span className="font-display">{t.name}</span>
               <span className="mt-1 block text-xs text-[var(--is-color-ink-600)]">
                 {t.photoSlots.length} photo slot{t.photoSlots.length === 1 ? "" : "s"}
-                {t.supportsWishes ? " · wishes" : ""}
+                {t.supportsWishes ? " - wishes" : ""}
               </span>
             </button>
           ))}

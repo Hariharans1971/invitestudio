@@ -6,7 +6,7 @@ import { Reveal } from "@/components/Reveal";
 
 const PILLARS = [
   {
-    tag: "Canva-style canvas",
+    tag: "Card editor",
     title: "Click directly on the card to edit",
     body: "Click any headline, subtitle, date, or venue right on the invitation preview to customize it immediately — with clean placeholders instead of annoying sample text to delete.",
   },
@@ -16,9 +16,9 @@ const PILLARS = [
     body: "Download crisp, ready-to-share card images for WhatsApp or print completely free without creating an account.",
   },
   {
-    tag: "Flexible language",
-    title: "English, Tamil, or bilingual when you want it",
-    body: "Use a single clean language on your card by default, or turn on bilingual Tamil + English whenever your family needs both.",
+    tag: "One card per event",
+    title: "Keep each ceremony short",
+    body: "Select a ceremony and download its own card without retyping the headline.",
   },
   {
     tag: "Pre-publish check",
@@ -47,7 +47,7 @@ export default function FeaturesPage() {
           Creative control meets live event tracking.
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--is-color-ink-700)]">
-          Design freely and download static images like Canva, or publish an interactive link with
+          Design freely and download static images, or publish an interactive link with
           RSVP headcounts, Google Maps pins, and calendar sync for ₹99.
         </p>
 
@@ -64,7 +64,7 @@ export default function FeaturesPage() {
         </div>
 
         <div className="mt-10">
-          <CompetitorComparison />
+          
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">

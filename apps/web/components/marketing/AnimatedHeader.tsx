@@ -8,7 +8,7 @@ import { useAuth } from "@/providers/AuthProvider";
 
 const PUBLIC_NAV = [
   ["/", "Home"],
-  ["/studio", "Free Studio"],
+
   ["/showcase", "Templates"],
   ["/features", "Features"],
   ["/pricing", "Pricing"],
@@ -47,7 +47,7 @@ export function AnimatedHeader() {
         style={{ scaleX: progress }}
         aria-hidden
       />
-      <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
         <Link href="/" className="font-display shrink-0 text-xl font-bold tracking-tight text-[var(--is-color-ink-950)]">
           Invite<span className="text-[var(--is-color-terracotta-600)]">Studio</span>
         </Link>
@@ -105,7 +105,7 @@ export function AnimatedHeader() {
                 href="/studio"
                 className="rounded-[8px] bg-[var(--is-color-terracotta-600)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--is-color-terracotta-500)]"
               >
-                Design free
+                Free studio
               </Link>
             </>
           )}

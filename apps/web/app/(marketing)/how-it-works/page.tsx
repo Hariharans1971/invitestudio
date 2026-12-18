@@ -47,7 +47,7 @@ export default function HowItWorksPage() {
           From blank card to free download or living link in minutes.
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--is-color-ink-700)]">
-          Design freely like Canva and export images at no cost — or publish an interactive
+          Design freely and export images at no cost — or publish an interactive
           invitation link with family RSVP tracking for ₹99.
         </p>
 

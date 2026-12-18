@@ -21,7 +21,7 @@ const LANGUAGE_FILTERS = [
 
 const SYSTEM_FILTERS = [
   { id: "", label: "All design systems" },
-  { id: "tamil-heritage", label: "Tamil Heritage" },
+  { id: "tamil-heritage", label: "Classic" },
   { id: "modern-editorial", label: "Modern Editorial" },
   { id: "joyful-celebrations", label: "Joyful Celebrations" },
   { id: "royal-luxury", label: "Royal Luxury" },
@@ -123,7 +123,7 @@ function TemplateCard({
 
         <p className="mt-3 text-xs font-semibold tracking-[0.12em] text-[var(--is-color-terracotta-600)] uppercase">
           {OCCASION_LABELS[template.category] ?? template.category}
-          {template.format ? ` · ${template.format}` : ""}
+          {template.format ? ` - ${template.format}` : ""}
         </p>
         <h2 className="font-display mt-0.5 text-xl text-[var(--is-color-ink-950)]">
           <Link
@@ -299,7 +299,7 @@ export default function TemplatesPage() {
             <h1 className="font-display mt-2 text-4xl tracking-tight sm:text-5xl">Templates</h1>
             <p className="mt-2.5 max-w-2xl text-[var(--is-color-ink-700)]">
               {loading
-                ? "Loading curated Tamil & English greeting card designs…"
+                ? "Loading designs…"
                 : `${templates.length} designs across ${occasions.length} occasions and 4 design systems. Switch designs later without re-entering your details.`}
             </p>
           </div>
@@ -388,21 +388,7 @@ export default function TemplatesPage() {
               </button>
             ))}
             <span className="mx-1 hidden h-4 w-px bg-[var(--atelier-rule)] sm:inline-block" aria-hidden="true" />
-            {LANGUAGE_FILTERS.map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                onClick={() => setLanguageFilter(l.id)}
-                aria-pressed={languageFilter === l.id}
-                className={`rounded-full px-3 py-1 text-xs transition-colors ${
-                  languageFilter === l.id
-                    ? "bg-[var(--is-color-terracotta-600)] text-[var(--is-color-paper-50)]"
-                    : "border border-[var(--is-color-ink-800)]/18 text-[var(--is-color-ink-700)] hover:bg-[var(--is-color-paper-100)]"
-                }`}
-              >
-                {l.label}
-              </button>
-            ))}
+            
             <button
               type="button"
               onClick={() => setOnlyFavourites((v) => !v)}

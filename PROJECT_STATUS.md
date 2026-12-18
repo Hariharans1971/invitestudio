@@ -337,3 +337,6 @@ half-finished migration in the working tree:
 | Production builds (`web` + `design-system`) | **PASS** (`next build` with `INVITESTUDIO_BUILD_DIR=.next-verify`: 37 routes on `web`, 13 routes on `design-system`) |
 | Playwright E2E (`--project=desktop`, post-final-edit) | **38/38 executed passed** (1 mobile-only skipped; covers `a11y`, `atelier`, `auth`, `journey`, `landing`, `responsive-security` 320–1920px, `visual`) |
 | Playwright E2E (`--project=mobile`, post-final-edit) | **3/3 executed passed** (4 desktop-only skipped) |
+
+## Press studio comparison - 18 December 2026
+Based on feat/modern-canva-studio. Free studio, scroll doors, shared card renderer, ceremony-specific downloads and compact guest view. Existing bilingual records retained. No payment changes. Check /, /studio, /showcase and /i/[slug]. Local checkout unavailable in connector workspace. Full web and API suites pending. Verify preview before merging.

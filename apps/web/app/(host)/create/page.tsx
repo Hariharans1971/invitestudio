@@ -645,7 +645,7 @@ function EditorInner() {
             </button>
             <button
               type="button"
-              onClick={() => printInvitationPdf()}
+              onClick={() => printInvitationPdf(content,lang)}
               className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)]"
             >
               Print / PDF

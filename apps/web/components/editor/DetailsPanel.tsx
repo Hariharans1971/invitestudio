@@ -10,50 +10,15 @@ export function DetailsPanel({
   content: InvitationContent;
   update: (p: Partial<InvitationContent>) => void;
 }) {
-  const mode: "en" | "ta" | "both" =
-    content.languages.length > 1
-      ? "both"
-      : content.languages.includes("ta")
-        ? "ta"
-        : "en";
-
   return (
     <div className="space-y-5 rounded-[14px] border border-[var(--is-color-paper-200)] bg-white p-6">
-      <Field label="Invitation language" fieldPath="languages" hint="Keep one language for a clean card, or choose both">
-        <div className="inline-flex rounded-[10px] border border-[var(--is-color-paper-300)] bg-[var(--is-color-paper-50)] p-1 text-xs font-semibold">
-          {(
-            [
-              ["en", "English only"],
-              ["ta", "Tamil only"],
-              ["both", "Bilingual (EN + தமிழ்)"],
-            ] as const
-          ).map(([id, text]) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={mode === id}
-              onClick={() =>
-                update({
-                  languages: id === "both" ? ["en", "ta"] : [id],
-                })
-              }
-              className={`rounded-[8px] px-3 py-1.5 transition-colors ${
-                mode === id
-                  ? "bg-[var(--is-color-terracotta-600)] text-white"
-                  : "text-[var(--is-color-ink-700)] hover:text-[var(--is-color-ink-950)]"
-              }`}
-            >
-              {text}
-            </button>
-          ))}
-        </div>
-      </Field>
+
 
       <Field label="Invitation title" fieldPath="title" hint="Shown in browser tab and WhatsApp link preview">
         <input
           value={content.title}
           onChange={(e) => update({ title: e.target.value.slice(0, 100) })}
-          placeholder="e.g., Maya & Liam Wedding"
+          placeholder="Event title"
           className={inputCls}
           maxLength={100}
         />
@@ -63,7 +28,7 @@ export function DetailsPanel({
         <BilingualInput
           value={content.names}
           onChange={(v) => update({ names: v })}
-          placeholder="e.g., Maya & Liam"
+          placeholder="Your headline"
           label="Names"
           languages={content.languages}
         />
@@ -81,7 +46,7 @@ export function DetailsPanel({
                     next[i] = v;
                     update({ familyLines: next });
                   }}
-                  placeholder="e.g., Join us for an evening of dinner & celebration"
+                  placeholder="Your message"
                   label="Family line"
                   languages={content.languages}
                 />

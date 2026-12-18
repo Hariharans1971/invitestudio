@@ -175,7 +175,7 @@ export function GuestInvitationClient() {
   const bilingual = content.languages.length > 1;
   const outerBackdrop = highContrast
     ? "#ffffff"
-    : "linear-gradient(155deg, #f7f6f2 0%, #efece6 52%, #e2dfd7 100%)";
+    : "#f5f4f6";
 
   const speechAvailable = typeof window !== "undefined" && "speechSynthesis" in window;
 
@@ -287,16 +287,16 @@ export function GuestInvitationClient() {
           />
 
           {/* Compact Guest Utility Bar below the card (Maps + Calendar Sync without stretching the card) */}
-          {ceremonies.length > 0 && !highContrast && (
+          {ceremonies.length > 0 && (
             <section
               className="mx-auto mt-5 max-w-[390px] rounded-[14px] border border-slate-200 bg-white p-4 shadow-sm"
               aria-label="Directions and calendar sync"
             >
               <p className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
-                Quick Actions - Maps &amp; Calendar
+                Schedule and directions
               </p>
               <div className="mt-2.5 space-y-2.5">
-                {ceremonies.slice(0, 2).map((cer) => {
+                {ceremonies.map((cer) => {
                   const venue = content.venues.find((v) => v.id === cer.venueId);
                   const cerName = (lang === "ta" ? cer.name.ta || cer.name.en : cer.name.en || cer.name.ta) || "Event";
                   const locationStr = venue
@@ -306,7 +306,7 @@ export function GuestInvitationClient() {
                   return (
                     <div key={cer.id} className="rounded-[10px] border border-slate-200 bg-slate-50 px-3 py-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-xs font-semibold text-slate-900">{cerName}</span>
+                        <span className="break-words text-xs font-semibold text-slate-900">{cerName}</span>
                         {venue?.mapLink && (
                           <a
                             href={venue.mapLink}
@@ -318,6 +318,7 @@ export function GuestInvitationClient() {
                           </a>
                         )}
                       </div>
+                      <p className="py-1 text-sm">{cer.date} - {cer.startTime} {cer.endTime && "to "+cer.endTime}</p><p className="break-words">{locationStr}</p>
                       <CalendarActions
                         title={invTitle}
                         ceremonyName={cerName}

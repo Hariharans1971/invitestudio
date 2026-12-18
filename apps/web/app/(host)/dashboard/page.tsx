@@ -172,8 +172,8 @@ export default function DashboardPage() {
                   {inv.title || "(untitled invitation)"}
                 </p>
                 <p className="mt-1 text-sm text-[var(--is-color-ink-600)] capitalize">
-                  {inv.category} · {inv.templateId}
-                  {inv.entitlementEnd ? ` · valid until ${inv.entitlementEnd}` : ""}
+                  {inv.category} - Invitation
+                  {inv.entitlementEnd ? ` - valid until ${inv.entitlementEnd}` : ""}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-3">
