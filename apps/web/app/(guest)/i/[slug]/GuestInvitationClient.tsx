@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { pickTextColor } from "@/lib/contrast";
+import { enrichTemplatePalettes } from "@/lib/palettes";
 import { api, type GuestInvitation } from "@/lib/api";
 import { GreetingCard, bestContrastOn } from "@/components/card/GreetingCard";
 import { InvitationEnvelope } from "@/components/card/InvitationEnvelope";
@@ -69,7 +70,7 @@ export function GuestInvitationClient() {
   }, [slug]);
 
   const content = data?.content;
-  const template = data?.template;
+  const template = data?.template ? enrichTemplatePalettes(data.template) : undefined;
   const palette = useMemo(
     () => template?.palettes.find((p) => p.id === content?.appearance.paletteId) ?? template?.palettes[0],
     [template, content],

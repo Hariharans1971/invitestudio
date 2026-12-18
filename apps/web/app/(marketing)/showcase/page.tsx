@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { api, type TemplateSummary } from "@/lib/api";
+import { enrichTemplatePalettes } from "@/lib/palettes";
 import { AnimatedHeader } from "@/components/marketing/AnimatedHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { TemplateCardArt } from "@/components/card/TemplateCardArt";
@@ -42,9 +43,10 @@ function ShowcaseInner() {
       .showcaseTemplates()
       .then((res) => {
         if (cancelled) return;
-        setExamples(res.templates);
-        if (!selectedId && res.templates[0]) {
-          setSelectedId(res.templates[0].id);
+        const enriched = res.templates.map(enrichTemplatePalettes);
+        setExamples(enriched);
+        if (!selectedId && enriched[0]) {
+          setSelectedId(enriched[0].id);
         }
         setLoading(false);
       })

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { api, type TemplateSummary } from "@/lib/api";
+import { enrichTemplatePalettes } from "@/lib/palettes";
 import { TemplateCardArt } from "@/components/card/TemplateCardArt";
 
 /**
@@ -17,7 +18,7 @@ export function TemplateShowcase() {
     let cancelled = false;
     api
       .showcaseTemplates()
-      .then((r) => !cancelled && setTemplates(r.templates))
+      .then((r) => !cancelled && setTemplates(r.templates.map(enrichTemplatePalettes)))
       .catch(() => !cancelled && setTemplates([]));
     return () => {
       cancelled = true;

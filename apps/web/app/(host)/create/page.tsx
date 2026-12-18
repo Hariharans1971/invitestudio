@@ -12,6 +12,7 @@ import { VenuesPanel } from "@/components/editor/VenuesPanel";
 import { PhotosPanel } from "@/components/editor/PhotosPanel";
 import { AppearancePanel, SwitchModal } from "@/components/editor/AppearancePanel";
 import { exportInvitationImage, printInvitationPdf } from "@/lib/export-card";
+import { enrichTemplatePalettes } from "@/lib/palettes";
 import { emptyContent, uid, type PanelId } from "@/components/editor/types";
 import { TemplateCardArt } from "@/components/card/TemplateCardArt";
 import { CardCrest } from "@/components/card/CardOrnament";
@@ -102,7 +103,7 @@ function EditorInner() {
         if (authStatus === "loading") return;
         const tplData = await api.templates();
         if (cancelled) return;
-        setTemplates(tplData.templates);
+        setTemplates(tplData.templates.map(enrichTemplatePalettes));
 
         if (invitationParam) {
           if (authStatus === "unauthenticated") {

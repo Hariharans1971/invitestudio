@@ -11,6 +11,7 @@ import { SchedulePanel } from "@/components/editor/SchedulePanel";
 import { VenuesPanel } from "@/components/editor/VenuesPanel";
 import { emptyContent } from "@/components/editor/types";
 import { exportInvitationImage, printInvitationPdf } from "@/lib/export-card";
+import { enrichTemplatePalettes } from "@/lib/palettes";
 import { useAuth } from "@/providers/AuthProvider";
 
 const LOCAL_DRAFT_KEY = "invitestudio-local-draft";
@@ -74,9 +75,10 @@ function PublicStudioInner() {
       .showcaseTemplates()
       .then((res) => {
         if (cancelled || res.templates.length === 0) return;
-        setTemplates(res.templates);
+        const enriched = res.templates.map(enrichTemplatePalettes);
+        setTemplates(enriched);
         const picked =
-          (templateParam && res.templates.find((t) => t.id === templateParam)) || res.templates[0]!;
+          (templateParam && enriched.find((t) => t.id === templateParam)) || enriched[0]!;
         setContent((prev) => ({
           ...emptyContent(picked.category, picked.id),
           names: prev.names,
