@@ -342,3 +342,6 @@ half-finished migration in the working tree:
 Based on feat/modern-canva-studio. Free studio, scroll doors, shared card renderer, ceremony-specific downloads and compact guest view. Existing bilingual records retained. No payment changes. Check /, /studio, /showcase and /i/[slug]. Local checkout unavailable in connector workspace. Full web and API suites pending. Verify preview before merging.
 
 Preview verification - first build passed Next.js compilation, type checks and 33 static pages on Vercel. Desktop Chrome verified door scrolling, anonymous studio, blank headline and palette change retaining text. PNG event timed out in cloud browser. Added explicit save fallback, merged featured and built-in catalogues and updated Playwright tests. Checked text/background contrast 8.52 to 12.91 and ran stubbed canvas smoke checks on 96 combinations. Full browser and API suites remain unverified.
+
+## Event workspace - 18 Dec 2026
+Full width shell, selected event, attendance per ceremony, anonymous vendor summary, existing checklist API and interactive card preview. /workspace-demo uses synthetic data and in-memory tasks only. Test dashboard with one or many events, slow API, filter changes and reduced motion. Vercel build and Chrome review pending at commit time. No migration or billing changes.

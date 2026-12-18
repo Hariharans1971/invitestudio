@@ -20,6 +20,6 @@ export default function Landing(){
     <Library home/>
     <section className="press-live"><div><h2>One family, different plans?</h2>
       <p>Four coming to dinner and two to the ceremony? Collect both counts in one reply and keep directions and timings on the same link</p></div>
-      <Link href="/pricing">Live RSVP - ₹99 in test mode →</Link></section>
+      <Link href="/workspace-demo">Try the host dashboard →</Link></section>
   </main><SiteFooter/></>
 }

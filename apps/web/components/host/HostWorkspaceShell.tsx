@@ -1,201 +1,60 @@
 "use client";
-
-import { useState, type ReactNode } from "react";
+import {useState,type ReactNode} from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useAuth } from "@/providers/AuthProvider";
+import {usePathname} from "next/navigation";
+import {useAuth} from "@/providers/AuthProvider";
 
-const HOST_NAV = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/dashboard/drafts", label: "Drafts" },
-  { href: "/dashboard/published", label: "Published invitations" },
-  { href: "/templates", label: "Templates" },
-  { href: "/create", label: "Create invitation" },
-  { href: "/dashboard/guests", label: "Guest management" },
-  { href: "/dashboard/analytics", label: "RSVP analytics" },
-  { href: "/dashboard/orders", label: "Orders & invoices" },
-  { href: "/dashboard/settings", label: "Account settings" },
+const groups=[
+  ["Library",[
+    ["/dashboard","Dashboard","M3 3h7v8H3z M14 3h7v4h-7z M3 15h7v6H3z M14 11h7v10h-7z"],
+    ["/dashboard/drafts","Drafts","M4 21l1-5L17 4a2 2 0 014 4L9 20z M15 6l4 4"],
+    ["/dashboard/published","Published","M2 5h20v14H2z M2 5l10 8 10-8"],
+    ["/templates","Templates","M4 4h7v16H4z M15 4h5v16h-5z"]
+  ]],
+  ["Planning",[
+    ["/dashboard/guests","Guests","M3 21v-2a6 6 0 0112 0v2 M9 4a4 4 0 100 8 4 4 0 000-8 M16 5a4 4 0 010 7 M17 15q4 0 4 6"],
+    ["/dashboard/analytics","RSVP analytics","M4 3v18h17 M9 16v-4 M14 16V5 M19 16V9"]
+  ]],
+  ["Account",[
+    ["/dashboard/orders","Orders & invoices","M5 3h14v18l-3-2-4 2-4-2-3 2z M9 8h6 M9 13h4"],
+    ["/dashboard/settings","Settings","M3 6h4m4 0h10M3 18h9m4 0h5M7 4h4v4H7zM12 16h4v4h-4z"]
+  ]]
 ] as const;
 
-/**
- * Authenticated host workspace chrome: full-width responsive layout with crisp Coolors contrast.
- */
-export function HostWorkspaceShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
-  const { user, signOut } = useAuth();
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  const isStudioOrCheckout =
-    pathname === "/create" ||
-    pathname.startsWith("/create/") ||
-    pathname.startsWith("/checkout/");
-
-  if (isStudioOrCheckout) {
-    return (
-      <div className="min-h-screen bg-[var(--is-color-paper-50)]">
-        <div className="border-b border-[var(--is-color-paper-200)] bg-white px-4 py-2 text-xs sm:px-6">
-          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3">
-            <nav className="flex items-center gap-4" aria-label="Host workspace quick links">
-              <Link href="/dashboard" className="font-semibold text-[var(--is-color-ink-900)] hover:underline">
-                ← Dashboard
-              </Link>
-              <Link href="/templates" className="font-medium text-[var(--is-color-ink-700)] hover:underline">
-                Templates
-              </Link>
-              <Link href="/dashboard/orders" className="hidden font-medium text-[var(--is-color-ink-700)] hover:underline sm:inline">
-                Orders
-              </Link>
-            </nav>
-            <div className="flex items-center gap-3">
-              {user && (
-                <span className="hidden font-medium text-[var(--is-color-ink-600)] sm:inline">{user.email}</span>
-              )}
-              <button
-                type="button"
-                onClick={() => void signOut("/")}
-                className="font-semibold text-[var(--is-color-terracotta-600)] hover:underline"
-              >
-                Sign out
-              </button>
-            </div>
-          </div>
-        </div>
-        {children}
+export function HostWorkspaceShell({children,demo=false}:{children:ReactNode;demo?:boolean}){
+  const path=usePathname();
+  const {user,signOut}=useAuth();
+  const [open,toggle]=useState(false);
+  const current=demo?"/dashboard":path;
+  const compact=path.startsWith("/create")||path.startsWith("/checkout/");
+  return <div className="event-shell">
+    <header className="event-top">
+      {compact?<Link href="/dashboard">← Dashboard</Link>:<button className="event-toggle" aria-controls="event-nav" aria-expanded={open} onClick={()=>toggle(!open)}>Menu</button>}
+      <Link href={demo?"/":"/dashboard"} className="event-word">Invite<span>Studio</span></Link>
+      <div className="event-account">
+        {demo?<strong>Sample workspace</strong>:<span>{user?.email}</span>}
+        {compact?<><Link href="/templates">Templates</Link><Link href="/dashboard/orders">Orders</Link></>:
+          <Link className="event-primary" href={demo?"/studio":"/create"}>{demo?"Free studio":"+ Create invitation"}</Link>}
+        {!demo&&<button onClick={()=>void signOut("/")}>Sign out</button>}
       </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-[var(--is-color-paper-50)]">
-      <header className="sticky top-0 z-40 border-b border-[var(--is-color-paper-200)] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-15 w-full max-w-[1600px] items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-expanded={mobileOpen}
-              aria-controls="host-mobile-nav"
-              className="rounded-[8px] border border-[var(--is-color-paper-300)] px-3 py-1.5 text-xs font-semibold lg:hidden"
-            >
-              Menu {mobileOpen ? "−" : "+"}
-            </button>
-            <Link href="/dashboard" className="font-display text-xl font-bold text-[var(--is-color-ink-950)]">
-              Invite<span className="text-[var(--is-color-terracotta-600)]">Studio</span>
-            </Link>
-            <span className="hidden rounded-full bg-[var(--is-color-paper-100)] px-3 py-0.5 text-xs font-semibold text-[var(--is-color-ink-700)] sm:inline">
-              Host workspace
-            </span>
-          </div>
-          <div className="flex items-center gap-3 text-sm">
-            {user && (
-              <span className="hidden text-xs font-medium text-[var(--is-color-ink-600)] md:inline">
-                {user.email}
-              </span>
-            )}
-            <Link
-              href="/create"
-              className="rounded-[8px] bg-[var(--is-color-terracotta-600)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--is-color-terracotta-500)] sm:text-sm"
-            >
-              + Create invitation
-            </Link>
-            <button
-              type="button"
-              onClick={() => void signOut("/")}
-              className="hidden rounded-[8px] border border-[var(--is-color-paper-300)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)] lg:inline-flex"
-            >
-              Sign out
-            </button>
-          </div>
+    </header>
+    {compact?children:<div className="event-shell-grid">
+      <nav className="event-sidebar" id="event-nav" data-open={open} aria-label="Workspace navigation">
+        {groups.map(([group,items])=><div key={group}>
+          <p>{group}</p>
+          {items.map(([href,title,icon])=><Link key={href} href={demo&&href==="/dashboard"?"/workspace-demo":demo&&href==="/templates"?"/showcase":href}
+            aria-current={current===href?"page":undefined} onClick={()=>toggle(false)}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={icon}/></svg>{title}
+          </Link>)}
+        </div>)}
+        {!demo&&user?.is_admin&&<Link href="/admin">Admin console</Link>}
+        <div className="event-bottom">
+          <Link href="/studio">Free card studio ↗</Link>
+          <Link href="/">Public website ↗</Link>
+          {!demo&&<button className="event-toggle" onClick={()=>void signOut("/")}>Sign out</button>}
         </div>
-        {mobileOpen && (
-          <nav
-            id="host-mobile-nav"
-            aria-label="Host mobile navigation"
-            className="border-t border-[var(--is-color-paper-200)] bg-white px-4 py-3 lg:hidden"
-          >
-            <ul className="grid gap-1 text-sm">
-              {HOST_NAV.map((item) => {
-                const active =
-                  item.href === "/dashboard"
-                    ? pathname === "/dashboard"
-                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={() => setMobileOpen(false)}
-                      className={`block rounded-[8px] px-3 py-2 ${
-                        active
-                          ? "bg-[var(--is-color-terracotta-600)] font-semibold text-white"
-                          : "text-[var(--is-color-ink-700)] hover:bg-[var(--is-color-paper-100)]"
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-              <li className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => void signOut("/")}
-                  className="w-full rounded-[8px] border border-[var(--is-color-paper-300)] px-3 py-2 text-left text-sm font-semibold text-[var(--is-color-terracotta-600)]"
-                >
-                  Sign out
-                </button>
-              </li>
-            </ul>
-          </nav>
-        )}
-      </header>
-
-      <div className="mx-auto grid w-full max-w-[1600px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[240px_1fr]">
-        <aside className="hidden lg:block">
-          <nav aria-label="Workspace navigation" className="sticky top-20 space-y-1 rounded-[14px] border border-[var(--is-color-paper-200)] bg-white p-3 shadow-sm">
-            {HOST_NAV.map((item) => {
-              const active =
-                item.href === "/dashboard"
-                  ? pathname === "/dashboard"
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`block rounded-[10px] px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                    active
-                      ? "bg-[var(--is-color-terracotta-600)] font-semibold text-white"
-                      : "text-[var(--is-color-ink-700)] hover:bg-[var(--is-color-paper-100)] hover:text-[var(--is-color-ink-950)]"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-            {user?.is_admin && (
-              <Link
-                href="/admin"
-                className={`block rounded-[10px] px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                  pathname.startsWith("/admin")
-                    ? "bg-[var(--is-color-terracotta-600)] font-semibold text-white"
-                    : "text-[var(--is-color-ink-700)] hover:bg-[var(--is-color-paper-100)]"
-                }`}
-              >
-                Admin console
-              </Link>
-            )}
-            <div className="border-t border-[var(--is-color-paper-200)] pt-3">
-              <Link
-                href="/"
-                className="block rounded-[10px] px-3.5 py-2 text-xs font-semibold text-[var(--is-color-ink-600)] hover:text-[var(--is-color-terracotta-600)]"
-              >
-                View public site ↗
-              </Link>
-            </div>
-          </nav>
-        </aside>
-        <div className="min-w-0">{children}</div>
-      </div>
-    </div>
-  );
+      </nav>
+      <div className="event-main">{children}</div>
+    </div>}
+  </div>
 }
