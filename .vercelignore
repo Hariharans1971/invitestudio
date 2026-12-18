@@ -5,6 +5,10 @@ node_modules
 **/.venv
 .next
 **/.next
+.next-verify
+**/.next-verify
+**/.env.local
+**/.env.vercel
 dist
 **/dist
 .turbo

@@ -170,3 +170,10 @@ def test_invoice_marks_test_document():
     details = c.get(f"/api/dashboard/invitations/{inv['id']}").json()
     assert details["invoices"][0]["id"] == inv_id
     assert details["invoices"][0]["reference"] == verify_res["invoice"]["reference"]
+
+    # Ephemeral storage loss (e.g. serverless /tmp cold start) re-materializes the PDF on download
+    from app.services.storage import invoice_path as _inv_path
+    _inv_path(f"{verify_res['invoice']['reference']}-v1.pdf").unlink(missing_ok=True)
+    dl = c.get(f"/api/invoices/{inv_id}/download")
+    assert dl.status_code == 200
+    assert dl.content.startswith(b"%PDF")

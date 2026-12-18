@@ -312,3 +312,5 @@ half-finished migration in the working tree:
 | Live Razorpay TEST payment in Chromium | **PASS** (Netbanking → Success → `PublishSuccessCard` → PDF `TI-42ABAF05` (`%PDF-1.3`, 17,329 bytes) → live `/i/HXYbZFl5waP0O_oV` guest invitation) |
 | Playwright E2E (`--project=desktop`: `a11y`, `atelier`, `journey`, `landing`, `responsive-security`) | **30/30 passed** |
 | Playwright E2E (`--project=mobile`: `landing`) | **2/2 executed passed** (1 desktop-only skipped) |
+| Vercel Production Deploy (`invitestudio-api` + `invitestudio-web`, 2026-12-18) | **READY** (`https://invitestudio-api.vercel.app` & `https://invitestudio-web.vercel.app`, `/api/health` 200, `/` 200) |
+| Live Vercel Production Razorpay TEST E2E (Chromium) | **PASS** (Netbanking → Success → `PublishSuccessCard` → PDF `TI-9169874C` (`%PDF-1.3`, 17,329 bytes) → live `https://invitestudio-web.vercel.app/i/yLbwokp9gkAoJvrr` guest page) |
