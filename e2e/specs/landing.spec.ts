@@ -6,14 +6,18 @@ import { expect, test } from "@playwright/test";
  */
 
 test.describe("landing", () => {
-  test("renders high-contrast Coolors layout with scroll doors & animations (desktop)", async ({ page }, testInfo) => {
+  test("renders Forest Emerald & Alabaster layout with scroll-open doors & animations (desktop)", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === "mobile", "desktop-only assertions");
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
+    // Architectural scroll entrance doors start visible at top; scrolling opens them cleanly
+    const scrollDoors = page.locator('[aria-label="Architectural scroll entrance doors"]');
+    await expect(scrollDoors).toBeVisible();
+
     // Token background + font stack applied (Tailwind pipeline live)
     const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bodyBg).toBe("rgb(248, 250, 252)");
+    expect(bodyBg).toBe("rgb(247, 246, 242)");
     const bodyFont = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
     expect(bodyFont).toMatch(/Inter/i);
 
@@ -21,15 +25,23 @@ test.describe("landing", () => {
     const h1Font = await page.locator("h1").first().evaluate((el) => getComputedStyle(el).fontFamily);
     expect(h1Font).toMatch(/Plus Jakarta Sans/i);
 
-    // Primary CTA Electric Indigo ("Design free" opens the public studio without login)
+    // Primary CTA Botanical Forest Emerald ("Design free" opens the public studio without login)
     const cta = page.getByRole("banner").getByRole("link", { name: "Design free" });
-    await expect(cta).toHaveCSS("background-color", "rgb(79, 70, 229)");
+    await expect(cta).toHaveCSS("background-color", "rgb(15, 81, 50)");
 
     // Nav links are not default-blue underlined anchors
     const navLink = page.locator("header nav a").first();
     await expect(navLink).toHaveCSS("text-decoration-line", "none");
 
-    // Envelope/3D hero present and prominent
+    // Scroll down parts the architectural doors and condenses the header
+    const headerBefore = await page.locator("header").first().evaluate((el) => el.getBoundingClientRect().height);
+    await page.mouse.wheel(0, 620);
+    await page.waitForTimeout(550);
+    await expect(scrollDoors).toBeHidden({ timeout: 5_000 });
+    const headerAfter = await page.locator("header").first().evaluate((el) => el.getBoundingClientRect().height);
+    expect(headerAfter).toBeLessThan(headerBefore);
+
+    // Envelope/3D hero visible after opening doors
     const heroBox = await page.locator(".envelope, canvas").first().boundingBox();
     expect(heroBox).not.toBeNull();
     expect(heroBox!.width).toBeGreaterThanOrEqual(200);
@@ -43,13 +55,6 @@ test.describe("landing", () => {
     // Lazy 3D scene loads on capable desktop (WebGL present in headless chromium)
     await expect(page.locator("canvas").first()).toBeVisible({ timeout: 20_000 });
 
-    // Animated header condenses on scroll
-    const headerBefore = await page.locator("header").first().evaluate((el) => el.getBoundingClientRect().height);
-    await page.mouse.wheel(0, 500);
-    await page.waitForTimeout(500);
-    const headerAfter = await page.locator("header").first().evaluate((el) => el.getBoundingClientRect().height);
-    expect(headerAfter).toBeLessThan(headerBefore);
-
     // Scroll-driven studio doors section activates on scroll
     await page.evaluate(async () => {
       const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -59,8 +64,8 @@ test.describe("landing", () => {
       }
     });
     await page.waitForTimeout(600);
-    const scrollDoors = page.locator('section[aria-label="Scroll doors — How InviteStudio works"]');
-    await expect(scrollDoors).toBeVisible();
+    const scrollCinema = page.locator('section[aria-label="Scroll doors — How InviteStudio works"]');
+    await expect(scrollCinema).toBeVisible();
     const storyStats = await page.evaluate(() => {
       const cards = Array.from(document.querySelectorAll(".story-paper"));
       return {

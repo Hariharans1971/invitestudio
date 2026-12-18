@@ -12,10 +12,10 @@ const statusTone: Record<string, string> = {
 };
 
 const QUICK_STARTERS = [
-  { templateId: "wedding-01", category: "Wedding", title: "Modern Editorial", accent: "#4f46e5" },
-  { templateId: "birthday-01", category: "Birthday", title: "Celebration Pop", accent: "#059669" },
-  { templateId: "engagement-01", category: "Engagement", title: "Slate Studio", accent: "#0284c7" },
-  { templateId: "housewarming-01", category: "Housewarming", title: "Open House", accent: "#d97706" },
+  { templateId: "wedding-01", category: "Wedding", title: "Forest Emerald", accent: "#0f5132" },
+  { templateId: "birthday-01", category: "Birthday", title: "Festive Coral", accent: "#b84a27" },
+  { templateId: "engagement-01", category: "Engagement", title: "Rose Blush", accent: "#be123c" },
+  { templateId: "housewarming-01", category: "Housewarming", title: "Botanical Sage", accent: "#166534" },
 ] as const;
 
 export default function DashboardPage() {

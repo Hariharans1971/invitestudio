@@ -1,32 +1,32 @@
-/* InviteStudio base styles — consumes Coolors high-contrast tokens as CSS variables.
-   Visual direction: Crisp White, Midnight Slate & Electric Indigo. */
+/* InviteStudio base styles — consumes Editorial Botanical & Obsidian tokens.
+   Visual direction: Alabaster White, Obsidian Charcoal & Forest Emerald (non-AI palette). */
 
 :root {
-  --is-color-ink-950: #0f172a;
-  --is-color-ink-900: #1e293b;
-  --is-color-ink-800: #334155;
-  --is-color-ink-700: #475569;
-  --is-color-ink-600: #64748b;
-  --is-color-ink-500: #94a3b8;
+  --is-color-ink-950: #111111;
+  --is-color-ink-900: #1f1f1d;
+  --is-color-ink-800: #353531;
+  --is-color-ink-700: #4a4a45;
+  --is-color-ink-600: #66655f;
+  --is-color-ink-500: #8c8b82;
   --is-color-paper-0: #ffffff;
-  --is-color-paper-50: #f8fafc;
-  --is-color-paper-100: #f1f5f9;
-  --is-color-paper-200: #e2e8f0;
-  --is-color-paper-300: #cbd5e1;
-  --is-color-terracotta-600: #4f46e5;
-  --is-color-terracotta-500: #4338ca;
-  --is-color-terracotta-400: #6366f1;
-  --is-color-maroon-800: #1e1b4b;
-  --is-color-maroon-700: #312e81;
-  --is-color-maroon-600: #4338ca;
-  --is-color-gold-500: #d97706;
-  --is-color-gold-400: #f59e0b;
-  --is-color-leaf-700: #059669;
-  --is-color-leaf-600: #10b981;
-  --is-color-semantic-success: #059669;
-  --is-color-semantic-warning: #d97706;
-  --is-color-semantic-danger: #dc2626;
-  --is-color-semantic-info: #2563eb;
+  --is-color-paper-50: #f7f6f2;
+  --is-color-paper-100: #efece6;
+  --is-color-paper-200: #e2dfd7;
+  --is-color-paper-300: #c9c4b8;
+  --is-color-terracotta-600: #0f5132;
+  --is-color-terracotta-500: #0b3d26;
+  --is-color-terracotta-400: #146c43;
+  --is-color-maroon-800: #0c291e;
+  --is-color-maroon-700: #14402f;
+  --is-color-maroon-600: #19523b;
+  --is-color-gold-500: #b48228;
+  --is-color-gold-400: #c99a3c;
+  --is-color-leaf-700: #0f5132;
+  --is-color-leaf-600: #157347;
+  --is-color-semantic-success: #0f5132;
+  --is-color-semantic-warning: #b48228;
+  --is-color-semantic-danger: #b91c1c;
+  --is-color-semantic-info: #0d5c63;
   --is-font-family-display: "Plus Jakarta Sans", "Noto Sans Tamil", system-ui, sans-serif;
   --is-font-family-body: "Inter", "Noto Sans Tamil", system-ui, sans-serif;
   --is-font-family-tamil: "Noto Sans Tamil", system-ui, sans-serif;

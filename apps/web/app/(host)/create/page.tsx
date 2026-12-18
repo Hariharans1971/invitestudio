@@ -624,7 +624,7 @@ function EditorInner() {
               onClick={() => {
                 const pal =
                   template?.palettes.find((p) => p.id === content.appearance.paletteId) ??
-                  template?.palettes[0] ?? { bg: "#ffffff", fg: "#0f172a", accent: "#4f46e5" };
+                  template?.palettes[0] ?? { bg: "#ffffff", fg: "#111111", accent: "#0f5132" };
                 void exportInvitationImage(content, pal, "png", lang);
               }}
               className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)]"
@@ -636,7 +636,7 @@ function EditorInner() {
               onClick={() => {
                 const pal =
                   template?.palettes.find((p) => p.id === content.appearance.paletteId) ??
-                  template?.palettes[0] ?? { bg: "#ffffff", fg: "#0f172a", accent: "#4f46e5" };
+                  template?.palettes[0] ?? { bg: "#ffffff", fg: "#111111", accent: "#0f5132" };
                 void exportInvitationImage(content, pal, "jpeg", lang);
               }}
               className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)]"

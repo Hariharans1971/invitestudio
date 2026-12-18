@@ -27,29 +27,29 @@ function drawCardTexture(): HTMLCanvasElement {
   ctx.fillRect(0, 0, 1440, 960);
 
   // Clean architectural frame
-  ctx.strokeStyle = "#4f46e5";
+  ctx.strokeStyle = "#0f5132";
   ctx.lineWidth = 4;
   ctx.strokeRect(48, 48, 1344, 864);
-  ctx.strokeStyle = "#cbd5e1";
+  ctx.strokeStyle = "#c9c4b8";
   ctx.lineWidth = 1.5;
   ctx.strokeRect(64, 64, 1312, 832);
 
   // Top monogram mark
   ctx.save();
   ctx.translate(720, 150);
-  ctx.strokeStyle = "#4f46e5";
+  ctx.strokeStyle = "#0f5132";
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(0, 0, 34, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.fillStyle = "#4f46e5";
+  ctx.fillStyle = "#0f5132";
   ctx.textAlign = "center";
   ctx.font = "700 22px Plus Jakarta Sans, Inter, sans-serif";
   ctx.fillText("M · L", 0, 8);
   ctx.restore();
 
   ctx.textAlign = "center";
-  ctx.fillStyle = "#4f46e5";
+  ctx.fillStyle = "#0f5132";
   ctx.font = "600 24px Inter, system-ui, sans-serif";
   ctx.fillText("YOU ARE INVITED", 720, 250);
 
@@ -75,7 +75,7 @@ function drawCardTexture(): HTMLCanvasElement {
   ctx.font = "400 28px Inter, system-ui, sans-serif";
   ctx.fillText("Glasshouse Pavilion - City Center", 720, 680);
 
-  ctx.fillStyle = "#4f46e5";
+  ctx.fillStyle = "#0f5132";
   ctx.font = "600 28px Inter, system-ui, sans-serif";
   ctx.fillText("Download PNG Free - Or Publish Interactive Link", 720, 790);
 
@@ -87,12 +87,13 @@ function drawFoldTexture(): HTMLCanvasElement {
   c.width = 1024;
   c.height = 360;
   const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#eef2ff";
+  ctx.fillStyle = "#f2f6f0";
+  c.getContext("2d");
   ctx.fillRect(0, 0, 1024, 360);
-  ctx.strokeStyle = "#4f46e5";
+  ctx.strokeStyle = "#0f5132";
   ctx.lineWidth = 2;
   ctx.strokeRect(24, 24, 976, 312);
-  ctx.fillStyle = "#1e1b4b";
+  ctx.fillStyle = "#0c291e";
   ctx.textAlign = "center";
   ctx.font = "700 24px Inter, system-ui, sans-serif";
   ctx.fillText("1-CLICK FAMILY RSVP - MAPS - CALENDAR SYNC", 512, 165);
@@ -105,8 +106,8 @@ function drawFoldTexture(): HTMLCanvasElement {
 function PaperScene({
   open,
   onToggle,
-  envelopeColor = "#1e1b4b",
-  pocketColor = "#312e81",
+  envelopeColor = "#0f3d2e",
+  pocketColor = "#14532d",
 }: {
   open: boolean;
   onToggle: () => void;
@@ -227,7 +228,7 @@ function PaperScene({
         <group ref={fold} position={[0, -1.1, 0]}>
           <mesh position={[0, -0.44, 0]}>
             <boxGeometry args={[3.32, 0.88, 0.02]} />
-            <meshStandardMaterial color="#eef2ff" roughness={0.9} />
+            <meshStandardMaterial color="#f2f6f0" roughness={0.9} />
           </mesh>
           <mesh position={[0, -0.44, 0.016]}>
             <planeGeometry args={[3.16, 0.78]} />
@@ -253,7 +254,7 @@ function PaperScene({
           </mesh>
           <mesh position={[0, 0, 0.045]}>
             <ringGeometry args={[0.17, 0.19, 40]} />
-            <meshStandardMaterial color="#1e1b4b" />
+            <meshStandardMaterial color="#0c291e" />
           </mesh>
         </group>
       </group>
@@ -265,8 +266,8 @@ export function Hero3D({
   open,
   onToggle,
   onFailure,
-  envelopeColor = "#1e1b4b",
-  pocketColor = "#312e81",
+  envelopeColor = "#0f3d2e",
+  pocketColor = "#14532d",
 }: {
   open: boolean;
   onToggle: () => void;
@@ -291,7 +292,7 @@ export function Hero3D({
       >
         <ambientLight intensity={1.7} />
         <directionalLight position={[3, 6, 5]} intensity={2.4} />
-        <directionalLight position={[-4, -2, 3]} intensity={0.6} color="#e0e7ff" />
+        <directionalLight position={[-4, -2, 3]} intensity={0.6} color="#f2f6f0" />
         <PaperScene open={open} onToggle={onToggle} envelopeColor={envelopeColor} pocketColor={pocketColor} />
       </Canvas>
     </div>

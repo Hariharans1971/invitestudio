@@ -5,9 +5,9 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const DEMO_PALETTES = [
-  { id: "indigo", name: "Midnight Indigo", bg: "#1e1b4b", fg: "#ffffff", accent: "#a5b4fc", border: "#4f46e5" },
-  { id: "crisp", name: "Crisp White", bg: "#ffffff", fg: "#0f172a", accent: "#4f46e5", border: "#cbd5e1" },
-  { id: "emerald", name: "Forest Emerald", bg: "#064e3b", fg: "#ffffff", accent: "#6ee7b7", border: "#10b981" },
+  { id: "emerald", name: "Forest Emerald", bg: "#0f3d2e", fg: "#ffffff", accent: "#e5c158", border: "#0f5132" },
+  { id: "alabaster", name: "Alabaster White", bg: "#ffffff", fg: "#111111", accent: "#0f5132", border: "#c9c4b8" },
+  { id: "blush", name: "Blush Rose", bg: "#fff1f2", fg: "#881337", accent: "#be123c", border: "#fda4af" },
 ] as const;
 
 /** Interactive product demos on the landing page with neutral example copy. */

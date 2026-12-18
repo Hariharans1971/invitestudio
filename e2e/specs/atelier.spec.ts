@@ -9,6 +9,11 @@ test("NFR-A11Y-002: WebGL failure retains keyboard opening and return", async ({
     } as typeof original;
   });
   await page.goto("/");
+  const scrollBtn = page.getByRole("button", { name: /Scroll to open/i });
+  if (await scrollBtn.isVisible()) {
+    await scrollBtn.click();
+    await expect(scrollBtn).toBeHidden({ timeout: 5_000 });
+  }
   const envelope = page.getByRole("button", { name: /Open invitation envelope/ });
   await envelope.focus();
   await page.keyboard.press("Enter");

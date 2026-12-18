@@ -202,7 +202,7 @@ function CheckoutInner() {
         name: "InviteStudio",
         description: invitation?.title ? `Invitation publishing — ${invitation.title}` : "Invitation publishing",
         prefill: user ? { email: user.email, name: user.name || undefined } : undefined,
-        theme: { color: "#4f46e5" },
+        theme: { color: "#0f5132" },
         handler: (resp: RazorpayHandlerResponse) => {
           void handleRazorpayResponse(resp);
         },

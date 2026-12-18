@@ -27,12 +27,12 @@ const FALLBACK_TEMPLATES: TemplateSummary[] = [
     supportsWishes: true,
     supportsMultipleCeremonies: true,
     palettes: [
-      { id: "default", name: "Royal Sapphire & Gold", bg: "#1e3a8a", fg: "#ffffff", accent: "#fbbf24" },
-      { id: "emerald", name: "Emerald & Mint", bg: "#064e3b", fg: "#ffffff", accent: "#6ee7b7" },
+      { id: "default", name: "Forest Emerald & Gold", bg: "#0f3d2e", fg: "#ffffff", accent: "#e5c158" },
       { id: "blush", name: "Blush Rose & Berry", bg: "#fff1f2", fg: "#881337", accent: "#be123c" },
-      { id: "lavender", name: "Lavender & Plum", bg: "#f5f3ff", fg: "#3b0764", accent: "#6d28d9" },
-      { id: "coral", name: "Sunset Coral", bg: "#fff7ed", fg: "#7c2d12", accent: "#c2410c" },
-      { id: "crisp", name: "Crisp White & Cobalt", bg: "#ffffff", fg: "#0f172a", accent: "#2563eb" },
+      { id: "coral", name: "Terracotta Coral", bg: "#b84a27", fg: "#ffffff", accent: "#fef08a" },
+      { id: "sage", name: "Botanical Sage", bg: "#f2f6f0", fg: "#1b3b2b", accent: "#166534" },
+      { id: "teal", name: "Ocean Teal & Sun", bg: "#0d5c63", fg: "#ffffff", accent: "#fde047" },
+      { id: "alabaster", name: "Alabaster & Emerald", bg: "#ffffff", fg: "#111111", accent: "#0f5132" },
     ],
     typographies: [{ id: "default", name: "Clean Geometric", display: "sans", body: "sans" }],
     animations: [{ id: "default", name: "Smooth", type: "fade" }],
@@ -99,7 +99,7 @@ function PublicStudioInner() {
   const activeTemplate = templates.find((t) => t.id === content.appearance.templateId) ?? templates[0]!;
   const activePalette =
     activeTemplate.palettes.find((p) => p.id === content.appearance.paletteId) ??
-    activeTemplate.palettes[0] ?? { bg: "#ffffff", fg: "#0f172a", accent: "#4f46e5" };
+    activeTemplate.palettes[0] ?? { bg: "#ffffff", fg: "#111111", accent: "#0f5132" };
 
   function update(patch: Partial<InvitationContent>) {
     setContent((prev) => ({ ...prev, ...patch }));

@@ -6,42 +6,42 @@ import { Reveal } from "@/components/Reveal";
 
 const SYSTEM_SWATCHES = [
   {
-    id: "indigo-studio",
-    name: "Midnight Indigo",
+    id: "emerald-studio",
+    name: "Forest Emerald",
     font: "Plus Jakarta Sans",
-    bg: "#1e1b4b",
+    bg: "#0f3d2e",
     fg: "#ffffff",
-    accent: "#a5b4fc",
+    accent: "#e5c158",
     sampleTitle: "Maya & Liam",
     sampleSub: "Saturday, 14 Nov - 6:00 PM",
   },
   {
     id: "crisp-editorial",
-    name: "Crisp White",
+    name: "Alabaster White",
     font: "Modern Editorial",
     bg: "#ffffff",
-    fg: "#0f172a",
-    accent: "#4f46e5",
+    fg: "#111111",
+    accent: "#0f5132",
     sampleTitle: "Nikhil & Sara",
     sampleSub: "Sunday, 22 Mar - 5:30 PM",
   },
   {
-    id: "emerald-festive",
-    name: "Forest Emerald",
+    id: "blush-rose",
+    name: "Rose Blush",
     font: "Clean Sans",
-    bg: "#064e3b",
-    fg: "#ffffff",
-    accent: "#6ee7b7",
+    bg: "#fff1f2",
+    fg: "#881337",
+    accent: "#be123c",
     sampleTitle: "The Rao Family",
     sampleSub: "Open House - 10:30 AM",
   },
   {
-    id: "charcoal-minimal",
-    name: "Slate Noir",
+    id: "obsidian-minimal",
+    name: "Obsidian Brass",
     font: "Geometric Sans",
-    bg: "#0f172a",
+    bg: "#141413",
     fg: "#ffffff",
-    accent: "#38bdf8",
+    accent: "#e5b84b",
     sampleTitle: "Aria’s 5th Birthday",
     sampleSub: "Garden Loft - 6:00 PM",
   },
@@ -277,7 +277,7 @@ export function EditorialBento() {
                 </div>
                 <div className="flex items-center justify-between border-t border-[var(--is-color-paper-200)] pt-2">
                   <span className="font-semibold text-[var(--is-color-ink-900)]">Live Link + Invoice</span>
-                  <span className="rounded-full bg-[#e0e7ff] px-2.5 py-0.5 font-semibold text-[#3730a3]">
+                  <span className="rounded-full bg-[#e6f4ea] px-2.5 py-0.5 font-semibold text-[#0f5132]">
                     ₹99 one-time
                   </span>
                 </div>

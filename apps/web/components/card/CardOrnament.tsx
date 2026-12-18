@@ -104,7 +104,7 @@ export function CardDivider({
 /** Clean circular emblem used on envelopes and confirmation cards. */
 export function WaxSeal({
   label = "IS",
-  bg = "#4f46e5",
+  bg = "#0f5132",
   fg = "#ffffff",
   size = "md",
   className = "",

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AnimatedHeader } from "@/components/marketing/AnimatedHeader";
 import { Hero } from "@/components/marketing/Hero";
+import { ScrollEntranceDoors } from "@/components/marketing/ScrollEntranceDoors";
 import { ProductStory } from "@/components/marketing/ProductStory";
 import { TemplateShowcase } from "@/components/marketing/TemplateShowcase";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
@@ -26,7 +27,9 @@ export default function Landing() {
     <>
       <AnimatedHeader />
       <main id="main-content" className="overflow-x-clip">
-        <Hero />
+        <ScrollEntranceDoors>
+          <Hero />
+        </ScrollEntranceDoors>
 
         {/* Occasions & capabilities ticker */}
         <div

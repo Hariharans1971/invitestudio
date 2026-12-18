@@ -81,19 +81,19 @@ export function GuestPassPreview() {
             <div className="mx-auto mb-2 h-1.5 w-14 rounded-full bg-white/25" aria-hidden="true" />
             <div className="relative min-h-[390px] overflow-hidden rounded-[24px] bg-[var(--is-color-paper-0)]">
               {tab === "envelope" && (
-                <div className="flex h-[390px] flex-col items-center justify-center bg-[#1e1b4b] px-6 text-center text-white">
-                  <p className="text-xs font-semibold tracking-[0.18em] text-[#a5b4fc] uppercase">
+                <div className="flex h-[390px] flex-col items-center justify-center bg-[#0c291e] px-6 text-center text-white">
+                  <p className="text-xs font-semibold tracking-[0.18em] text-[#e5c158] uppercase">
                     You are invited
                   </p>
-                  <div className="my-5 flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#a5b4fc] bg-[#312e81] font-display text-lg font-bold text-white">
-                    M·L
+                  <div className="my-5 flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#e5c158] bg-[#143d2d] font-display text-lg font-bold text-white">
+                    M - L
                   </div>
                   <p className="font-display text-2xl font-bold text-white">Maya &amp; Liam</p>
-                  <p className="mt-1 text-sm text-[#cbd5e1]">Saturday, 14 Nov 2026</p>
+                  <p className="mt-1 text-sm text-[#d6d3cb]">Saturday, 14 Nov 2026</p>
                   <button
                     type="button"
                     onClick={() => setTab("card")}
-                    className="mt-6 rounded-full bg-[#4f46e5] px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-105"
+                    className="mt-6 rounded-full bg-[#0f5132] px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-105"
                   >
                     Open invitation →
                   </button>

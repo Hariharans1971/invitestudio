@@ -24,8 +24,8 @@ export async function exportInvitationImage(
   if (!ctx) return;
 
   const bg = palette.bg || "#ffffff";
-  const fg = palette.fg || "#0f172a";
-  const accent = palette.accent || "#4f46e5";
+  const fg = palette.fg || "#111111";
+  const accent = palette.accent || "#0f5132";
 
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, width, height);

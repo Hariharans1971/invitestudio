@@ -25,11 +25,11 @@ class SceneBoundary extends Component<
 }
 
 const HERO_ENVELOPE_THEMES = [
-  { id: "sapphire", label: "Royal Sapphire", back: "#1e3a8a", pocket: "#1d4ed8" },
-  { id: "emerald", label: "Forest Emerald", back: "#064e3b", pocket: "#047857" },
-  { id: "berry", label: "Rose Berry", back: "#881337", pocket: "#be123c" },
-  { id: "violet", label: "Electric Violet", back: "#4c1d95", pocket: "#6d28d9" },
-  { id: "teal", label: "Ocean Teal", back: "#0f766e", pocket: "#0d9488" },
+  { id: "emerald", label: "Forest Emerald", back: "#0f3d2e", pocket: "#14532d" },
+  { id: "berry", label: "Garnet Berry", back: "#881337", pocket: "#9f1239" },
+  { id: "teal", label: "Ocean Teal", back: "#0d5c63", pocket: "#115e59" },
+  { id: "coral", label: "Terracotta Coral", back: "#b84a27", pocket: "#9a3412" },
+  { id: "obsidian", label: "Obsidian Noir", back: "#141413", pocket: "#27272a" },
 ] as const;
 
 export function Hero() {

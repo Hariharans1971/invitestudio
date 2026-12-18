@@ -162,12 +162,12 @@ export function GuestInvitationClient() {
   if (!data || !content) return null;
 
   const highContrast = textFirst || elderMode;
-  const bg = highContrast ? "#ffffff" : (palette?.bg ?? "#1e3a8a");
-  const fg = highContrast ? "#0f172a" : (palette?.fg ?? "#ffffff");
-  const accent = highContrast ? "#4f46e5" : (palette?.accent ?? "#fbbf24");
+  const bg = highContrast ? "#ffffff" : (palette?.bg ?? "#0f3d2e");
+  const fg = highContrast ? "#111111" : (palette?.fg ?? "#ffffff");
+  const accent = highContrast ? "#0f5132" : (palette?.accent ?? "#e5c158");
   const onAccent = highContrast ? "#ffffff" : bestContrastOn(accent, bg, fg);
   const controlBg = "#ffffff";
-  const controlFg = "#0f172a";
+  const controlFg = "#111111";
 
   const ceremonies = [...content.ceremonies].sort((a, b) =>
     `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`),
@@ -175,7 +175,7 @@ export function GuestInvitationClient() {
   const bilingual = content.languages.length > 1;
   const outerBackdrop = highContrast
     ? "#ffffff"
-    : "linear-gradient(155deg, #f8fafc 0%, #eef2ff 50%, #e2e8f0 100%)";
+    : "linear-gradient(155deg, #f7f6f2 0%, #efece6 52%, #e2dfd7 100%)";
 
   const speechAvailable = typeof window !== "undefined" && "speechSynthesis" in window;
 
@@ -198,7 +198,7 @@ export function GuestInvitationClient() {
                 onClick={() => setLang(l)}
                 aria-pressed={lang === l}
                 className={`rounded-full px-3 py-1 transition-colors ${lang === l ? "font-semibold" : ""}`}
-                style={lang === l ? { background: "#4f46e5", color: "#ffffff" } : { color: controlFg }}
+                style={lang === l ? { background: "#0f5132", color: "#ffffff" } : { color: controlFg }}
               >
                 {l === "en" ? "English" : "தமிழ்"}
               </button>
@@ -312,7 +312,7 @@ export function GuestInvitationClient() {
                             href={venue.mapLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="shrink-0 rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-semibold text-white hover:bg-indigo-700"
+                            className="shrink-0 rounded-full bg-[#0f5132] px-2.5 py-0.5 text-[11px] font-semibold text-white hover:bg-[#0b3d26]"
                           >
                             Open Map ↗
                           </a>
@@ -326,8 +326,8 @@ export function GuestInvitationClient() {
                         endTime={cer.endTime}
                         endsNextDay={cer.endsNextDay}
                         location={locationStr}
-                        accent="#4f46e5"
-                        fg="#0f172a"
+                        accent="#0f5132"
+                        fg="#111111"
                         language={lang}
                       />
                     </div>

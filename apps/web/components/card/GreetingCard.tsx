@@ -74,8 +74,8 @@ export function GreetingCard({
     template?.typographies[0];
 
   const bg = textFirst ? "#ffffff" : (palette?.bg ?? "#ffffff");
-  const fg = textFirst ? "#0f172a" : (palette?.fg ?? "#0f172a");
-  const accent = textFirst ? "#4f46e5" : (palette?.accent ?? "#4f46e5");
+  const fg = textFirst ? "#111111" : (palette?.fg ?? "#111111");
+  const accent = textFirst ? "#0f5132" : (palette?.accent ?? "#0f5132");
   const layout = template?.layout ?? "editorial";
 
   const accentOnBg = textFirst ? fg : pickTextColor(bg, accent, fg);

@@ -317,15 +317,15 @@ half-finished migration in the working tree:
 
 ## Canva-Style Redesign, Multi-Color Templates & Public Studio (`feat/modern-canva-studio`) — 2026-12-18
 
-- **Coolors High-Contrast Redesign (`packages/tokens`, `packages/ui`, `apps/web`)**:
-  - Replaced cream/terracotta palette and `Fraunces` italic headings with high-contrast Slate/White/Midnight Navy/Electric Indigo (`#f8fafc`, `#ffffff`, `#0f172a`, `#4f46e5`) and unified `Plus Jakarta Sans` + `Inter` + `Noto Sans Tamil` typography.
-  - Replaced blocking `"Door intro"` modal & replay buttons with scroll-scrubbed twin studio doors (`ScrollCinema`), removed rangoli/temple/flower imagery, sparkle symbols (`✦`, `✨`), numbered prefixes (`01 /`), middle-dot copy separators (`·` -> `-`), dummy `"Karthik & Priya"` defaults, and `"Auto-fill"` buttons.
+- **Botanical Forest Emerald & Alabaster Editorial Palette (`packages/tokens`, `packages/ui`, `apps/web`)**:
+  - Purged generic AI blue/indigo and muddy cream/terracotta in favor of an architectural stationery palette: Alabaster (`#f7f6f2`), Gallery White (`#ffffff`), Obsidian (`#111111`), Forest Emerald (`#0f5132`), and Champagne Brass (`#c59b3b`), paired with unified `Plus Jakarta Sans` + `Inter` + `Noto Sans Tamil`.
+  - Added architectural scroll-opening twin doors (`ScrollEntranceDoors`) wrapping the Hero on `/` so visitors scroll smoothly through the brass-trimmed entrance directly into the studio hero without modal buttons or header replay popups; removed rangoli/kolam/temple/flower art, sparkle symbols (`✦`, `✨`), numbered prefixes (`01 /`), and middle-dot copy separators (`·` -> `-`).
   - Split duplicate header CTAs into distinct **`Sign in`** (`/auth`) vs **`Design free`** (`/studio`), widened marketing/dashboard containers (`max-w-[1360px]`–`1600px`), and replaced empty-state blanks with quick-start templates.
 - **Public Free Studio & Canva-Beating Differentiation (`/studio`, `/create`, `CompetitorComparison.tsx`)**:
   - Launched public `/studio` (no sign-in required) with direct click-to-edit on the card preview (`GreetingCard` `editable`), free PNG/JPG/Print-PDF downloads, 1-click WhatsApp invite copy, and seamless ₹99 live-link upgrade handoff via `localStorage`.
-- **Multi-Color Templates & Compact Pocket Cards (`templates_registry.py`, `expanded.py`, `GreetingCard.tsx`, `GuestInvitationClient.tsx`, `InvitationEnvelope.tsx`, `LiveCountdown.tsx`)**:
-  - Expanded all 83 templates to 6 vivid WCAG AA palettes per template (Royal Sapphire & Gold, Emerald & Mint, Blush Rose & Berry, Lavender & Plum, Sunset Coral, Ocean Teal, Electric Violet, Sage Botanical, Crisp White).
-  - Made `GreetingCard` compact (`max-w-[390px]`), replaced square countdown boxes with a single-line pill strip, replaced monochrome brown guest backgrounds with a gallery studio backdrop + crisp white control pills, moved Maps & Calendar `.ics`/Google sync cleanly below the card, and upgraded `InvitationEnvelope` to a fanned card-stack unfold reveal.
+- **Multi-Color Templates & Compact Pocket Cards (`templates_registry.py`, `expanded.py`, `palettes.ts`, `GreetingCard.tsx`, `GuestInvitationClient.tsx`, `InvitationEnvelope.tsx`, `LiveCountdown.tsx`)**:
+  - Expanded all 83 templates to 6+ vivid non-AI stationery palettes (Forest Emerald & Gold, Blush Rose & Berry, Festive Coral, Ocean Teal & Sun, Botanical Sage, Garnet Crimson & Brass, Warm Peach & Clay, Obsidian & Brass, Alabaster & Emerald).
+  - Made `GreetingCard` compact (`max-w-[390px]`), replaced square countdown boxes with a single-line pill strip, framed guest invitations on a bright alabaster gallery backdrop with crisp white control pills, moved Maps & Calendar `.ics`/Google sync cleanly below the card, and upgraded `InvitationEnvelope` to a fanned card-stack unfold reveal.
 
 ### Verified test results (2026-12-18, post-final-edit on `feat/modern-canva-studio`)
 
@@ -333,7 +333,7 @@ half-finished migration in the working tree:
 |---|---|
 | `invitation-core` Vitest | **29/29 passed** (`pnpm --filter @invitestudio/invitation-core test`) |
 | API Pytest | **64/64 passed** (`cd apps/api; uv run pytest -q`) |
-| TypeScript (`web` + `design-system`) | **PASS** (`tsc --noEmit --typeRoots ./node_modules/@types,../../node_modules/@types` exit 0) |
-| Production builds (`web` + `design-system`) | **PASS** (`next build` with `INVITESTUDIO_BUILD_DIR=.next-verify`: 37 routes on `web`, 11 routes on `design-system`) |
+| TypeScript (`web` + `design-system`) | **PASS** (`tsc --noEmit --typeRoots ./node_modules/@types,../../node_modules/@types` exit 0 on both apps) |
+| Production builds (`web` + `design-system`) | **PASS** (`next build` with `INVITESTUDIO_BUILD_DIR=.next-verify`: 37 routes on `web`, 13 routes on `design-system`) |
 | Playwright E2E (`--project=desktop`, post-final-edit) | **38/38 executed passed** (1 mobile-only skipped; covers `a11y`, `atelier`, `auth`, `journey`, `landing`, `responsive-security` 320–1920px, `visual`) |
 | Playwright E2E (`--project=mobile`, post-final-edit) | **3/3 executed passed** (4 desktop-only skipped) |

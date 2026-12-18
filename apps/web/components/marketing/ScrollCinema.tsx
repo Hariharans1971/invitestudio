@@ -108,14 +108,14 @@ function renderCinemaFrame(canvas: HTMLCanvasElement, pRaw: number) {
   const cy = h / 2;
   const unit = Math.min(w, h);
 
-  // Clean Coolors studio backdrop
+  // Clean Alabaster Botanical canvas backdrop
   const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, "#f8fafc");
-  bg.addColorStop(1, "#eef2ff");
+  bg.addColorStop(0, "#ffffff");
+  bg.addColorStop(1, "#f2f6f0");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  ctx.strokeStyle = "#cbd5e1";
+  ctx.strokeStyle = "#c9c4b8";
   ctx.lineWidth = 1;
   drawRoundedRect(ctx, 12, 12, w - 24, h - 24, 16);
   ctx.stroke();
@@ -137,21 +137,21 @@ function renderCinemaFrame(canvas: HTMLCanvasElement, pRaw: number) {
     const spread = easeOutCubic((p - 0.38) / 0.25);
     if (spread > 0.01) {
       const sideCards = [
-        { dx: -cardW * 0.52 * spread, rot: -0.1 * spread, bg: "#1e3a8a", title: "FREE EXPORT", sub: "PNG - JPG - PDF" },
-        { dx: cardW * 0.52 * spread, rot: 0.1 * spread, bg: "#4f46e5", title: "LIVING LINK", sub: "EDIT ANYTIME" },
+        { dx: -cardW * 0.52 * spread, rot: -0.1 * spread, bg: "#0c291e", title: "FREE EXPORT", sub: "PNG - JPG - PDF" },
+        { dx: cardW * 0.52 * spread, rot: 0.1 * spread, bg: "#0f5132", title: "LIVING LINK", sub: "EDIT ANYTIME" },
       ];
       for (const sc of sideCards) {
         ctx.save();
         ctx.translate(sc.dx, 8);
         ctx.rotate(sc.rot);
-        ctx.shadowColor = "rgba(15, 23, 42, 0.16)";
+        ctx.shadowColor = "rgba(17, 17, 17, 0.16)";
         ctx.shadowBlur = 16;
         ctx.shadowOffsetY = 8;
         ctx.fillStyle = sc.bg;
         drawRoundedRect(ctx, -cardW * 0.42, -cardH * 0.42, cardW * 0.84, cardH * 0.84, 14);
         ctx.fill();
         ctx.shadowColor = "transparent";
-        ctx.fillStyle = "#c7d2fe";
+        ctx.fillStyle = "#e5c158";
         ctx.textAlign = "center";
         ctx.font = "600 11px Inter, system-ui, sans-serif";
         ctx.fillText(sc.title, 0, -14);
@@ -170,13 +170,13 @@ function renderCinemaFrame(canvas: HTMLCanvasElement, pRaw: number) {
     drawRoundedRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 16);
     ctx.fill();
     ctx.shadowColor = "transparent";
-    ctx.strokeStyle = "#4f46e5";
+    ctx.strokeStyle = "#0f5132";
     ctx.lineWidth = 2;
     drawRoundedRect(ctx, -cardW / 2 + 10, -cardH / 2 + 10, cardW - 20, cardH - 20, 10);
     ctx.stroke();
 
     ctx.textAlign = "center";
-    ctx.fillStyle = "#4f46e5";
+    ctx.fillStyle = "#0f5132";
     ctx.font = "700 11px Inter, system-ui, sans-serif";
     ctx.fillText("YOU ARE INVITED", 0, -cardH * 0.26);
 
@@ -213,16 +213,16 @@ function renderCinemaFrame(canvas: HTMLCanvasElement, pRaw: number) {
     // Left Door
     ctx.save();
     ctx.translate(-slideOffset, 0);
-    ctx.fillStyle = "#0f172a";
+    ctx.fillStyle = "#0c291e";
     ctx.fillRect(0, 0, halfW, h);
-    ctx.strokeStyle = "rgba(99, 102, 241, 0.45)";
+    ctx.strokeStyle = "rgba(197, 155, 59, 0.5)";
     ctx.lineWidth = 2;
     ctx.strokeRect(20, 20, halfW - 32, h - 40);
-    ctx.fillStyle = "#c7d2fe";
+    ctx.fillStyle = "#e5c158";
     ctx.textAlign = "right";
     ctx.font = "700 18px Plus Jakarta Sans, Inter, sans-serif";
     ctx.fillText("INVITE", halfW - 22, cy - 6);
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#d6d3cb";
     ctx.font = "500 12px Inter, sans-serif";
     ctx.fillText("SCROLL TO", halfW - 22, cy + 16);
     ctx.restore();
@@ -230,24 +230,24 @@ function renderCinemaFrame(canvas: HTMLCanvasElement, pRaw: number) {
     // Right Door
     ctx.save();
     ctx.translate(slideOffset, 0);
-    ctx.fillStyle = "#1e1b4b";
+    ctx.fillStyle = "#143d2d";
     ctx.fillRect(halfW, 0, halfW, h);
-    ctx.strokeStyle = "rgba(99, 102, 241, 0.45)";
+    ctx.strokeStyle = "rgba(197, 155, 59, 0.5)";
     ctx.lineWidth = 2;
     ctx.strokeRect(halfW + 12, 20, halfW - 32, h - 40);
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "left";
     ctx.font = "700 18px Plus Jakarta Sans, Inter, sans-serif";
     ctx.fillText("STUDIO", halfW + 22, cy - 6);
-    ctx.fillStyle = "#cbd5e1";
+    ctx.fillStyle = "#e5e4df";
     ctx.font = "500 12px Inter, sans-serif";
-    ctx.fillText("OPEN DOORS", halfW + 22, cy + 16);
+    ctx.fillText("STEP INSIDE", halfW + 22, cy + 16);
     ctx.restore();
 
     // Center seam highlight
     ctx.save();
     ctx.globalAlpha = 1 - doorOpen;
-    ctx.fillStyle = "#4f46e5";
+    ctx.fillStyle = "#c59b3b";
     ctx.fillRect(halfW - 2, 0, 4, h);
     ctx.restore();
   }
@@ -276,7 +276,7 @@ function renderCinemaFrame(canvas: HTMLCanvasElement, pRaw: number) {
     ctx.stroke();
 
     ctx.textAlign = "left";
-    ctx.fillStyle = "#4f46e5";
+    ctx.fillStyle = "#0f5132";
     ctx.font = "700 11px Inter, system-ui, sans-serif";
     ctx.fillText("LIVE RSVP DASHBOARD", px + 20, py + 30);
 
@@ -307,7 +307,7 @@ function renderCinemaFrame(canvas: HTMLCanvasElement, pRaw: number) {
     });
 
     const totalCount = Math.round(lerp(0, 12, clamp01((rsvpIn - 0.2) / 0.7)));
-    ctx.fillStyle = "#4f46e5";
+    ctx.fillStyle = "#0f5132";
     drawRoundedRect(ctx, px + 18, py + panelH - 58, panelW - 94, 42, 10);
     ctx.fill();
     ctx.fillStyle = "#ffffff";

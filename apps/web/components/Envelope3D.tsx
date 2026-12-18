@@ -5,8 +5,8 @@ import { useState } from "react";
 export function Envelope3D({
   open: controlled,
   onToggle,
-  envelopeColor = "#1e1b4b",
-  pocketColor = "#312e81",
+  envelopeColor = "#0f3d2e",
+  pocketColor = "#14532d",
 }: {
   open?: boolean;
   onToggle?: () => void;

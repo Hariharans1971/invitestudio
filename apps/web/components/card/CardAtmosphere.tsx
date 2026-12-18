@@ -15,8 +15,8 @@ export function FloatingPetals(_props: {
  * Twin panels that part smoothly when an invitation card opens.
  */
 export function CeremonialGateOverlay({
-  accent = "#4f46e5",
-  panelBg = "#1e1b4b",
+  accent = "#0f5132",
+  panelBg = "#0c291e",
 }: {
   accent?: string;
   panelBg?: string;

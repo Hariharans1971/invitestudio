@@ -21,12 +21,12 @@ _BASE_TEMPLATES: list[dict[str, Any]] = [
         "supportsWishes": True,
         "supportsMultipleCeremonies": True,
         "palettes": [
-            {"id": "default", "name": "Royal Sapphire & Gold", "bg": "#1e3a8a", "fg": "#ffffff", "accent": "#fbbf24"},
-            {"id": "emerald", "name": "Emerald & Mint", "bg": "#064e3b", "fg": "#ffffff", "accent": "#6ee7b7"},
+            {"id": "default", "name": "Forest Emerald & Gold", "bg": "#0f3d2e", "fg": "#ffffff", "accent": "#e5c158"},
             {"id": "rose", "name": "Rose Blush & Berry", "bg": "#fff1f2", "fg": "#881337", "accent": "#be123c"},
-            {"id": "lavender", "name": "Lavender Luxe", "bg": "#f5f3ff", "fg": "#3b0764", "accent": "#6d28d9"},
-            {"id": "coral", "name": "Sunset Coral", "bg": "#fff7ed", "fg": "#7c2d12", "accent": "#c2410c"},
-            {"id": "indigo", "name": "Midnight Indigo", "bg": "#1e1b4b", "fg": "#ffffff", "accent": "#a5b4fc"},
+            {"id": "coral", "name": "Festive Coral", "bg": "#b84a27", "fg": "#ffffff", "accent": "#fef08a"},
+            {"id": "teal", "name": "Ocean Teal", "bg": "#0d5c63", "fg": "#ffffff", "accent": "#fde047"},
+            {"id": "sage", "name": "Botanical Sage", "bg": "#f2f6f0", "fg": "#1b3b2b", "accent": "#166534"},
+            {"id": "alabaster", "name": "Alabaster & Emerald", "bg": "#ffffff", "fg": "#111111", "accent": "#0f5132"},
         ],
         "typographies": [
             {"id": "default", "name": "Editorial Serif", "display": "serif", "body": "sans"},
@@ -47,9 +47,9 @@ _BASE_TEMPLATES: list[dict[str, Any]] = [
         "supportsWishes": True,
         "supportsMultipleCeremonies": True,
         "palettes": [
-            {"id": "default", "name": "Ocean Teal & Sun", "bg": "#0f766e", "fg": "#ffffff", "accent": "#fef08a"},
-            {"id": "sage", "name": "Sage Botanical", "bg": "#f0fdf4", "fg": "#14532d", "accent": "#15803d"},
-            {"id": "sky", "name": "Cerulean & Navy", "bg": "#eff6ff", "fg": "#1e3a8a", "accent": "#1d4ed8"},
+            {"id": "default", "name": "Ocean Teal & Sun", "bg": "#0d5c63", "fg": "#ffffff", "accent": "#fde047"},
+            {"id": "sage", "name": "Botanical Sage", "bg": "#f2f6f0", "fg": "#1b3b2b", "accent": "#166534"},
+            {"id": "alabaster", "name": "Alabaster & Emerald", "bg": "#ffffff", "fg": "#111111", "accent": "#0f5132"},
         ],
         "typographies": [
             {"id": "default", "name": "Quiet Sans", "display": "sans", "body": "sans"},
@@ -177,7 +177,7 @@ _BASE_TEMPLATES: list[dict[str, Any]] = [
         "supportsMultipleCeremonies": True,
         "palettes": [
             {"id": "default", "name": "Rose Blush & Berry", "bg": "#fff1f2", "fg": "#881337", "accent": "#be123c"},
-            {"id": "lavender", "name": "Lavender Violet", "bg": "#f5f3ff", "fg": "#3b0764", "accent": "#6d28d9"},
+            {"id": "peach", "name": "Warm Peach & Clay", "bg": "#fff7ed", "fg": "#7c2d12", "accent": "#c2410c"},
         ],
         "typographies": [
             {"id": "default", "name": "Editorial Serif", "display": "serif", "body": "sans"},
@@ -280,8 +280,8 @@ _BASE_TEMPLATES: list[dict[str, Any]] = [
         "supportsWishes": True,
         "supportsMultipleCeremonies": False,
         "palettes": [
-            {"id": "default", "name": "Electric Violet & Sun", "bg": "#4c1d95", "fg": "#ffffff", "accent": "#fde047"},
-            {"id": "coral", "name": "Sunset Coral & Cream", "bg": "#fff7ed", "fg": "#7c2d12", "accent": "#c2410c"},
+            {"id": "default", "name": "Festive Coral & Gold", "bg": "#b84a27", "fg": "#ffffff", "accent": "#fef08a"},
+            {"id": "peach", "name": "Warm Peach & Cream", "bg": "#fff7ed", "fg": "#7c2d12", "accent": "#c2410c"},
         ],
         "typographies": [
             {"id": "default", "name": "Warm Display", "display": "serif", "body": "sans"},
@@ -426,8 +426,8 @@ _BASE_TEMPLATES: list[dict[str, Any]] = [
         "supportsWishes": True,
         "supportsMultipleCeremonies": True,
         "palettes": [
-            {"id": "default", "name": "Sage Botanical & Forest", "bg": "#f0fdf4", "fg": "#14532d", "accent": "#15803d"},
-            {"id": "teal", "name": "Ocean Teal", "bg": "#0f766e", "fg": "#ffffff", "accent": "#fef08a"},
+            {"id": "default", "name": "Botanical Sage & Forest", "bg": "#f2f6f0", "fg": "#1b3b2b", "accent": "#166534"},
+            {"id": "teal", "name": "Ocean Teal", "bg": "#0d5c63", "fg": "#ffffff", "accent": "#fde047"},
         ],
         "typographies": [
             {"id": "default", "name": "Quiet Sans", "display": "sans", "body": "sans"},
@@ -553,21 +553,21 @@ def _infer_design_system(t: dict[str, Any]) -> str:
     if t["layout"] in ("editorial", "minimal"):
         return "modern-editorial"
     bg = (t.get("palettes") or [{}])[0].get("bg", "")
-    if bg in ("#14100c", "#13312a", "#241123", "#232a3b", "#1e3a8a", "#1e1b4b", "#064e3b", "#4c1d95"):
+    if bg in ("#14100c", "#13312a", "#241123", "#232a3b", "#0f3d2e", "#7f1d1d", "#141413"):
         return "royal-luxury"
     return "tamil-heritage"
 
 
 _DESIGNER_SWATCHES: list[dict[str, str]] = [
-    {"id": "sapphire", "name": "Royal Sapphire & Gold", "bg": "#1e3a8a", "fg": "#ffffff", "accent": "#fbbf24"},
-    {"id": "emerald", "name": "Emerald & Mint", "bg": "#064e3b", "fg": "#ffffff", "accent": "#6ee7b7"},
+    {"id": "emerald", "name": "Forest Emerald & Gold", "bg": "#0f3d2e", "fg": "#ffffff", "accent": "#e5c158"},
     {"id": "blush", "name": "Blush Rose & Berry", "bg": "#fff1f2", "fg": "#881337", "accent": "#be123c"},
-    {"id": "lavender", "name": "Lavender & Plum", "bg": "#f5f3ff", "fg": "#3b0764", "accent": "#6d28d9"},
-    {"id": "coral", "name": "Sunset Coral", "bg": "#fff7ed", "fg": "#7c2d12", "accent": "#c2410c"},
-    {"id": "sage", "name": "Sage Botanical", "bg": "#f0fdf4", "fg": "#14532d", "accent": "#15803d"},
-    {"id": "teal", "name": "Ocean Teal & Sun", "bg": "#0f766e", "fg": "#ffffff", "accent": "#fef08a"},
-    {"id": "indigo", "name": "Midnight Indigo", "bg": "#1e1b4b", "fg": "#ffffff", "accent": "#a5b4fc"},
-    {"id": "crisp", "name": "Crisp White & Cobalt", "bg": "#ffffff", "fg": "#0f172a", "accent": "#2563eb"},
+    {"id": "coral", "name": "Festive Coral", "bg": "#b84a27", "fg": "#ffffff", "accent": "#fef08a"},
+    {"id": "sage", "name": "Botanical Sage", "bg": "#f2f6f0", "fg": "#1b3b2b", "accent": "#166534"},
+    {"id": "teal", "name": "Ocean Teal & Sun", "bg": "#0d5c63", "fg": "#ffffff", "accent": "#fde047"},
+    {"id": "crimson", "name": "Garnet & Brass", "bg": "#7f1d1d", "fg": "#ffffff", "accent": "#fde68a"},
+    {"id": "peach", "name": "Warm Peach & Clay", "bg": "#fff7ed", "fg": "#7c2d12", "accent": "#c2410c"},
+    {"id": "obsidian", "name": "Obsidian & Brass", "bg": "#141413", "fg": "#ffffff", "accent": "#e5b84b"},
+    {"id": "alabaster", "name": "Alabaster & Emerald", "bg": "#ffffff", "fg": "#111111", "accent": "#0f5132"},
 ]
 
 
