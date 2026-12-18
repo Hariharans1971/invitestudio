@@ -32,3 +32,16 @@ test("edit directly without clearing a sample and download a free PNG",async({pa
   await page.getByRole("button",{name:"Download PNG"}).click();
   expect((await file).suggestedFilename()).toBe("invitation-1.png");
 });
+
+test("event tour updates per-event orders and lets guests select dates",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  await page.getByRole("slider",{name:/Dinner/}).fill("4");
+  await page.getByRole("button",{name:"Host totals"}).click();
+  await expect(page.getByText("Dinner - 34 attending")).toBeVisible();
+  await page.getByLabel("Dinner seats").fill("30");
+  await expect(page.getByText("4 seats short")).toBeVisible();
+  await page.getByRole("button",{name:"Guest schedule"}).click();
+  await page.getByRole("checkbox",{name:/Dinner/}).uncheck();
+  await expect(page.getByRole("button",{name:"Calendar (1)"})).toBeVisible();
+});

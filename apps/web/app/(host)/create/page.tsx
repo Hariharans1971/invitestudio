@@ -1,5 +1,6 @@
 "use client";
 
+import {readTransfer,writeTransfer} from "@/lib/transfer";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -54,6 +55,9 @@ const LOCAL_DRAFT_KEY = "invitestudio-local-draft";
 function EditorInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const transfer=searchParams.get("transfer");
+  const [picture,setPicture]=useState<string>();
+  const pending=useRef(false);
   const templateParam = searchParams.get("template");
   const invitationParam = searchParams.get("invitation");
 
@@ -107,6 +111,11 @@ function EditorInner() {
         if (cancelled) return;
         setTemplates(tplData.templates.map(enrichTemplatePalettes));
 
+        if(transfer&&!invitationParam){
+          const draft=readTransfer(transfer);
+          setContent(draft.content);setCategory(draft.content.category);
+          setInvitationId(draft.id??null);setPicture(draft.image);resetHistory();return;
+        }
         if (invitationParam) {
           if (authStatus === "unauthenticated") {
             router.replace(`/auth?next=${encodeURIComponent(`/create?invitation=${invitationParam}`)}`);
@@ -175,14 +184,16 @@ function EditorInner() {
     return () => {
       cancelled = true;
     };
-  }, [templateParam, invitationParam, authStatus, router, resetHistory]);
+  }, [transfer, templateParam, invitationParam, authStatus, router, resetHistory]);
 
   useEffect(() => {
     if (!content) return;
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       try {
-        localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify({ content, invitationId }));
+        if(transfer&&!invitationParam){
+          writeTransfer(transfer,{content,image:picture,id:invitationId??undefined,created:Date.now()});
+        }else localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify({ content, invitationId }));
       } catch {
         /* storage full */
       }
@@ -190,7 +201,7 @@ function EditorInner() {
     return () => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
-  }, [content, invitationId]);
+  }, [content, invitationId, picture, transfer, invitationParam]);
 
   const update = useCallback((patch: Partial<InvitationContent>) => {
     const prev = contentRef.current;
@@ -201,6 +212,7 @@ function EditorInner() {
       future.current = [];
       lastPush.current = now;
     }
+    setSaveState("idle");
     const next = { ...prev, ...patch };
     contentRef.current = next;
     setContent(next);
@@ -251,45 +263,45 @@ function EditorInner() {
     return () => window.removeEventListener("keydown", onKey);
   }, [undo, redo]);
 
-  const saveCloud = useCallback(async () => {
-    if (!content) return;
-    if (!user) {
-      const target = invitationId ? `/create?invitation=${invitationId}` : "/create";
-      router.push(`/auth?next=${encodeURIComponent(target)}`);
-      return;
+  const persist = useCallback(async()=>{
+    if(!content||pending.current)return;
+    if(!user){
+      const next=location.pathname+location.search;
+      router.push("/auth?next="+encodeURIComponent(next));return;
     }
-    setSaveState("saving");
-    try {
-      let id = invitationId;
-      if (!id) {
-        const created = await api.createInvitation(content.category, content.appearance.templateId);
-        id = created.invitation.id;
+    pending.current=true;setSaveState("saving");setError(null);
+    try{
+      let id=invitationId;
+      if(!id){
+        id=(await api.createInvitation(content.category,content.appearance.templateId)).invitation.id;
         setInvitationId(id);
       }
-      await api.updateContent(id, content);
+      let value=contentRef.current??content;
+      if(picture){
+        if(value.photos.length>=3)throw Error("Remove a photo before attaching your studio image");
+        if(!picture.startsWith("data:image/jpeg;base64,"))throw Error("Invalid studio photo");
+        const bytes=Uint8Array.from(atob(picture.split(",")[1]!),c=>c.charCodeAt(0));
+        const {media}=await api.uploadPhoto(id,new File([bytes],"card.jpg",{type:"image/jpeg"}));
+        value=contentRef.current??value;
+        value={...value,photos:[{id:media.id,role:"hero",storageKey:media.storageKey,widthPx:media.widthPx,heightPx:media.heightPx},...value.photos]};
+        contentRef.current=value;setContent(value);setPicture(undefined);resetHistory();
+      }
+      await api.updateContent(id,value);
+      const latest=contentRef.current??value;
+      if(transfer&&!invitationParam)writeTransfer(transfer,{content:latest,id,created:Date.now()});
+      else localStorage.setItem(LOCAL_DRAFT_KEY,JSON.stringify({content:latest,invitationId:id}));
+      if(latest!==value)throw Error("You made changes during saving. Save again to include them.");
       setSaveState("saved");
-      setTimeout(() => setSaveState("idle"), 2000);
-      localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify({ content, invitationId: id }));
-    } catch (err) {
-      setSaveState("error");
-      setError(err instanceof Error ? err.message : "Save failed");
-    }
-  }, [content, user, invitationId, router]);
-
-  const runHealth = useCallback(async () => {
-    if (!invitationId) {
-      await saveCloud();
-      return;
-    }
-    try {
-      await api.updateContent(invitationId, contentRef.current!);
-      const { report } = await api.health(invitationId);
-      setHealth(report);
-      setShowHealth(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Health check failed");
-    }
-  }, [invitationId, saveCloud]);
+      return id;
+    }catch(err){setSaveState("error");setError(err instanceof Error?err.message:"Save failed")}
+    finally{pending.current=false}
+  },[content,user,invitationId,picture,transfer,invitationParam,router,resetHistory]);
+  const saveCloud=async()=>{await persist()};
+  const runHealth=async()=>{
+    const id=await persist();if(!id)return;
+    try{const {report}=await api.health(id);setHealth(report);setShowHealth(true)}
+    catch(err){setError(err instanceof Error?err.message:"Health check failed")}
+  };
 
   const focusField = useCallback(
     (fieldPath: string) => {
@@ -348,13 +360,7 @@ function EditorInner() {
     setPublishing(true);
     setError(null);
     try {
-      let id = invitationId;
-      if (!id) {
-        const created = await api.createInvitation(content.category, content.appearance.templateId);
-        id = created.invitation.id;
-        setInvitationId(id);
-      }
-      await api.updateContent(id, content);
+      const id=await persist();if(!id)return;
       const { report } = await api.health(id);
       if (!report.publishEligible) {
         setHealth(report);
@@ -373,7 +379,7 @@ function EditorInner() {
     } finally {
       setPublishing(false);
     }
-  }, [invitationId, content, router]);
+  }, [persist, content, router]);
 
   if (error && !content) {
     return (
@@ -388,7 +394,7 @@ function EditorInner() {
 
   if (!content) {
     return (
-      <main id="main-content" className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8">
+      <main id="main-content" className="mx-auto w-full px-4 py-8 sm:px-6 lg:px-8">
         <p className="eyebrow">Choose your occasion</p>
         <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-[var(--is-color-ink-950)] sm:text-4xl">
           What are you celebrating?
@@ -456,7 +462,7 @@ function EditorInner() {
   return (
     <div>
       <div className="sticky top-0 z-40 border-b border-[var(--is-color-paper-200)] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex min-h-14 flex-wrap py-2 w-full items-center justify-between gap-3 px-4 sm:px-6">
           <span className="font-display text-lg font-bold text-[var(--is-color-ink-950)]">Card Studio</span>
           <div className="flex items-center gap-2 text-sm">
             <span aria-live="polite" className="hidden text-xs font-medium text-[var(--is-color-ink-600)] sm:inline">
@@ -482,16 +488,16 @@ function EditorInner() {
             >
               ↷
             </button>
-            <button type="button" onClick={saveCloud} className="rounded-[8px] border border-[var(--is-color-paper-300)] px-3 py-1.5 font-semibold hover:bg-[var(--is-color-paper-100)]">
+            <button type="button" disabled={publishing||saveState==="saving"} onClick={saveCloud} className="rounded-[8px] border border-[var(--is-color-paper-300)] px-3 py-1.5 font-semibold hover:bg-[var(--is-color-paper-100)]">
               Save
             </button>
-            <button type="button" onClick={runHealth} className="rounded-[8px] border border-[var(--is-color-paper-300)] px-3 py-1.5 font-semibold hover:bg-[var(--is-color-paper-100)]">
+            <button type="button" disabled={publishing||saveState==="saving"} onClick={runHealth} className="rounded-[8px] border border-[var(--is-color-paper-300)] px-3 py-1.5 font-semibold hover:bg-[var(--is-color-paper-100)]">
               Health check
             </button>
             <button
               type="button"
               onClick={publish}
-              disabled={publishing}
+              disabled={publishing||saveState==="saving"}
               className="rounded-[8px] bg-[var(--is-color-terracotta-600)] px-4 py-1.5 font-semibold text-white hover:bg-[var(--is-color-terracotta-500)] disabled:opacity-50"
             >
               {publishing ? "…" : "Publish"}
@@ -503,7 +509,7 @@ function EditorInner() {
       {conflictDraft && (
         <div
           role="alert"
-          className="mx-auto mt-4 flex max-w-[1440px] flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--is-color-semantic-warning)]/40 bg-[#fef3c7] px-4 py-3 text-sm"
+          className="mx-auto mt-4 flex w-full flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--is-color-semantic-warning)]/40 bg-[#fef3c7] px-4 py-3 text-sm"
         >
           <span>
             You have unsaved local edits in this browser that differ from the saved cloud version.
@@ -539,7 +545,7 @@ function EditorInner() {
         </div>
       )}
 
-      <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_480px]">
+      <div className="mx-auto grid w-full gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_480px]">
         <div>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--is-color-paper-200)] bg-white px-4 py-2.5 text-sm">
             <p className="text-[var(--is-color-ink-700)]">
@@ -565,11 +571,12 @@ function EditorInner() {
             ))}
           </nav>
 
+          {picture&&<div className="suite-note">Your cropped picture is ready. Save, check or publish to upload it with this invitation. <button className="underline" onClick={()=>setPicture(undefined)}>Remove picture</button></div>}
           <div className="mt-5 space-y-5" data-panel={panel}>
             {panel === "details" && <DetailsPanel content={content} update={update} />}
             {panel === "schedule" && <SchedulePanel content={content} update={update} />}
             {panel === "venues" && <VenuesPanel content={content} update={update} />}
-            {panel === "photos" && <PhotosPanel content={content} update={update} invitationId={invitationId} />}
+            {panel === "photos" && !picture && <PhotosPanel content={content} update={update} invitationId={invitationId} />}
             {panel === "appearance" && (
               <AppearancePanel
                 content={content}
@@ -612,7 +619,7 @@ function EditorInner() {
               </div>
             )}
           </div>
-          <GuestPreview page={exportIndex} onPage={setCardPage}
+          <GuestPreview localPhoto={picture} page={exportIndex} onPage={setCardPage}
             content={content}
             template={template}
             device={device}
@@ -627,7 +634,7 @@ function EditorInner() {
                 const pal =
                   template?.palettes.find((p) => p.id === content.appearance.paletteId) ??
                   template?.palettes[0] ?? { bg: "#ffffff", fg: "#111111", accent: "#0f5132" };
-                void exportInvitationImage(content, pal, "png", lang, exportIndex);
+                void exportInvitationImage(content, pal, "png", lang, exportIndex, picture);
               }}
               className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)]"
             >
@@ -639,7 +646,7 @@ function EditorInner() {
                 const pal =
                   template?.palettes.find((p) => p.id === content.appearance.paletteId) ??
                   template?.palettes[0] ?? { bg: "#ffffff", fg: "#111111", accent: "#0f5132" };
-                void exportInvitationImage(content, pal, "jpeg", lang, exportIndex);
+                void exportInvitationImage(content, pal, "jpeg", lang, exportIndex, picture);
               }}
               className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)]"
             >
@@ -647,7 +654,7 @@ function EditorInner() {
             </button>
             <button
               type="button"
-              onClick={() => printInvitationPdf(content,lang,exportIndex)}
+              onClick={() => printInvitationPdf(content,lang,exportIndex,picture)}
               className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)]"
             >
               Print / PDF

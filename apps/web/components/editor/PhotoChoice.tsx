@@ -21,7 +21,7 @@ export function PhotoChoice({image,set}:{image?:LocalPhoto;set:(photo?:LocalPhot
   }
   return <div className="local-photo">
     <h3>Your photo</h3>
-    <p>For free downloads, the photo stays in this tab. To publish it online, add it in the signed-in editor.</p>
+    <p>For free downloads, the photo stays in this tab. Your crop travels to the next step and uploads when you save, check or publish.</p>
     <label>Choose a picture<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void pick(f);e.target.value=""}}/></label>
     {error&&<p role="alert">{error}</p>}
     {image&&<>

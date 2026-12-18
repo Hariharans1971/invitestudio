@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { pickTextColor } from "@/lib/contrast";
 import { enrichTemplatePalettes } from "@/lib/palettes";
 import { api, type GuestInvitation } from "@/lib/api";
+import { TripPlan } from "@/components/TripPlan";
 import { GreetingCard, bestContrastOn } from "@/components/card/GreetingCard";
 import { InvitationEnvelope } from "@/components/card/InvitationEnvelope";
 import { LiveCountdown } from "@/components/card/LiveCountdown";
@@ -185,7 +186,7 @@ export function GuestInvitationClient() {
       style={{ background: outerBackdrop, color: controlFg }}
     >
       {/* Clean floating guest controls */}
-      <div className="mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2 px-5 pt-5">
+      <div className="mx-auto flex max-w-[1000px] flex-wrap items-center justify-between gap-2 px-5 pt-5">
         {bilingual ? (
           <div
             className="flex gap-1 rounded-full border border-slate-300 p-0.5 text-xs shadow-xs"
@@ -264,8 +265,8 @@ export function GuestInvitationClient() {
           }}
         />
       ) : (
-        <main className={`mx-auto max-w-md px-4 py-6 sm:px-5 sm:py-8 ${elderMode ? "space-y-6" : ""}`}>
-          <GreetingCard
+        <main className={`suite-guest mx-auto px-4 py-6 sm:px-5 sm:py-8 ${elderMode ? "space-y-6" : ""}`}>
+          <div><GreetingCard
             content={content}
             template={template ?? null}
             language={lang}
@@ -286,10 +287,11 @@ export function GuestInvitationClient() {
             }
           />
 
+          </div><div><TripPlan content={content} lang={lang} scope={slug}/>
           {/* Compact Guest Utility Bar below the card (Maps + Calendar Sync without stretching the card) */}
           {ceremonies.length > 0 && (
             <section
-              className="mx-auto mt-5 max-w-[390px] rounded-[14px] border border-slate-200 bg-white p-4 shadow-sm"
+              className="mx-auto mt-5 max-w-full rounded-[14px] border border-slate-200 bg-white p-4 shadow-sm"
               aria-label="Directions and calendar sync"
             >
               <p className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
@@ -307,7 +309,7 @@ export function GuestInvitationClient() {
                     <div key={cer.id} className="rounded-[10px] border border-slate-200 bg-slate-50 px-3 py-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="break-words text-xs font-semibold text-slate-900">{cerName}</span>
-                        {venue?.mapLink && (
+                        {venue?.mapLink && /^https?:\/\//i.test(venue.mapLink) && (
                           <a
                             href={venue.mapLink}
                             target="_blank"
@@ -341,7 +343,7 @@ export function GuestInvitationClient() {
           {/* Digital Guestbook / Wishes */}
           {content.wishesEnabled && wishes.length > 0 && (
             <section
-              className="mx-auto mt-5 max-w-[390px] rounded-[14px] border border-slate-200 bg-white p-4 shadow-sm"
+              className="mx-auto mt-5 max-w-full rounded-[14px] border border-slate-200 bg-white p-4 shadow-sm"
               aria-label="Guest wishes"
             >
               <h2 className="font-display text-lg font-bold text-slate-900">Warm wishes</h2>
@@ -358,6 +360,7 @@ export function GuestInvitationClient() {
               </ul>
             </section>
           )}
+          </div>
         </main>
       )}
     </div>

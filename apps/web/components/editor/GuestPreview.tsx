@@ -16,9 +16,9 @@ export function GuestPreview({
   language = "en",
   opened: initialOpened = true,
   editable = false,
-  onEditContent, page, onPage,
+  localPhoto, onEditContent, page, onPage,
 }: {
-  page?:number; onPage?:(page:number)=>void;
+  localPhoto?:string; page?:number; onPage?:(page:number)=>void;
   content: InvitationContent;
   template: TemplateSummary | null;
   device: "mobile" | "desktop";
@@ -76,7 +76,7 @@ export function GuestPreview({
             />
           </div>
         ) : (
-          <GreetingCard page={page} onPage={onPage}
+          <GreetingCard localPhoto={localPhoto} page={page} onPage={onPage}
             content={content}
             template={template}
             language={language}

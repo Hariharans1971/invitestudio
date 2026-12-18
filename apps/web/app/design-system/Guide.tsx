@@ -1,4 +1,5 @@
 "use client";
+import {EventTour} from "@/components/EventTour";
 import {useState} from "react";
 import {inks,styles,design,colors} from "@/lib/press";
 import {photos} from "@/lib/photography";
@@ -56,6 +57,7 @@ export default function Guide(){
     </div></section>
     <section id="Motion" className="guide-pair"><div><h2>Motion</h2><p>Pointer feedback - 180 ms</p><p>Card reveal - 350 ms</p><p>Schedule flip - 680 ms</p><p>Respect reduced motion. Keep details available without movement.</p></div>
     <div><h2>Image and export rules</h2><p>Portrait cards use a 4:5 frame. Export at 1600 × 2000 pixels. Keep lettering out of the source photo and centre important subjects within the crop. Flag overflow before saving.</p></div></section>
+    <EventTour/>
     <section id="Collection"><h2>Template collection</h2>
       <div className="press-grid">{starters.map(t=><button key={t.id} onClick={()=>{pick(t.id);document.getElementById("Cards")?.scrollIntoView()}}><Specimen {...t}/><strong>{styles[design(t.id)]}</strong></button>)}</div>
       <p>{photos.length} photographic designs - {starters.length-photos.length} illustrations - {inks.length} colour palettes</p>

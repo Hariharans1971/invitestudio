@@ -4,6 +4,7 @@
 @import "./press.css";
 @import "./workspace.css";
 @import "./collection.css";
+@import "./suite.css";
 
 /* Scan app sources and the shared UI package (outside this app's directory). */
 @source "../**/*.{ts,tsx}";

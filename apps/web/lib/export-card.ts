@@ -30,6 +30,6 @@ export async function exportInvitationImage(c:InvitationContent,_palette:Paint,f
     return {url:link.href,name:link.download};
   }catch{window.alert("Unable to prepare the card - check the photo and try again")}
 }
-export function printInvitationPdf(c:InvitationContent,lang:"en"|"ta"="en",index=0){
-  return exportInvitationImage(c,colors(c.appearance.templateId,c.appearance.paletteId),"print",lang,index);
+export function printInvitationPdf(c:InvitationContent,lang:"en"|"ta"="en",index=0,local?:string){
+  return exportInvitationImage(c,colors(c.appearance.templateId,c.appearance.paletteId),"print",lang,index,local);
 }

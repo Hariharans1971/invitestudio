@@ -1,4 +1,5 @@
 "use client";
+import {prepareImage,writeTransfer} from "@/lib/transfer";
 import {PhotoChoice,type LocalPhoto} from "@/components/editor/PhotoChoice";
 import {Suspense,useEffect,useState} from "react";
 import {useRouter,useSearchParams} from "next/navigation";
@@ -47,15 +48,17 @@ function Studio(){
   function update(patch:Partial<InvitationContent>){
     setFile(null);remember(card);tell("");setCard({...card,...patch});
   }
-  function publish(){
-    if(image&&!window.confirm("The local photo is for downloads only. Continue with the wording and add the photo again in the signed-in editor?"))return;
+  const [busy,lock]=useState(false);
+  async function publish(){
+    if(busy)return;
+    lock(true);
     try{
-      const key="invitestudio-local-draft";
-      const old=localStorage.getItem(key);
-      if(old&&!window.confirm("Replace the saved local draft with this card?"))return;
-      localStorage.setItem(key,JSON.stringify({content:{...card,title:card.title||card.names.en},invitationId:null}));
-      router.push(status==="authenticated"?"/create":"/auth?mode=signup&next=%2Fcreate");
-    }catch{tell("Allow browser storage to continue with your card")}
+      const key=crypto.randomUUID();
+      const picture=image?await prepareImage(card.appearance.templateId,image.url,image.crop):undefined;
+      writeTransfer(key,{content:{...card,title:card.title||card.names.en},image:picture,created:Date.now()});
+      const target="/create?transfer="+key;
+      router.push(status==="authenticated"?target:"/auth?mode=signup&next="+encodeURIComponent(target));
+    }catch{lock(false);tell("Could not transfer this card. Allow browser storage or try a smaller image.")}
   }
   async function copy(){
     const parts=card.ceremonies.map((e,i)=>[linesOf(card,"en",i)[0],linesOf(card,"en",i)[3],linesOf(card,"en",i)[4],card.venues.find(v=>v.id===e.venueId)?.address,card.venues.find(v=>v.id===e.venueId)?.mapLink].filter(Boolean).join(" - "));
@@ -67,7 +70,7 @@ function Studio(){
     <div className="press-tools"><h1>Free card studio</h1>
       <div className="press-filters"><button disabled={!last} onClick={()=>{if(last){setFile(null);remember(card);setCard(last)}}}>Undo / redo</button>
       <button onClick={copy}>Copy for WhatsApp</button>
-      <button className="press-cta" onClick={publish}>Live RSVP - ₹99 test</button></div></div>
+      <button className="press-cta" disabled={busy} onClick={publish}>{busy?"Preparing…":"Continue to live RSVP - ₹99 test"}</button></div></div>
     {notice&&<p role="status">{notice}</p>}
     <div className="press-desk">
       <div className="press-stage">

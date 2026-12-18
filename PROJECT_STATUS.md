@@ -348,3 +348,7 @@ Full width shell, selected event, attendance per ceremony, anonymous vendor summ
 
 ## Photo collections - 18 December 2026
 Added /design-system on the web deployment, an unlisted interactive reference using production components, distinct from the historical standalone docs app. Shared 4:5 renderer supports six original photo layouts plus twelve illustrations. New projects start with blank wording. Try /showcase, /studio?template=wedding-05 and /design-system. Local photos and crop choices stay in the studio tab, not in cloud drafts. Live uploads still use the authenticated Photos panel. Vercel build and browser testing pending at commit time.
+
+## Event suite preview - 18 December 2026
+
+Isolated branch feat/event-suite. Free studio transfers a cropped JPEG and invitation fields through tab storage. Account save, check and publish use one save path. The dashboard estimates meal orders using per-event counts and stores capacity and rates on this device. Selected events export as an India-time calendar and offline text. The home page includes a sample-only interactive tour. Preview verification tracked separately from payment and authenticated tests.

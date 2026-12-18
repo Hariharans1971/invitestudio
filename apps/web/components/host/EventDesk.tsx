@@ -1,4 +1,5 @@
 "use client";
+import {Plan} from "./Plan";
 import Link from "next/link";
 import {useEffect,useState,type PointerEvent} from "react";
 import {api,type InvitationSummary as Invitation} from "@/lib/api";
@@ -160,6 +161,7 @@ function FocusEvent({item,demo}:{item:Invitation;demo:boolean}){
       {!demo&&counts&&counts.submissionCount>0&&<a className="ed-link" href={api.responsesCsvUrl(inv.id)}>Guest CSV ↓</a>}
     </section>
     <Checklist id={inv.id} demo={demo}/>
+    {counts&&!failed&&<Plan data={counts} id={inv.id} demo={demo}/>}
   </div>
 }
 
