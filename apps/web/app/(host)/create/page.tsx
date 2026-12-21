@@ -668,7 +668,7 @@ function EditorInner() {
             </button>
           </div>
           <p className="mt-2 text-center text-xs text-[var(--is-color-ink-600)]">
-            Download static image free anytime, or click Publish for a live RSVP link.
+            Publish once to share the card, 3D video and RSVP together. You can choose which opens first.
           </p>
         </aside>
       </div>

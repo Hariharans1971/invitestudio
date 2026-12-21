@@ -1,4 +1,5 @@
 "use client";
+import {invitationUrl,type View} from "@/lib/invite-link";
 import {Plan} from "./Plan";
 import Link from "next/link";
 import {useEffect,useState,type PointerEvent} from "react";
@@ -127,14 +128,11 @@ function FocusEvent({item,demo}:{item:Invitation;demo:boolean}){
   const live=inv.status==="published"&&!!inv.slug;
   const path="/i/"+encodeURIComponent(inv.slug||"");
   const detail="/dashboard/invitations/"+inv.id;
-  const site=process.env.NEXT_PUBLIC_SITE_URL;
-  async function copyLink(){
-    if(!site)return;
-    try{
-      const u=new URL(path,site);
-      if(u.protocol!=="https:"||u.hostname.includes("-git-"))throw new Error();
-      await navigator.clipboard.writeText(u.href);tell("Invitation link copied")
-    }catch{tell("Check the public site address before sharing")}
+  async function copyLink(view:View){
+    if(!live||!inv.slug)return;
+    const url=invitationUrl(inv.slug,view,window.location.origin);
+    try{await navigator.clipboard.writeText(url);tell("Link copied - "+view+" first, both included")}
+    catch{window.prompt("Copy invitation link",url)}
   }
   return <div className="ed-focus">
     <section className="ed-stage">
@@ -148,7 +146,9 @@ function FocusEvent({item,demo}:{item:Invitation;demo:boolean}){
             <Link className="ed-btn" href={detail}>Manage event</Link>
             <Link className="ed-btn ed-outline" href={"/create?invitation="+inv.id}>Edit card</Link>
             {live&&<Link className="ed-link" href={path}>Guest view ↗</Link>}
-            {live&&site&&<button className="ed-link" onClick={copyLink}>Copy link</button>}
+            {live&&<><button className="ed-link" onClick={()=>copyLink("card")}>Copy card link</button>
+            <button className="ed-link" onClick={()=>copyLink("video")}>Copy video link</button>
+            <Link className="ed-link" href={detail+"#share"}>Share & QR</Link></>}
           </>}
         </div>
         {notice&&<span role="status">{notice}</span>}

@@ -1,6 +1,7 @@
 "use client";
 
-import {StoryButton,Story} from "@/components/Story";
+import {invitationUrl,shareLink} from "@/lib/invite-link";
+import {Story} from "@/components/Story";
 import {folios} from "@/lib/folio";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
@@ -29,6 +30,9 @@ export function GuestInvitationClient() {
   const [pwError, setPwError] = useState<string | null>(null);
   const [lang, setLang] = useState<"en" | "ta">("en");
   const [opened, setOpened] = useState(false);
+  const [watch,setWatch]=useState(false);
+  const [origin,setOrigin]=useState("");
+  const [notice,setNotice]=useState("");
   const [justOpened, setJustOpened] = useState(false);
   const [textFirst, setTextFirst] = useState(false);
   const [elderMode, setElderMode] = useState(false);
@@ -36,7 +40,10 @@ export function GuestInvitationClient() {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) setOpened(true);
+    const view=new URLSearchParams(window.location.search).get("view");
+    setOrigin(window.location.origin);
+    if(reduced||view==="card"||view==="video")setOpened(true);
+    if(view==="video"&&!reduced)setWatch(true);
     return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -177,6 +184,9 @@ export function GuestInvitationClient() {
   );
   const bilingual = content.languages.length > 1;
   const direct=content.appearance.animationId==="simple";
+  const videoLink=origin?invitationUrl(slug,"video",origin):"";
+  const cardLink=origin?invitationUrl(slug,"card",origin):"";
+  const illustrated=folios.includes(content.appearance.templateId);
   const outerBackdrop = highContrast
     ? "#ffffff"
     : "#f5f4f6";
@@ -215,13 +225,13 @@ export function GuestInvitationClient() {
         )}
 
         <div className="flex flex-wrap items-center gap-2">
-          {opened && !highContrast && !direct && (
+          {opened && !highContrast && !direct && !illustrated && (
             <button
               type="button"
               onClick={() => setOpened(false)}
               className="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-900 shadow-xs hover:bg-slate-50"
             >
-              {folios.includes(content.appearance.templateId)?"Replay story":"Seal card"}
+              Seal card
             </button>
           )}
           <button
@@ -258,7 +268,7 @@ export function GuestInvitationClient() {
       </div>
 
       {!opened && !highContrast && !direct ? (
-        folios.includes(content.appearance.templateId)?<Story guest content={content} lang={lang} close={()=>setOpened(true)}/>:
+        illustrated?<Story guest shareUrl={videoLink} content={content} lang={lang} close={()=>setOpened(true)}/>:
         <InvitationEnvelope
           content={content}
           template={template ?? null}
@@ -270,7 +280,14 @@ export function GuestInvitationClient() {
         />
       ) : (
         <main className={`suite-guest mx-auto px-4 py-6 sm:px-5 sm:py-8 ${elderMode ? "space-y-6" : ""}`}>
-          <div><GreetingCard
+          <div>
+          <div className="invite-actions guest-formats">
+            <button className="invite-primary" onClick={()=>setWatch(true)}>▶ Watch 3D video</button>
+            <button onClick={()=>void shareLink(cardLink,content.names.en||"Invitation").then(setNotice)}>Share card link</button>
+            {notice&&<span role="status">{notice}</span>}
+          </div>
+          {watch&&<Story guest auto shareUrl={videoLink} content={content} lang={lang} close={()=>{setWatch(false);if(new URLSearchParams(window.location.search).get("view")==="video")window.history.replaceState(window.history.state,"",window.location.pathname+"?view=card")}}/>}
+          <GreetingCard
             content={content}
             template={template ?? null}
             language={lang}
@@ -291,7 +308,7 @@ export function GuestInvitationClient() {
             }
           />
 
-          </div><div>{!highContrast&&(direct||!folios.includes(content.appearance.templateId))&&<StoryButton guest content={content} lang={lang}/>}<TripPlan content={content} lang={lang} scope={String(Array.from(slug).reduce((v,ch)=>Math.imul(v^ch.charCodeAt(0),16777619),2166136261)>>>0)}/>
+          </div><div><TripPlan content={content} lang={lang} scope={String(Array.from(slug).reduce((v,ch)=>Math.imul(v^ch.charCodeAt(0),16777619),2166136261)>>>0)}/>
           {/* Compact Guest Utility Bar below the card (Maps + Calendar Sync without stretching the card) */}
           {ceremonies.length > 0 && (
             <section

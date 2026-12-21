@@ -99,3 +99,22 @@ test("review points to missing fields and preserves the card",async({page})=>{
   const chips=await page.locator(".press-swatches button").evaluateAll(nodes=>nodes.map(x=>getComputedStyle(x).backgroundColor));
   expect(new Set(chips).size).toBe(8);
 });
+
+for (const view of ["card","video"]) {
+  test("published guest link - "+view+" first",async({page})=>{
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await page.route("**/api/guest/share-check",route=>route.fulfill({json:{invitation:{
+      slug:"share-check",title:"Open house",passwordProtected:false,category:"housewarming",template:null,
+      content:{schemaVersion:1,title:"Open house",category:"housewarming",names:{en:"Open house",ta:""},wishesEnabled:false,
+        appearance:{templateId:"housewarming-01",paletteId:"default",typographyId:"default",animationId:"default"},
+        languages:["en"],familyLines:[],photos:[],ceremonies:[],venues:[]}
+    }}}));
+    await page.goto("/i/share-check?view="+view);
+    if(view==="card")await page.getByRole("button",{name:/Watch 3D video/}).click();
+    const player=page.getByRole("dialog");
+    await expect(player.getByRole("button",{name:"Pause"})).toBeVisible();
+    await expect(player.getByRole("button",{name:"Share video link"})).toBeVisible();
+    await player.getByRole("button",{name:"View card & RSVP"}).click();
+    await expect(page.getByRole("link",{name:"RSVP",exact:true}).first()).toHaveAttribute("href","/i/share-check/rsvp");
+  });
+}

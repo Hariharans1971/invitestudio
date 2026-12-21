@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import QRCode from "qrcode";
+import { InvitationShare } from "@/components/InvitationShare";
 import { api } from "@/lib/api";
 
 type Details = Awaited<ReturnType<typeof api.invitationDetails>>;
@@ -18,7 +18,6 @@ export default function InvitationDetailsPage() {
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [newTask, setNewTask] = useState("");
   const [newCategory, setNewCategory] = useState("general");
-  const [qrUrl, setQrUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -37,20 +36,12 @@ export default function InvitationDetailsPage() {
     void load();
   }, [load]);
 
-  const slug = details?.invitation.slug;
-  useEffect(() => {
-    if (!slug || typeof window === "undefined") return;
-    const url = `${window.location.origin}/i/${slug}`;
-    QRCode.toDataURL(url, { width: 280, margin: 2, color: { dark: "#1f1a14", light: "#fdfbf6" } })
-      .then(setQrUrl)
-      .catch(() => setQrUrl(null));
-  }, [slug]);
+
 
   if (error) return <main className="mx-auto max-w-3xl px-4 py-12"><p className="text-[var(--is-color-semantic-danger)]">{error}</p><Link href="/dashboard" className="underline">Dashboard</Link></main>;
   if (!details || !responses) return <main className="mx-auto max-w-3xl px-4 py-12"><p>Loading…</p></main>;
 
   const inv = details.invitation;
-  const publicUrl = typeof window !== "undefined" ? `${window.location.origin}/i/${inv.slug}` : `/i/${inv.slug}`;
 
   async function act(fn: () => Promise<unknown>, message: string) {
     try {
@@ -102,60 +93,7 @@ export default function InvitationDetailsPage() {
         </div>
       )}
 
-      {inv.slug && inv.status === "published" && (
-        <section className="mt-6 rounded-[14px] border border-[var(--is-color-ink-800)]/12 bg-white p-5">
-          <h2 className="font-display text-lg">Share</h2>
-          <div className="mt-3 flex flex-wrap items-start gap-5">
-            <div className="min-w-0 flex-1">
-              <p className="break-all rounded-[8px] bg-[var(--is-color-paper-100)] p-3 font-mono text-xs">{publicUrl}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => navigator.clipboard?.writeText(publicUrl).then(() => setNotice("Link copied."))}
-                  className="rounded-[8px] border border-[var(--is-color-ink-800)]/25 px-3 py-1.5 text-sm font-medium hover:bg-[var(--is-color-paper-200)]"
-                >
-                  Copy link
-                </button>
-                <Link
-                  href={`/i/${inv.slug}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-[8px] border border-[var(--is-color-ink-800)]/25 px-3 py-1.5 text-sm font-medium hover:bg-[var(--is-color-paper-200)]"
-                >
-                  Open invitation ↗
-                </Link>
-                <a
-                  href={`https://wa.me/?text=${encodeURIComponent(`You're invited! ${inv.title} — ${publicUrl}`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-[8px] bg-[var(--is-color-leaf-700)] px-3 py-1.5 text-sm font-medium text-white"
-                >
-                  Share on WhatsApp
-                </a>
-                {qrUrl && (
-                  <a
-                    href={qrUrl}
-                    download={`invitestudio-qr-${inv.slug}.png`}
-                    className="rounded-[8px] border border-[var(--is-color-ink-800)]/25 px-3 py-1.5 text-sm font-medium hover:bg-[var(--is-color-paper-200)]"
-                  >
-                    Download QR
-                  </a>
-                )}
-              </div>
-              <p className="mt-2 text-xs text-[var(--is-color-ink-600)]">
-                Edits after publishing keep this same link — guests never need a new one.
-              </p>
-            </div>
-            {qrUrl && (
-              <img
-                src={qrUrl}
-                alt={`QR code for ${inv.title}`}
-                className="h-24 w-24 shrink-0 rounded-[10px] border border-[var(--is-color-ink-800)]/15 bg-white p-1"
-              />
-            )}
-          </div>
-        </section>
-      )}
+      {inv.slug && inv.status === "published" && <InvitationShare key={inv.slug} id={inv.id} title={inv.title} slug={inv.slug}/>} 
 
       {/* Headcounts — no pending metric (C4/C5) */}
       <section className="mt-6 rounded-[14px] border border-[var(--is-color-ink-800)]/12 bg-white p-5">

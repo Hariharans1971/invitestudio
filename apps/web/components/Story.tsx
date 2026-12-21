@@ -2,19 +2,23 @@
 import {useEffect,useRef,useState} from "react";
 import type {InvitationContent} from "@/lib/api";
 import type {Crop} from "@/lib/photography";
+import {shareLink} from "@/lib/invite-link";
 import {buildFilm} from "@/lib/film";
 
-type Options={content:InvitationContent;local?:string;crop?:Crop;lang?:"en"|"ta";guest?:boolean};
+type Options={content:InvitationContent;local?:string;crop?:Crop;lang?:"en"|"ta";guest?:boolean;auto?:boolean;shareUrl?:string};
 export function StoryButton(props:Options){
   const [show,set]=useState(false);
   return <><button className="film-open" type="button" onClick={()=>set(true)}>{props.guest?"Watch story":"3D story & video"}</button>
     {show&&<Story {...props} close={()=>set(false)}/>}</>;
 }
-export function Story({content,local,crop,lang,guest,close}:Options&{close:()=>void}){
+export function Story({content,local,crop,lang,guest,auto,shareUrl,close}:Options&{close:()=>void}){
   const box=useRef<HTMLDialogElement>(null),scroll=useRef<HTMLDivElement>(null),canvas=useRef<HTMLCanvasElement>(null);
   const frame=useRef(0),position=useRef(0),rec=useRef<MediaRecorder|null>(null);
   const [film,ready]=useState<Awaited<ReturnType<typeof buildFilm>>>();
   const [playing,play]=useState(false),[busy,record]=useState(false),[progress,set]=useState(0);
+  const [video,setVideo]=useState<File>();
+  const [message,notify]=useState("");
+  const started=useRef(false);
   const [url,save]=useState(""),[format,choose]=useState(""),[error,warn]=useState("");
   function halt(){cancelAnimationFrame(frame.current);play(false)}
   function seek(v:number,move=true){
@@ -52,7 +56,9 @@ export function Story({content,local,crop,lang,guest,close}:Options&{close:()=>v
         r.onstop=()=>{
           r.stream.getTracks().forEach(t=>t.stop());rec.current=null;record(false);
           if(failed||!chunks.length){warn("Recording failed. Try another browser.");return}
-          save(URL.createObjectURL(new Blob(chunks,{type:format.split(";")[0]})));
+          const file=new File(chunks,"Invitation."+(format.includes("mp4")?"mp4":"webm"),{type:format.split(";")[0]});
+          save(URL.createObjectURL(file));
+          if(navigator.canShare?.({files:[file]}))setVideo(file);
         };
         r.start();record(true);
       }catch{stream?.getTracks().forEach(t=>t.stop());warn("Video export is unavailable in this browser.");return}
@@ -66,6 +72,17 @@ export function Story({content,local,crop,lang,guest,close}:Options&{close:()=>v
     }
     frame.current=requestAnimationFrame(tick);
   }
+  const runRef=useRef(run);
+  useEffect(()=>{runRef.current=run});
+  useEffect(()=>{
+    if(!film||!auto||started.current||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    started.current=true;runRef.current();
+  },[film,auto]);
+  async function sendFile(){
+    if(!video)return;
+    try{await navigator.share({files:[video],title:content.names.en||"Invitation"})}
+    catch(e){if((e as Error).name!=="AbortError")notify("Download the video to share it from your device")}
+  }
   const ext=format.includes("mp4")?"mp4":"webm";
   return <dialog ref={box} aria-label="Invitation story" className="film" onCancel={e=>{e.preventDefault();close()}}>
     <div ref={scroll} className="film-scroll" tabIndex={0} aria-label="Scroll through the invitation" onScroll={e=>{
@@ -78,12 +95,14 @@ export function Story({content,local,crop,lang,guest,close}:Options&{close:()=>v
       <div style={{height:(film?.duration??12)*23+"dvh"}}/>
     </div>
     <header><span>{busy?"Keep this tab open":playing?"Playing":progress>=.999?"End of story":"Scroll to turn the pages"}</span>
-    <button type="button" onClick={close}>{guest?"View invitation":busy?"Cancel":"Close"}</button></header>
+    <button type="button" onClick={close}>{guest?"View card & RSVP":busy?"Cancel":"Close"}</button></header>
     <footer>
       {film&&<><input type="range" aria-label="Story position" min="0" max="1000" value={Math.round(progress*1000)} disabled={busy} onChange={e=>{halt();seek(+e.target.value/1000)}}/>
       <button type="button" disabled={busy} onClick={()=>playing?halt():run()}>{busy?Math.round(progress*100)+"%":playing?"Pause":progress>=.999?"Replay":"Play"}</button>
       {!guest&&(film.errors.length?<span>Shorten {film.errors.join(", ")}</span>:!film.named?<span>Add a headline to export</span>:!format?<span>Try Chrome for video export</span>:url?<a download={"Invitation."+ext} href={url}>Download {ext.toUpperCase()}</a>:<button type="button" disabled={busy} onClick={()=>run(true)}>{busy?"Making video":"Make video"} - {Math.ceil(film.duration)}s</button>)}</>}
-      <span role="status">{error||(!film?"Loading story…":"")}</span>
+      {guest&&shareUrl&&<button onClick={()=>void shareLink(shareUrl,content.names.en||"Invitation").then(notify)}>Share video link</button>}
+      {video&&<button onClick={sendFile}>Share video</button>}
+      <span role="status">{error||message||(!film?"Loading story…":"")}</span>
     </footer>
   </dialog>;
 }

@@ -2,6 +2,12 @@
 
 Last updated: 2026-12-17 (Auth fixes, Route-group separation, Razorpay verification, Design Systems, Catalog expansion, AI Cultural Assist, RSVP Logistics, Event Checklist)
 
+## 2026-12-21 - One published invitation for card and video
+
+- Guest links offer card-first or video-first presentation using the same slug and existing access checks. The host selection controls QR, copy, WhatsApp and preview together.
+- Downloads are separate static files. Video links play the current invitation in the guest browser, with reduced motion respected.
+- Verify with the guest presentation tests in e2e/specs/landing.spec.ts and the published dashboard share controls.
+
 ## 2026-12-21 - Studio review
 
 - Added Blob downloads with a persistent studio fallback. Removed repeated occasion labels from the card and sharing text.
