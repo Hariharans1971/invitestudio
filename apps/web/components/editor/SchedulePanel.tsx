@@ -16,7 +16,7 @@ export function SchedulePanel({
   return (
     <div className="space-y-4 rounded-[14px] border border-[var(--is-color-paper-200)] bg-white p-6">
       <p className="text-sm text-[var(--is-color-ink-700)]">
-        Add your event date and timings (up to {max} ceremonies). Keeping 1–3 events keeps the card compact.
+        Add a time and place for each event. Guests can save up to {max} events.
       </p>
 
       {content.ceremonies.map((cer, i) => {
@@ -38,11 +38,11 @@ export function SchedulePanel({
               </button>
             </div>
             <div className="mt-3 space-y-3">
-              <Field label="Event name" fieldPath={`ceremonies[${i}].name`}>
+              <Field label="Event type" hint="Use a short label such as Dinner. Leave the person’s name in the headline." fieldPath={`ceremonies[${i}].name`}>
                 <BilingualInput
                   value={cer.name}
                   onChange={(v) => setCer({ name: v })}
-                  placeholder="e.g., Ceremony & Dinner"
+                  placeholder={content.category==="birthday"?"Birthday party":"Ceremony or dinner"}
                   label="Ceremony name"
                   languages={content.languages}
                 />
@@ -102,13 +102,13 @@ export function SchedulePanel({
             update({
               ceremonies: [
                 ...content.ceremonies,
-                { id: uid("c"), name: { en: "", ta: "" }, date: "", startTime: "", endTime: "", endsNextDay: false, venueId: content.venues[0]?.id ?? null },
+                { id: uid("c"), name: { en: content.category==="birthday"&&content.ceremonies.length===0&&content.languages.includes("en")?"Birthday party":"", ta: "" }, date: "", startTime: "", endTime: "", endsNextDay: false, venueId: content.venues[0]?.id ?? null },
               ],
             })
           }
           className="rounded-[8px] border border-[var(--is-color-paper-300)] bg-[var(--is-color-paper-50)] px-4 py-2 text-sm font-semibold text-[var(--is-color-ink-900)] hover:bg-[var(--is-color-paper-100)]"
         >
-          + Add ceremony ({content.ceremonies.length}/{max})
+          + Add event ({content.ceremonies.length}/{max})
         </button>
       ) : (
         <p className="text-sm text-[var(--is-color-ink-600)]">Maximum of {max} events reached.</p>

@@ -1,5 +1,7 @@
 "use client";
 
+import {PartyWords} from "./PartyWords";
+import {autoTitle} from "@/lib/wording";
 import type { InvitationContent } from "@/lib/api";
 import { BilingualInput, Field, inputCls } from "@/components/editor/EditorFields";
 
@@ -14,27 +16,27 @@ export function DetailsPanel({
     <div className="space-y-5 rounded-[14px] border border-[var(--is-color-paper-200)] bg-white p-6">
 
 
-      <Field label="Invitation title" fieldPath="title" hint="Shown in browser tab and WhatsApp link preview">
-        <input
-          value={content.title}
-          onChange={(e) => update({ title: e.target.value.slice(0, 100) })}
-          placeholder="Event title"
-          className={inputCls}
-          maxLength={100}
-        />
-      </Field>
-
-      <Field label="Names or event headline" fieldPath="names" hint="Appears prominently at the top of your card">
+      <Field label={content.category==="birthday"?"Birthday name or headline":"Card headline"} fieldPath="names" hint="Enter once - this also names the invitation when you share it">
         <BilingualInput
           value={content.names}
           onChange={(v) => update({ names: v })}
-          placeholder="Your headline"
-          label="Names"
+          placeholder={content.category==="birthday"?"Name or birthday headline":"Your headline"}
+          label="Card headline"
           languages={content.languages}
         />
       </Field>
 
-      <Field label="Welcome line" fieldPath="familyLines" hint="Optional short greeting or host line (up to 3)">
+      <details open={!!content.title&&content.title!==autoTitle(content.names)}>
+        <summary className="cursor-pointer font-semibold">Custom link title (optional)</summary>
+        <Field label="Link title" fieldPath="title" hint="Used for sharing and your dashboard only">
+          <input aria-label="Link title" value={content.title} onChange={e=>update({title:e.target.value})}
+            onBlur={()=>{if(!content.title.trim())update({title:autoTitle(content.names)})}}
+            placeholder="Defaults to card headline" className={inputCls} maxLength={100}/>
+        </Field>
+        <button type="button" className="underline" onClick={()=>update({title:autoTitle(content.names)})}>Use card headline</button>
+      </details>
+      <PartyWords key={content.category} content={content} update={update}/>
+      <Field label="Message" fieldPath="familyLines" hint="The first line prints on the card. Extra lines appear below the live invitation.">
         <div className="space-y-2">
           {content.familyLines.map((line, i) => (
             <div key={i} className="flex items-center gap-2">
@@ -66,7 +68,7 @@ export function DetailsPanel({
               onClick={() => update({ familyLines: [...content.familyLines, { en: "", ta: "" }] })}
               className="text-sm font-semibold text-[var(--is-color-terracotta-600)] hover:underline"
             >
-              + Add welcome line
+              + Add message
             </button>
           )}
         </div>

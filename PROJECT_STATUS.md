@@ -354,3 +354,8 @@ Added /design-system on the web deployment, an unlisted interactive reference us
 Isolated branch feat/event-suite. Free studio transfers a cropped JPEG and invitation fields through tab storage. Account save, check and publish use one save path. The dashboard estimates meal orders using per-event counts and stores capacity and rates on this device. Selected events export as an India-time calendar and offline text. The home page includes a sample-only interactive tour. Preview verification tracked separately from payment and authenticated tests.
 
 Studio follow-up - added same-tab 24-hour draft restore, wording and layout history, guest preview and a change guard before publishing. Node checks passed for overnight calendar dates, UTF-8 folding, draft expiry and 162 simulated image crops.
+
+## Birthday and headline fixes - 21 December 2026
+- FR-TPL-001 / HC-01 / HC-02 - unified the public headline and derived default sharing title. Optional custom titles do not replace card text. Existing invitation records are not migrated.
+- Birthday designs 06 and 07 use dedicated illustrations. Seven birthday themes have individual wording. Message choices always ask before replacing a populated message.
+- Node checks passed for repeated names, separate link titles, Tamil fallback, sharing text and 160 simulated layout/palette combinations. These checks use approximate text metrics. Full workspace gates and authenticated publishing pending. Run pnpm turbo run typecheck test build and the landing Playwright spec in a full checkout.

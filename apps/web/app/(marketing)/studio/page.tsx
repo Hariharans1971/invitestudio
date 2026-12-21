@@ -1,4 +1,6 @@
 "use client";
+import {DetailsPanel} from "@/components/editor/DetailsPanel";
+import {editCard,shareText} from "@/lib/wording";
 import {TripPlan} from "@/components/TripPlan";
 import {center} from "@/lib/photography";
 import {prepareImage,writeTransfer,readTransfer} from "@/lib/transfer";
@@ -12,7 +14,7 @@ import {emptyContent} from "@/components/editor/types";
 import {SchedulePanel} from "@/components/editor/SchedulePanel";
 import {VenuesPanel} from "@/components/editor/VenuesPanel";
 import {starters,Specimen,catalogue} from "@/components/PressLibrary";
-import {colors,design,styles,linesOf} from "@/lib/press";
+import {colors,design,styles} from "@/lib/press";
 import {DESIGNER_PALETTES} from "@/lib/palettes";
 import {exportInvitationImage} from "@/lib/export-card";
 import {useAuth} from "@/providers/AuthProvider";
@@ -34,7 +36,7 @@ function Studio(){
   const [file,setFile]=useState<{url:string;name:string}|null>(null);
   const [notice,tell]=useState("");
   const [page,select]=useState(0);
-  const [panel,open]=useState("Design");
+  const [panel,open]=useState(initial.startsWith("birthday-")?"Wording":"Design");
   const [past,remember]=useState<InvitationContent[]>([]);
   const [future,redo]=useState<InvitationContent[]>([]);
   const [saved,available]=useState(false);
@@ -77,7 +79,7 @@ function Studio(){
     return ()=>{live=false}
   },[]);
   function update(patch:Partial<InvitationContent>){
-    setFile(null);remember([...past.slice(-59),card]);redo([]);tell("");setCard({...card,...patch});
+    setFile(null);remember([...past.slice(-59),card]);redo([]);tell("");setCard(editCard(card,patch));
   }
   const [busy,lock]=useState(false);
   async function publish(){
@@ -86,14 +88,16 @@ function Studio(){
     try{
       const key=crypto.randomUUID();
       const picture=image?await prepareImage(card.appearance.templateId,image.url,image.crop):undefined;
-      writeTransfer(key,{content:{...card,title:card.title||card.names.en},image:picture,created:Date.now()});
+      const content=card.category==="birthday"&&card.ceremonies.length===1&&!card.ceremonies[0]?.name.en.trim()
+        ?{...card,ceremonies:card.ceremonies.map(e=>({...e,name:{...e.name,en:"Birthday"}}))}:card;
+      writeTransfer(key,{content,image:picture,created:Date.now()});
       const target="/create?transfer="+key;
       router.push(status==="authenticated"?target:"/auth?mode=signup&next="+encodeURIComponent(target));
     }catch{lock(false);tell("Could not transfer this card. Allow browser storage or try a smaller image.")}
   }
   async function copy(){
-    const parts=card.ceremonies.map((e,i)=>[linesOf(card,"en",i)[0],linesOf(card,"en",i)[3],linesOf(card,"en",i)[4],card.venues.find(v=>v.id===e.venueId)?.address,card.venues.find(v=>v.id===e.venueId)?.mapLink].filter(Boolean).join(" - "));
-    try{await navigator.clipboard.writeText([card.names.en,card.familyLines[0]?.en,...parts].filter(Boolean).join("\n"));tell("Invitation copied")}
+    if(!card.names.en.trim()){tell("Add a headline before copying");return}
+    try{await navigator.clipboard.writeText(shareText(card));tell("Invitation copied")}
     catch{tell("Clipboard unavailable - download your card instead")}
   }
   const index=card.ceremonies[page]?page:0;
@@ -114,15 +118,15 @@ function Studio(){
         {file&&<p role="status">Card ready - <a className="underline" download={file.name} href={file.url}>Save {file.name}</a></p>}
         <p>Free - no watermark{card.ceremonies.length>1?" - exports the selected ceremony":""}</p>
       </div>
-      <section><div className="press-filters">{["Design","Photo","Schedule","Venue","Guest view"].map(x=><button key={x} aria-pressed={panel===x} onClick={()=>open(x)}>{x}</button>)}</div>
-      {panel==="Design"?<>
+      <section><div className="press-filters">{["Design","Wording","Photo","Schedule","Venue","Guest view"].map(x=><button key={x} aria-pressed={panel===x} onClick={()=>open(x)}>{x}</button>)}</div>
+      {panel==="Wording"?<DetailsPanel content={card} update={update}/>:panel==="Design"?<>
         <h3>Colour - {ink.name}</h3>
         <div className="press-swatches">{DESIGNER_PALETTES.map(({id})=>{
           const p=colors(templateId,id);
           return <button key={id} aria-label={p.name} title={p.name} aria-pressed={id===paletteId} style={{background:"linear-gradient(125deg,"+p.bg+" 52%,"+p.accent+" 52%)"}} onClick={()=>update({appearance:{...card.appearance,paletteId:id}})}/>
         })}</div>
         <h3>Try another design</h3><p>Your wording stays on the card</p>
-        <div className="press-options">{list.map(t=><button key={t.id} aria-pressed={templateId===t.id} onClick={()=>update({category:t.category,appearance:{...card.appearance,templateId:t.id,paletteId:"default"}})}>
+        <div className="press-options">{[...list].sort((a,b)=>Number(b.category===card.category)-Number(a.category===card.category)).map(t=><button key={t.id} aria-pressed={templateId===t.id} onClick={()=>{update({category:t.category,appearance:{...card.appearance,templateId:t.id,paletteId:"default"}});if(t.category==="birthday"&&card.category!=="birthday")open("Wording")}}>
           <Specimen {...t}/>{styles[design(t.id)]} - {t.category.replaceAll("-"," ")}
         </button>)}</div>
       </>:panel==="Guest view"?<><h3>Guest view</h3><GreetingCard content={card} template={null} localPhoto={image?.url} crop={image?.crop} animateReveal/><TripPlan content={card} lang="en" scope="preview"/>{!card.ceremonies.some(e=>e.date&&e.startTime)&&<p>Add a date and time to preview your guest schedule</p>}</>:panel==="Photo"?<PhotoChoice image={image} set={v=>{setImage(v);setFile(null)}}/>:panel==="Schedule"?<SchedulePanel content={card} update={update}/>:<VenuesPanel content={card} update={update}/>}

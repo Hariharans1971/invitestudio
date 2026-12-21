@@ -45,3 +45,26 @@ test("event tour updates per-event orders and lets guests select dates",async({p
   await page.getByRole("checkbox",{name:/Dinner/}).uncheck();
   await expect(page.getByRole("button",{name:"Calendar (1)"})).toBeVisible();
 });
+
+test("birthday card uses one headline with a separate sharing title",async({page})=>{
+  await page.goto("/studio?template=birthday-06");
+  const headline=page.getByLabel("Card headline — English",{exact:true});
+  await expect(headline).toHaveValue("");
+  await headline.fill("Movie night");
+  await page.getByText("Custom link title (optional)",{exact:true}).click();
+  await expect(page.getByLabel("Link title",{exact:true})).toHaveValue("Movie night");
+  await page.getByLabel("Link title",{exact:true}).fill("Link only");
+  await headline.fill("Party time");
+  await page.getByPlaceholder("Optional",{exact:true}).fill("8");
+  await page.getByRole("button",{name:"Use age"}).click();
+  const canvas=page.locator(".press-stage canvas");
+  await expect(canvas).toHaveAttribute("aria-label",/Party time - Turning 8/);
+  await expect(canvas).not.toHaveAttribute("aria-label",/Link only/);
+  await page.getByRole("button",{name:"Keep it a surprise"}).click();
+  await page.getByRole("button",{name:"Keep mine"}).click();
+  await expect(canvas).toHaveAttribute("aria-label",/Turning 8/);
+  await page.getByRole("button",{name:"Edit Event"}).click();
+  await page.getByRole("textbox",{name:"Event",exact:true}).fill("PARTY TIME!");
+  await page.getByRole("textbox",{name:"Event",exact:true}).press("Enter");
+  await expect(canvas).toHaveAttribute("aria-label",/^Party time - Turning 8/);
+});

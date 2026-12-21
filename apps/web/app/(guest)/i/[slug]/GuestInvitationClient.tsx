@@ -91,7 +91,7 @@ export function GuestInvitationClient() {
         return `${cName} on ${c.date} at ${c.startTime}`;
       })
       .join(". ");
-    const utterance = new SpeechSynthesisUtterance(`${content.title}. ${nameStr}. ${cerStr}`);
+    const utterance = new SpeechSynthesisUtterance(`${nameStr || content.title}. ${cerStr}`);
     utterance.lang = lang === "ta" ? "ta-IN" : "en-IN";
     utterance.rate = 0.9;
     utterance.onend = () => setSpeaking(false);

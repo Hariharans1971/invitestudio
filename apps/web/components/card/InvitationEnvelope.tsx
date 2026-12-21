@@ -44,7 +44,7 @@ export function InvitationEnvelope({
 
   const displayNames =
     (language === "ta" ? content.names.ta || content.names.en : content.names.en || content.names.ta) ||
-    "Sample Invitation";
+    content.title || "You’re invited";
   const mark = initialsFrom(content.names.en || "InviteStudio");
 
   function handleTrigger() {

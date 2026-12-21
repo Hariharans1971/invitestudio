@@ -1,3 +1,4 @@
+import {same,birthdays} from "./wording";
 import {photos,photoTitles,photoFace,center,type Crop} from "./photography";
 import type { InvitationContent as Card } from "./api";
 
@@ -12,8 +13,8 @@ export const inks = [
   ["Pool","a8f0de","142c31","018070","fffcde","fc714b"],
   ["Papaya","ffad75","401134","bb1241","ffed91","ffdee7"]
 ] as const;
-export const styles = ["Sunset","Ribbon","Night lights","Birthday cake","Postmark","Vinyl","Beach club","Townhouse","Streamers","Orbit","Mountain pass","Bauhaus",...photoTitles];
-export const ids = ["wedding-01","engagement-01","wedding-02","birthday-01","wedding-03","birthday-02","engagement-02","housewarming-01","birthday-03","wedding-04","housewarming-02","engagement-03",...photos];
+export const styles = ["Sunset","Ribbon","Night lights","Candles and cake","Postmark","Vinyl club","Beach club","Townhouse","Streamers","Orbit","Mountain pass","Bauhaus",...photoTitles,"Balloon parade","Cinema ticket"];
+export const ids = ["wedding-01","engagement-01","wedding-02","birthday-01","wedding-03","birthday-02","engagement-02","housewarming-01","birthday-03","wedding-04","housewarming-02","engagement-03",...photos,"birthday-06","birthday-07"];
 export function design(id:string){
   const i=ids.indexOf(id);
   return i>=0?i:[...id].reduce((a,c)=>a*31%997+c.charCodeAt(0),0)%12;
@@ -23,7 +24,7 @@ export function palette(index:number,id="default"){
   return {id,name,bg:"#"+bg,fg:"#"+fg,accent:"#"+accent};
 }
 export function baseInk(id:string){
-  return [0,1,2,3,4,5,6,7,1,3,6,0,0,3,7,6,5,2][design(id)]!;
+  return [0,1,2,3,4,5,6,7,1,3,6,0,0,3,7,6,5,2,6,5][design(id)]!;
 }
 export function colors(id:string,key:string){
   const ix=["default","blush","coral","sage","teal","crimson","peach","obsidian"].indexOf(key);
@@ -36,8 +37,12 @@ export function linesOf(c:Card,lang:"en"|"ta"="en",index=0){
   const v=c.venues.find(x=>x.id===e?.venueId)??(!e?.venueId?c.venues[0]:undefined);
   const day=e?.date?new Date(e.date+"T12:00:00") : null;
   const date=day&&Number.isFinite(+day)?day.toLocaleDateString(lang==="ta"?"ta-IN":"en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
-  return [read(e?.name)||c.category.replaceAll("-"," "),read(c.names)||c.title,
-    read(c.familyLines[0]),[date,e?.startTime].filter(Boolean).join(" - "),read(v?.name)||v?.address||""];
+  const headline=read(c.names).trim();
+  const event=read(e?.name).trim()||c.category.replaceAll("-"," ");
+  const message=read(c.familyLines[0]).trim();
+  return [same(event,headline)?"":event,headline,
+    same(message,headline)||same(message,event)?"":message,
+    [date,e?.startTime].filter(Boolean).join(" - "),read(v?.name)||v?.address||""];
 }
 export function draw(canvas:HTMLCanvasElement,id:string,p:Paint,lines:string[],size=720,photo?:HTMLImageElement,crop:Crop=center){
   canvas.width=size;canvas.height=size*1.25;
@@ -52,8 +57,27 @@ export function draw(canvas:HTMLCanvasElement,id:string,p:Paint,lines:string[],s
   function stroke(s:string,c:string,w:number){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke(new Path2D(s))}
   box(0,0,400,500,bg);
   const kind=design(id);
-  const photographic=kind>=12||!!photo;
+  const photographic=photos.includes(id)||!!photo;
   if(photographic){if(photo)photoFace(ctx,photo,kind-12,fg,a,crop)}else switch(kind){
+    case 18:
+      for(let i=0;i<7;i++){
+        const x=20+i*60,y=[32,65,36,52,30,65,34][i]!;
+        stroke("M"+x+" "+(y+32)+" q-11 10 0 20 t0 19",fg,1.4);
+        ctx.beginPath();ctx.ellipse(x,y,27,34,0,0,Math.PI*2);ctx.fillStyle=[a,b,d,fg,d,b,a][i]!;ctx.fill();
+        stroke("M"+(x-14)+" "+(y-6)+" q0 -10 9 -14",bg,3);
+        shape("M"+x+" "+(y+32)+" l-5 7 h10 Z",[a,b,d,fg,d,b,a][i]!);
+      }
+      for(let i=0;i<11;i++)dot(i*40,488-(i%2)*20,34,i%2?d:b);
+      break;
+    case 19:
+      box(0,0,400,23,fg);box(0,477,400,23,fg);
+      for(let j=0;j<17;j++)for(const y of [7,484])box(j*24+3,y,13,9,bg);
+      for(let j=0;j<11;j++){const x=149+j*10;dot(x,57-(j%3)*7,12,j%2?b:d)}
+      shape("M137 59 H263 L246 131 H154 Z",a);
+      for(let j=0;j<4;j++)shape("M"+(146+j*27)+" 59 h13 l"+(9-j*6)+" 72 h-10 Z",b);
+      for(let j=0;j<40;j++)box(10*j,444,6,2,fg);
+      for(const x of [0,400])dot(x,445,15,a);
+      break;
     case 0:
       dot(200,66,57,b);
       for(let i=0;i<5;i++)box(140,64+i*12,120,2+i,bg);
@@ -109,7 +133,7 @@ export function draw(canvas:HTMLCanvasElement,id:string,p:Paint,lines:string[],s
   const overflow:string[]=[];
   const left=photographic?kind===14||kind===16:kind===4||kind===11;
   ctx.textAlign=left?"left":"center";ctx.textBaseline="middle";ctx.fillStyle=fg;
-  const rows=photographic?[[248,17,26],[306,43,82],[365,18,34],[406,21,35],[448,18,36]]:[[165,18,22],[234,44,98],[306,19,35],[358,23,35],[401,19,40]];
+  const rows=photographic?[[248,17,26],[303,43,72],[362,18,34],[406,21,35],[448,18,36]]:[[165,18,22],[232,44,88],[306,19,35],[358,23,35],[401,19,40]];
   lines.forEach((value,i)=>{
     const [y,max,h]=rows[i]!;
     const line=i===0?value.toUpperCase():value;

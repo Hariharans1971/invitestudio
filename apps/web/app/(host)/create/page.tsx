@@ -1,5 +1,6 @@
 "use client";
 
+import {editCard,labelTemplate} from "@/lib/wording";
 import {readTransfer,writeTransfer} from "@/lib/transfer";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -110,7 +111,7 @@ function EditorInner() {
         if (authStatus === "loading") return;
         const tplData = await api.templates();
         if (cancelled) return;
-        setTemplates(tplData.templates.map(enrichTemplatePalettes));
+        setTemplates(tplData.templates.map(labelTemplate).map(enrichTemplatePalettes));
 
         if(transfer&&!invitationParam){
           const draft=readTransfer(transfer);
@@ -214,7 +215,7 @@ function EditorInner() {
       lastPush.current = now;
     }
     setSaveState("idle");
-    const next = { ...prev, ...patch };
+    const next = editCard(prev,patch);
     contentRef.current = next;
     setContent(next);
     setHistoryVersion((v) => v + 1);
@@ -350,6 +351,7 @@ function EditorInner() {
       setTimeout(() => {
         const el = document.querySelector<HTMLElement>(`[data-field="${path}"]`);
         el?.scrollIntoView({ behavior: "smooth", block: "center" });
+        const group=el?.closest("details");if(group)group.open=true;
         el?.querySelector<HTMLElement>("input, textarea, select, button")?.focus();
       }, 60);
     },

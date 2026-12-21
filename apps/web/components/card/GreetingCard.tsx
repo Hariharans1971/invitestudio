@@ -66,14 +66,14 @@ export function GreetingCard({
     if(i===4&&venue)onEditContent({venues:content.venues.map(x=>x===venue?{...x,name:field(x.name)}:x)});
   };
   return <article className={"press-sheet "+className} data-testid="greeting-card">
-    <Heading className={textFirst?"text-3xl font-bold":"sr-only"}>{lines[1]||"Invitation"}</Heading>
+    <Heading className={textFirst?"text-3xl font-bold":"sr-only"} style={textFirst?undefined:{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>{lines[1]||"Invitation"}</Heading>
     {content.ceremonies.length>1&&<select aria-label="Select ceremony" className="press-select" value={index} onChange={ev=>(onPage??setSelected)(Number(ev.target.value))}>
       {content.ceremonies.map((x,i)=><option key={x.id} value={i}>{x.name[lang]||x.date||"Event "+(i+1)}</option>)}
     </select>}
     {textFirst?<div className="space-y-3 text-xl">{lines.map((v,i)=>i!==1&&v?<p key={i}>{v}</p>:null)}</div>:
       <div className={animateReveal?"press-frame press-enter":"press-frame"}>
         <PressCanvas id={templateId} ink={colors(templateId,paletteId)}
-          lines={editable?lines.map((v,i)=>v||["Event","Your headline","Add a message","Choose date","Add venue"][i]!):lines}
+          lines={editable?lines.map((v,i)=>active===i?"":(v||raw[i]?.trim())?v:["Event",content.category==="birthday"?"Birthday name":"Your headline","Add a message","Choose date","Add venue"][i]!):lines}
           crop={crop} src={localPhoto||(hero?.storageKey?"/api/media/"+hero.storageKey:undefined)}/>
         {editable&&fields.map((field,i)=>{
           if((i===0&&!e)||(i===4&&!venue)||(i===3&&!e))return null;

@@ -2,6 +2,7 @@
 import {EventTour} from "@/components/EventTour";
 import {useState} from "react";
 import {inks,styles,design,colors} from "@/lib/press";
+import {birthdays} from "@/lib/wording";
 import {photos} from "@/lib/photography";
 import {Specimen,starters} from "@/components/PressLibrary";
 import {contrastRatio} from "@/lib/contrast";
@@ -42,7 +43,7 @@ export default function Guide(){
       <button onClick={()=>play(motion+1)}>Replay reveal</button></div>
       </div>
       <div className="guide-stage"><div className="press-enter" key={motion} style={{width:compact?174:336,maxWidth:"100%"}}>
-        <PressCanvas id={id} ink={ink} lines={[id.split("-")[0]! ,title||"Save the date","Come celebrate with us","14 Aug 2027 - 18:00","The Pavilion"]}/>
+        <PressCanvas id={id} ink={ink} lines={[id.split("-")[0]! ,title||birthdays[id]?.[1]||"Save the date",birthdays[id]?.[2]||"Come celebrate with us","14 Aug 2027 - 18:00","The Pavilion"]}/>
       </div></div>
     </section>
     <section className="guide-pair" id="Components"><div>

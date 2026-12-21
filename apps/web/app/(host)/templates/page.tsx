@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { api, type TemplateSummary } from "@/lib/api";
+import {labelTemplate} from "@/lib/wording";
 import { enrichTemplatePalettes } from "@/lib/palettes";
 import { TemplateCardArt } from "@/components/card/TemplateCardArt";
 import { TemplateSpecimenViewer } from "@/components/card/TemplateSpecimenViewer";
@@ -166,7 +167,7 @@ export default function TemplatesPage() {
     api
       .templates()
       .then((r) => {
-        setTemplates(r.templates.map(enrichTemplatePalettes));
+        setTemplates(r.templates.map(labelTemplate).map(enrichTemplatePalettes));
         setLoading(false);
       })
       .catch((err) => {
