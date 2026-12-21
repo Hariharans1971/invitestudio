@@ -3,6 +3,7 @@ import {EventTour} from "@/components/EventTour";
 import {useState} from "react";
 import {inks,styles,design,colors} from "@/lib/press";
 import {birthdays} from "@/lib/wording";
+import {folios,headlines,phrases} from "@/lib/folio";
 import {photos} from "@/lib/photography";
 import {Specimen,starters} from "@/components/PressLibrary";
 import {contrastRatio} from "@/lib/contrast";
@@ -15,7 +16,7 @@ const brand=[
 ];
 const variants=["default","blush","coral","sage","teal","crimson","peach","obsidian"];
 export default function Guide(){
-  const [id,pick]=useState(photos[0]!);
+  const [id,pick]=useState(folios[0]!);
   const [key,change]=useState("default");
   const [title,type]=useState("");
   const [motion,play]=useState(0);
@@ -28,7 +29,7 @@ export default function Guide(){
     <section id="Foundations" className="guide-cover">
       <div><p>InviteStudio / Product design</p><h1>Design system</h1>
       <p>One type family, a compact card and a different mood for every occasion</p></div>
-      <div className="guide-stack">{[photos[4]!,photos[3]!,photos[0]!].map(t=><div key={t}><Specimen id={t} category={t.split("-")[0]!}/></div>)}</div>
+      <div className="guide-stack">{[folios[1]!,folios[2]!,folios[0]!].map(t=><div key={t}><Specimen id={t} category={t.split("-")[0]!}/></div>)}</div>
     </section>
     <section><h2>Interface colours</h2>
       <div className="guide-colors">{brand.map(([name,hex,use])=><div key={hex}><div style={{background:"#"+hex}}/><b>{name}</b><code>#{hex}</code><p>{use}</p></div>)}</div>
@@ -43,7 +44,7 @@ export default function Guide(){
       <button onClick={()=>play(motion+1)}>Replay reveal</button></div>
       </div>
       <div className="guide-stage"><div className="press-enter" key={motion} style={{width:compact?174:336,maxWidth:"100%"}}>
-        <PressCanvas id={id} ink={ink} lines={[id.split("-")[0]! ,title||birthdays[id]?.[1]||"Save the date",birthdays[id]?.[2]||"Come celebrate with us","14 Aug 2027 - 18:00","The Pavilion"]}/>
+        <PressCanvas id={id} ink={ink} lines={[id.split("-")[0]! ,title||headlines[folios.indexOf(id)]||birthdays[id]?.[1]||"Save the date",phrases[folios.indexOf(id)]||birthdays[id]?.[2]||"Come celebrate with us","14 Aug 2027 - 18:00","The Pavilion"]}/>
       </div></div>
     </section>
     <section className="guide-pair" id="Components"><div>

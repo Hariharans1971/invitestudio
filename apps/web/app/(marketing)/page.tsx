@@ -12,9 +12,10 @@ export default function Landing(){
         <div><h1>Invite everyone</h1>
         <p>Design a card for free, share one link and count guests for each event</p>
         <Link className="press-cta" href="/studio">Make a free card</Link>
+        <Link className="press-more" href="/story">Watch a 3D story</Link>
         <a className="press-more" href="#templates">Explore templates</a></div>
         <div className="press-fan">
-          {["housewarming-03","wedding-05","birthday-04"].map(id=><Link key={id} href={"/studio?template="+id} aria-label={"Edit "+id.split("-")[0]+" invitation"}><Specimen id={id} category={id.split("-")[0]!}/></Link>)}
+          {["engagement-05","wedding-07","birthday-03"].map(id=><Link key={id} href={"/studio?template="+id} aria-label={"Edit "+id.split("-")[0]+" invitation"}><Specimen id={id} category={id.split("-")[0]!}/></Link>)}
         </div>
       </section>
     </ScrollEntranceDoors>

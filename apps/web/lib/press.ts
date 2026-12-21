@@ -1,3 +1,4 @@
+import {folios,folioRows,paintPaper,folioInk} from "./folio";
 import {same,birthdays} from "./wording";
 import {photos,photoTitles,photoFace,center,type Crop} from "./photography";
 import type { InvitationContent as Card } from "./api";
@@ -13,8 +14,8 @@ export const inks = [
   ["Pool","a8f0de","142c31","018070","fffcde","fc714b"],
   ["Papaya","ffad75","401134","bb1241","ffed91","ffdee7"]
 ] as const;
-export const styles = ["Sunset","Ribbon","Night lights","Candles and cake","Postmark","Vinyl club","Beach club","Townhouse","Streamers","Orbit","Mountain pass","Bauhaus",...photoTitles,"Balloon parade","Cinema ticket"];
-export const ids = ["wedding-01","engagement-01","wedding-02","birthday-01","wedding-03","birthday-02","engagement-02","housewarming-01","birthday-03","wedding-04","housewarming-02","engagement-03",...photos,"birthday-06","birthday-07"];
+export const styles = ["Sunset","Ribbon","Night lights","Candles and cake","Postmark","Vinyl club","Beach club","Townhouse","Cherry satin","Orbit","Mountain pass","Bauhaus",...photoTitles,"Balloon parade","Cinema ticket","Lake palace","Jasmine at dusk","Garden veranda"];
+export const ids = ["wedding-01","engagement-01","wedding-02","birthday-01","wedding-03","birthday-02","engagement-02","housewarming-01","birthday-03","wedding-04","housewarming-02","engagement-03",...photos,"birthday-06","birthday-07","wedding-07","engagement-05","housewarming-04"];
 export function design(id:string){
   const i=ids.indexOf(id);
   return i>=0?i:[...id].reduce((a,c)=>a*31%997+c.charCodeAt(0),0)%12;
@@ -24,10 +25,11 @@ export function palette(index:number,id="default"){
   return {id,name,bg:"#"+bg,fg:"#"+fg,accent:"#"+accent};
 }
 export function baseInk(id:string){
-  return [0,1,2,3,4,5,6,7,1,3,6,0,0,3,7,6,5,2,6,5][design(id)]!;
+  return [0,1,2,3,4,5,6,7,1,3,6,0,0,3,7,6,5,2,6,5,0,2,6][design(id)]!;
 }
 export function colors(id:string,key:string){
   const ix=["default","blush","coral","sage","teal","crimson","peach","obsidian"].indexOf(key);
+  const tile=folios.indexOf(id);if(tile>=0)return folioInk(tile,Math.max(0,ix),key);
   return palette(baseInk(id)+Math.max(ix,0),key);
 }
 export type Paint={bg:string;fg:string;accent:string};
@@ -58,7 +60,9 @@ export function draw(canvas:HTMLCanvasElement,id:string,p:Paint,lines:string[],s
   box(0,0,400,500,bg);
   const kind=design(id);
   const photographic=photos.includes(id)||!!photo;
-  if(photographic){if(photo)photoFace(ctx,photo,kind-12,fg,a,crop)}else switch(kind){
+  const tile=folios.indexOf(id);
+  if(tile>=0)paintPaper(ctx,tile,photo,crop);
+  else if(photographic){if(photo)photoFace(ctx,photo,kind-12,fg,a,crop)}else switch(kind){
     case 18:
       for(let i=0;i<7;i++){
         const x=20+i*60,y=[32,65,36,52,30,65,34][i]!;
@@ -133,25 +137,28 @@ export function draw(canvas:HTMLCanvasElement,id:string,p:Paint,lines:string[],s
   const overflow:string[]=[];
   const left=photographic?kind===14||kind===16:kind===4||kind===11;
   ctx.textAlign=left?"left":"center";ctx.textBaseline="middle";ctx.fillStyle=fg;
-  const rows=photographic?[[248,17,26],[303,43,72],[362,18,34],[406,21,35],[448,18,36]]:[[165,18,22],[232,44,88],[306,19,35],[358,23,35],[401,19,40]];
+  const rows=tile>=0?folioRows(tile):photographic?[[248,17,26],[303,43,72],[362,18,34],[406,21,35],[448,18,36]]:[[165,18,22],[232,44,88],[306,19,35],[358,23,35],[401,19,40]];
   lines.forEach((value,i)=>{
     const [y,max,h]=rows[i]!;
     const line=i===0?value.toUpperCase():value;
     if(!line)return;
+    const width=tile>=0?(i===0?224:i===4?236:288):332;
     let px=max!,parts=[line];
     for(;px>=14;px--){
-      ctx.font=(i===1?800:i===2?500:700)+" "+px+"px "+font;
-      if(ctx.measureText(line).width<=332){parts=[line];break}
+      ctx.font=tile>=0&&i===1?"600 "+px+"px Georgia, 'Times New Roman', serif":(i===1?800:i===2?500:700)+" "+px+"px "+font;
+      if(ctx.measureText(line).width<=width){parts=[line];break}
       parts=[];
       for(const word of line.split(/\s+/)){
         const last=parts.at(-1);
-        if(last&&ctx.measureText(last+" "+word).width<=332)parts[parts.length-1]=last+" "+word;
+        if(last&&ctx.measureText(last+" "+word).width<=width)parts[parts.length-1]=last+" "+word;
         else parts.push(word);
       }
-      if(parts.length*px*1.16<=h!&&parts.every(t=>ctx.measureText(t).width<=332))break;
+      if(parts.length*px*1.16<=h!&&parts.every(t=>ctx.measureText(t).width<=width))break;
     }
     if(px<14){overflow.push(["Event","Headline","Message","Date","Venue"][i]!);parts=["Shorten this text"];px=14}
+    if(tile>=0&&i===0)ctx.letterSpacing="1px";
     parts.forEach((t,k)=>ctx.fillText(t,left?34:200,y!+(k-(parts.length-1)/2)*px*1.16));
+    if(tile>=0&&i===0)ctx.letterSpacing="0px";
   });
   return overflow;
 }

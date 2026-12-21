@@ -1,14 +1,16 @@
+import {folios,captions,phrases} from "./folio";
 import type {InvitationContent as Card, TemplateSummary} from "./api";
 export const birthdays:Record<string,[string,string,string]>={
   "birthday-01":["Candles and cake","Make a wish","Join us for cake and games"],
   "birthday-02":["Vinyl club","Birthday mixtape","Bring a song for the playlist"],
-  "birthday-03":["Streamers","Party time","An afternoon of games and treats"],
+  "birthday-03":["Cherry satin","Make a wish","Stay for a slice of cake"],
   "birthday-04":["Cherry on top","One sweet year","Celebrate a first birthday with us"],
   "birthday-05":["Mirrorball","After hours","Dinner first, dancing next"],
   "birthday-06":["Balloon parade","Up, up and away","Come play and stay for cake"],
   "birthday-07":["Cinema ticket","Movie night","Pick a seat and grab some popcorn"]
 };
 export function labelTemplate(t:TemplateSummary){
+  const tile=folios.indexOf(t.id);if(tile>=0)return {...t,name:captions[tile]!,description:phrases[tile]!};
   const theme=birthdays[t.id];
   return theme?{...t,name:theme[0],description:theme[2]}:t;
 }

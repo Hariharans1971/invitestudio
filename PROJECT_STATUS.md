@@ -2,6 +2,12 @@
 
 Last updated: 2026-12-17 (Auth fixes, Route-group separation, Razorpay verification, Design Systems, Catalog expansion, AI Cultural Assist, RSVP Logistics, Event Checklist)
 
+## 2026-12-21 - Scroll stories
+
+- Four illustrated card faces in /story and the studio. Birthday-03 now uses Cherry satin.
+- Browser-rendered hinged covers, photo pages and ceremony cards. Hosts can record a silent vertical MP4 or WebM where MediaRecorder supports it.
+- Guest story can be skipped to reach the regular invitation. No new storage or schema.
+
 ## Completed (with evidence)
 
 ### MS-1 Monorepo foundation ✅

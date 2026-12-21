@@ -1,0 +1,112 @@
+import type {InvitationContent} from "./api";
+import {draw,colors,linesOf} from "./press";
+import {artwork,photos,center,type Crop} from "./photography";
+import {folios,covers} from "./folio";
+
+const clamp=(v:number)=>Math.max(0,Math.min(1,v));
+function ease(v:number){const x=clamp(v);return x*x*(3-2*x)}
+function paper(width=400){
+  const c=document.createElement("canvas");c.width=width*2;c.height=1000;
+  c.getContext("2d")!.scale(2,2);return c;
+}
+function binding(color:string,side:number){
+  const c=paper(200),g=c.getContext("2d")!;
+  if(side<0){g.translate(200,0);g.scale(-1,1)}
+  g.fillStyle=color;g.fillRect(0,0,200,500);
+  const shade=g.createLinearGradient(0,0,200,0);
+  shade.addColorStop(0,"#0007");shade.addColorStop(.45,"#ffffff10");shade.addColorStop(.96,"#0001");shade.addColorStop(1,"#0006");
+  g.fillStyle=shade;g.fillRect(0,0,200,500);
+  g.strokeStyle="#efc27a";g.strokeRect(11,11,178,478);g.strokeRect(15,15,170,470);
+  for(const y of [37,463]){
+    g.save();g.translate(100,y);g.scale(1,y===37?1:-1);
+    for(let j=-3;j<=3;j++){g.save();g.rotate(j*.32);g.beginPath();g.ellipse(0,41,8,39,0,0,7);g.stroke();g.restore()}
+    g.restore();
+  }
+  for(const r of [32,38,56,85,89]){
+    g.beginPath();g.arc(200,250,r,0,7);g.stroke();
+    if(r===32){g.fillStyle="#d4a055";g.fill()}
+  }
+  g.fillStyle="#fff2c8";g.beginPath();g.arc(200,250,12,0,7);g.fill();
+  return c;
+}
+// Rigid panels projected from their hinges. Subdivide along x to map the texture in perspective.
+function project(g:CanvasRenderingContext2D,c:HTMLCanvasElement,hinge:number,anchor:number,angle:number,scale:number){
+  const w=c.width/2;
+  const point=(u:number)=>{
+    const offset=(u-anchor)*w*scale;
+    const k=820/(820-offset*Math.sin(angle));
+    return [(hinge+offset*Math.cos(angle))*k,250*scale*k] as const;
+  };
+  if(Math.abs(angle)<.001){g.drawImage(c,hinge-anchor*w*scale,-250*scale,w*scale,500*scale);return}
+  const steps=w/2;
+  for(let i=0;i<steps;i++){
+    const [x,y]=point(i/steps),[end]=point((i+1)/steps);
+    if(end<=x)break;
+    g.drawImage(c,i*4,0,4,1000,x,-y,end-x+.6,2*y);
+  }
+}
+export async function buildFilm(content:InvitationContent,lang:"en"|"ta"="en",local?:string,crop:Crop=center){
+  const {templateId:id,paletteId}=content.appearance;
+  const t=folios.indexOf(id),color=covers[t]??"#452139";
+  const hero=content.photos.find(p=>p.role==="hero")??content.photos[0];
+  const src=local||(hero?.storageKey?"/api/media/"+hero.storageKey:undefined);
+  const [img,stock]=await Promise.all([artwork(id,src),src?undefined:artwork(photos[0]!),document.fonts.ready]);
+  const ink=colors(id,paletteId),errors:string[]=[];
+  const events=Array.from({length:Math.max(1,content.ceremonies.length)},(_,i)=>{
+    const c=paper(),lines=linesOf(content,lang,i);
+    errors.push(...draw(c,id,ink,lines,800,img,crop));return c;
+  });
+  const lines=linesOf(content,lang);
+  const title=paper();
+  draw(title,id,ink,lines.slice(0,3),800,img,crop);
+  const images=[src?img:stock];
+  for(const photo of content.photos.filter(p=>p!==hero&&p.storageKey).slice(0,2)){
+    images.push(await artwork(id,"/api/media/"+photo.storageKey));
+  }
+  const prints=images.map((image,i)=>{
+    const c=paper(),g=c.getContext("2d")!;
+    g.fillStyle="#fff6df";g.fillRect(0,0,400,500);
+    if(image){
+      const bundled=image===stock;
+      const tile=photos.includes(id)?photos.indexOf(id):({birthday:1,engagement:2,housewarming:3} as Record<string,number>)[content.category]??0;
+      const w=image.naturalWidth/(bundled?2:1),h=image.naturalHeight/(bundled?3:1);
+      const pos=i?center:crop;
+      const s=(Math.min(w,h)-(bundled?10:0))/pos.zoom;
+      g.drawImage(image,(bundled?tile%2*w:0)+(w-s)*pos.x/100,(bundled?Math.floor(tile/2)*h:0)+(h-s)*pos.y/100,s,s,16,16,368,368);
+    }
+    g.strokeStyle="#b28947";g.strokeRect(9,9,382,482);
+    g.fillStyle=color;g.textAlign="center";g.font="bold 26px Georgia,serif";
+    g.fillText(lines[3]||lines[1]||lines[0]!,200,448,350);
+    return c;
+  });
+  const pages=[title,...prints,...events],doors=[binding(color,1),binding(color,-1)];
+  const duration=5+prints.length*3.5+events.length*5;
+  function render(c:HTMLCanvasElement,progress:number){
+    const g=c.getContext("2d")!,time=progress*duration;
+    g.setTransform(c.width/400,0,0,c.width/400,c.width/2,c.height/2);
+    const bg=g.createRadialGradient(0,-105,10,0,0,436);
+    bg.addColorStop(0,color);bg.addColorStop(1,"#100d15");g.fillStyle=bg;g.fillRect(-201,-360,402,720);
+    for(let j=0;j<66;j++){
+      const x=Math.sin(j*78)*197+Math.sin(time*.56+j)*12,y=((j*131+900-time*(6+j%9))%760+760)%760-380;
+      g.fillStyle="rgba(255,217,146,"+(.38+.3*Math.sin(time*2+j))+")";
+      g.beginPath();g.arc(x,y,1+j%4*.41,0,7);g.fill();
+    }
+    const open=ease((time-.25)/2.1);
+    const index=time<5?0:Math.min(pages.length-1,time<5+prints.length*3.5?1+Math.floor((time-5)/3.5):1+prints.length+Math.floor((time-5-prints.length*3.5)/5));
+    const start=index===0?0:5+Math.min(index-1,prints.length)*3.5+Math.max(0,index-1-prints.length)*5;
+    const flip=index?ease((time-start)/.96):1;
+    const size=.82+.07*open+.008*Math.sin(time*1.5);
+    g.shadowColor="#0009";g.shadowBlur=35;g.shadowOffsetY=16;g.fillStyle="#140f12";
+    g.fillRect(-200*size,-250*size,400*size,500*size);g.shadowBlur=0;g.shadowOffsetY=0;
+    project(g,pages[index]!,0,.5,0,size);
+    if(flip<1){
+      g.fillStyle="rgba(0,0,0,"+(.4*(1-flip))+")";g.fillRect(-200*size,-250*size,400*size,500*size);
+      project(g,pages[index-1]!,-200*size,0,flip*Math.PI/2,size);
+    }
+    if(open<1)doors.forEach((d,i)=>project(g,d,(i?1:-1)*200*size,i,open*(i?-1:1)*Math.PI/2,size));
+    g.textAlign="center";g.fillStyle="#ffe4b1";g.font="600 16px Georgia,serif";
+    g.fillText(index===0?"You’re invited":index<=prints.length?(lines[1]||lines[0]!):linesOf(content,lang,index-1-prints.length)[0]||"Join us",0,-275,335);
+    g.font="16px Georgia,serif";g.fillText(index>prints.length?(lines[2]||"See you there"):"",0,289,333);
+  }
+  return {render,duration,errors:[...new Set(errors)],named:!!lines[1]};
+}

@@ -1,5 +1,7 @@
 "use client";
 
+import {StoryButton,Story} from "@/components/Story";
+import {folios} from "@/lib/folio";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { pickTextColor } from "@/lib/contrast";
@@ -218,7 +220,7 @@ export function GuestInvitationClient() {
               onClick={() => setOpened(false)}
               className="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-900 shadow-xs hover:bg-slate-50"
             >
-              Seal card
+              {folios.includes(content.appearance.templateId)?"Replay story":"Seal card"}
             </button>
           )}
           <button
@@ -255,6 +257,7 @@ export function GuestInvitationClient() {
       </div>
 
       {!opened && !highContrast ? (
+        folios.includes(content.appearance.templateId)?<Story guest content={content} lang={lang} close={()=>setOpened(true)}/>:
         <InvitationEnvelope
           content={content}
           template={template ?? null}
@@ -287,7 +290,7 @@ export function GuestInvitationClient() {
             }
           />
 
-          </div><div><TripPlan content={content} lang={lang} scope={String(Array.from(slug).reduce((v,ch)=>Math.imul(v^ch.charCodeAt(0),16777619),2166136261)>>>0)}/>
+          </div><div>{!highContrast&&!folios.includes(content.appearance.templateId)&&<StoryButton guest content={content} lang={lang}/>}<TripPlan content={content} lang={lang} scope={String(Array.from(slug).reduce((v,ch)=>Math.imul(v^ch.charCodeAt(0),16777619),2166136261)>>>0)}/>
           {/* Compact Guest Utility Bar below the card (Maps + Calendar Sync without stretching the card) */}
           {ceremonies.length > 0 && (
             <section

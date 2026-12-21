@@ -1,4 +1,5 @@
 "use client";
+import {StoryButton} from "@/components/Story";
 import {DetailsPanel} from "@/components/editor/DetailsPanel";
 import {editCard,shareText} from "@/lib/wording";
 import {TripPlan} from "@/components/TripPlan";
@@ -114,6 +115,7 @@ function Studio(){
       <div className="press-stage">
         <p>Tap any line to edit it</p>
         <GreetingCard localPhoto={image?.url} crop={image?.crop} content={card} template={null} editable onEditContent={update} onPage={i=>{select(i);setFile(null)}} page={index}/>
+        <StoryButton content={card} local={image?.url} crop={image?.crop}/>
         <div className="press-filters">{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>void exportInvitationImage(card,ink,f,"en",index,image?.url,image?.crop).then(result=>{if(result)setFile(result)})}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}</div>
         {file&&<p role="status">Card ready - <a className="underline" download={file.name} href={file.url}>Save {file.name}</a></p>}
         <p>Free - no watermark{card.ceremonies.length>1?" - exports the selected ceremony":""}</p>

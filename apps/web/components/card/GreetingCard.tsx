@@ -1,4 +1,5 @@
 "use client";
+import {folios,folioRows} from "@/lib/folio";
 import {photos,type Crop} from "@/lib/photography";
 import {useState} from "react";
 import Link from "next/link";
@@ -78,7 +79,8 @@ export function GreetingCard({
         {editable&&fields.map((field,i)=>{
           if((i===0&&!e)||(i===4&&!venue)||(i===3&&!e))return null;
           const picture=photos.includes(templateId)||localPhoto||hero?.storageKey;
-          const style=picture?{top:[45,53,69.5,77.5,85.5][i]+"%",height:i===1?"16.5%":"8%"}:{top:[28,36,57,66,75][i]+"%",height:i===1?"21%":"9%"};
+          const row=folioRows(folios.indexOf(templateId))[i]!;
+          const style=folios.includes(templateId)?{top:(row[0]!-(i===1?34:14))/5+"%",height:i===1?"13.6%":"5.6%"}:picture?{top:[45,53,69.5,77.5,85.5][i]+"%",height:i===1?"16.5%":"8%"}:{top:[28,36,57,66,75][i]+"%",height:i===1?"21%":"9%"};
           return active===i?<div key={i} className="press-field" style={style}
             onBlur={ev=>{if(!ev.currentTarget.contains(ev.relatedTarget))setActive(-1)}}
             onKeyDown={ev=>{if(ev.key==="Enter"||ev.key==="Escape")setActive(-1)}}>

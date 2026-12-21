@@ -1,3 +1,4 @@
+import {folios} from "./folio";
 import type {InvitationContent} from "./api";
 import {artwork,photos,type Crop} from "./photography";
 export type Transfer={content:InvitationContent;image?:string;id?:string;created:number};
@@ -13,7 +14,7 @@ export async function prepareImage(id:string,url:string,crop:Crop){
   const img=await artwork(id,url);
   if(!img)throw Error("Missing image");
   const tile=photos.indexOf(id);
-  const [a,b]=tile===0?[346,188]:tile===1?[304,198]:tile===3?[206,193]:tile===4?[400,212]:[400,218];
+  const [a,b]=folios.includes(id)?[1,1]:tile===0?[346,188]:tile===1?[304,198]:tile===3?[206,193]:tile===4?[400,212]:[400,218];
   const w=img.naturalWidth,h=img.naturalHeight;
   const scale=Math.max(a/w,b/h)*crop.zoom;
   const sw=a/scale,sh=b/scale;

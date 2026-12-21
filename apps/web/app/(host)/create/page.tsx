@@ -1,5 +1,6 @@
 "use client";
 
+import {StoryButton} from "@/components/Story";
 import {editCard,labelTemplate} from "@/lib/wording";
 import {readTransfer,writeTransfer} from "@/lib/transfer";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -624,6 +625,7 @@ function EditorInner() {
               </div>
             )}
           </div>
+          <StoryButton content={content} local={picture} lang={lang}/>
           <GuestPreview localPhoto={picture} page={exportIndex} onPage={setCardPage}
             content={content}
             template={template}

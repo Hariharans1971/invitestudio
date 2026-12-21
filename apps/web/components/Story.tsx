@@ -1,0 +1,88 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+import type {InvitationContent} from "@/lib/api";
+import type {Crop} from "@/lib/photography";
+import {buildFilm} from "@/lib/film";
+
+type Options={content:InvitationContent;local?:string;crop?:Crop;lang?:"en"|"ta";guest?:boolean};
+export function StoryButton(props:Options){
+  const [show,set]=useState(false);
+  return <><button className="film-open" type="button" onClick={()=>set(true)}>{props.guest?"Watch story":"3D story & video"}</button>
+    {show&&<Story {...props} close={()=>set(false)}/>}</>;
+}
+export function Story({content,local,crop,lang,guest,close}:Options&{close:()=>void}){
+  const box=useRef<HTMLDialogElement>(null),scroll=useRef<HTMLDivElement>(null),canvas=useRef<HTMLCanvasElement>(null);
+  const frame=useRef(0),position=useRef(0),rec=useRef<MediaRecorder|null>(null);
+  const [film,ready]=useState<Awaited<ReturnType<typeof buildFilm>>>();
+  const [playing,play]=useState(false),[busy,record]=useState(false),[progress,set]=useState(0);
+  const [url,save]=useState(""),[format,choose]=useState(""),[error,warn]=useState("");
+  function halt(){cancelAnimationFrame(frame.current);play(false)}
+  function seek(v:number,move=true){
+    position.current=v;set(v);film?.render(canvas.current!,v);
+    const el=scroll.current!;
+    if(move)el.scrollTop=v*(el.scrollHeight-el.clientHeight);
+  }
+  useEffect(()=>{
+    const d=box.current!;d.showModal();const old=document.body.style.overflow;document.body.style.overflow="hidden";
+    let done=false;
+    if(typeof MediaRecorder!=="undefined"&&typeof canvas.current?.captureStream==="function")
+      choose(["video/mp4;codecs=avc1.42E01F","video/mp4","video/webm;codecs=vp8","video/webm"].find(x=>MediaRecorder.isTypeSupported(x))||"");
+    buildFilm(content,lang,local,crop).then(f=>{
+      if(done)return;
+      ready(f);const v=matchMedia("(prefers-reduced-motion: reduce)").matches?1:0;
+      f.render(canvas.current!,v);position.current=v;set(v);
+      const el=scroll.current!;el.scrollTop=v*(el.scrollHeight-el.clientHeight);
+    }).catch(()=>{if(!done)warn("Couldn’t load a picture. Close the story and check your photos.")});
+    return ()=>{done=true;cancelAnimationFrame(frame.current);d.close();document.body.style.overflow=old;
+      const r=rec.current;if(r){r.onstop=null;r.onerror=null;if(r.state!=="inactive")r.stop();r.stream.getTracks().forEach(t=>t.stop())}};
+  },[content,lang,local,crop]);
+  useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url]);
+  function run(exporting=false){
+    if(!film)return;
+    halt();warn("");
+    if(exporting||position.current>=.999)seek(0);
+    if(exporting){
+      let stream:MediaStream|undefined;
+      try{
+        stream=canvas.current!.captureStream(30);
+        const r=new MediaRecorder(stream,{mimeType:format,videoBitsPerSecond:4800000});rec.current=r;
+        const chunks:Blob[]=[];let failed=false;
+        r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+        r.onerror=()=>{failed=true;halt();record(false);warn("Recording failed. Try another browser.")};
+        r.onstop=()=>{
+          r.stream.getTracks().forEach(t=>t.stop());rec.current=null;record(false);
+          if(failed||!chunks.length){warn("Recording failed. Try another browser.");return}
+          save(URL.createObjectURL(new Blob(chunks,{type:format.split(";")[0]})));
+        };
+        r.start();record(true);
+      }catch{stream?.getTracks().forEach(t=>t.stop());warn("Video export is unavailable in this browser.");return}
+    }
+    play(true);
+    const start=performance.now(),from=position.current;
+    function tick(now:number){
+      const v=Math.min(1,from+Math.max(0,now-start)/(film!.duration*1000));seek(v);
+      if(v<1)frame.current=requestAnimationFrame(tick);
+      else{play(false);if(exporting&&rec.current?.state==="recording")rec.current.stop()}
+    }
+    frame.current=requestAnimationFrame(tick);
+  }
+  const ext=format.includes("mp4")?"mp4":"webm";
+  return <dialog ref={box} aria-label="Invitation story" className="film" onCancel={e=>{e.preventDefault();close()}}>
+    <div ref={scroll} className="film-scroll" tabIndex={0} onScroll={e=>{
+      if(!film||busy)return;
+      const el=e.currentTarget,v=el.scrollTop/(el.scrollHeight-el.clientHeight);
+      if(Math.abs(v-position.current)>.002){halt();seek(v,false)}
+    }}>
+      <div className="film-screen"><canvas ref={canvas} width={720} height={1280} aria-label={content.names.en||"Invitation"}/></div>
+      <div style={{height:(film?.duration??12)*23+"dvh"}}/>
+    </div>
+    <header><span>{busy?"Keep this tab open":playing?"Playing":progress>=.999?"End of story":"Scroll to turn the pages"}</span>
+    <button type="button" onClick={close}>{guest?"View invitation":busy?"Cancel":"Close"}</button></header>
+    <footer>
+      {film&&<><input type="range" aria-label="Story position" min="0" max="1000" value={Math.round(progress*1000)} disabled={busy} onChange={e=>{halt();seek(+e.target.value/1000)}}/>
+      <button type="button" disabled={busy} onClick={()=>playing?halt():run()}>{busy?Math.round(progress*100)+"%":playing?"Pause":progress>=.999?"Replay":"Play"}</button>
+      {!guest&&(film.errors.length?<span>Shorten {film.errors.join(", ")}</span>:!film.named?<span>Add a headline to export</span>:!format?<span>Try Chrome for video export</span>:url?<a download={"Invitation."+ext} href={url}>Download {ext.toUpperCase()}</a>:<button type="button" disabled={busy} onClick={()=>run(true)}>{busy?"Making video":"Make video"} - {Math.ceil(film.duration)}s</button>)}</>}
+      <span role="status">{error||(!film?"Loading story…":"")}</span>
+    </footer>
+  </dialog>;
+}
