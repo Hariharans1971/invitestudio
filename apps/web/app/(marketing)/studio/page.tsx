@@ -39,11 +39,11 @@ function Studio(){
   const [image,setImage]=useState<LocalPhoto>();
   useEffect(()=>{const url=image?.url;return ()=>{if(url)URL.revokeObjectURL(url)}},[image?.url]);
   const [file,setFile]=useState<{url:string;name:string;blob:Blob}|null>(null);
+  const [page,select]=useState(0);
   const exportId=useRef(0);
   useEffect(()=>{exportId.current++},[card,image,page]);
   useEffect(()=>()=>{if(file)URL.revokeObjectURL(file.url)},[file]);
   const [notice,tell]=useState("");
-  const [page,select]=useState(0);
   const [panel,open]=useState(initial.startsWith("birthday-")?"Wording":"Design");
   const [past,remember]=useState<InvitationContent[]>([]);
   const [future,redo]=useState<InvitationContent[]>([]);
@@ -112,7 +112,7 @@ function Studio(){
   const [busy,lock]=useState(false);
   async function publish(){
     if(busy)return;
-    if(!(card.names.en.trim()||card.names.ta.trim())){showPanel("Wording");tell("Add a headline before setting up RSVP");return}
+    if(!(card.names.en.trim()||card.names.ta?.trim())){showPanel("Wording");tell("Add a headline before setting up RSVP");return}
     lock(true);
     try{
       const key=crypto.randomUUID();
@@ -125,7 +125,7 @@ function Studio(){
     }catch{lock(false);tell("Could not transfer this card. Allow browser storage or try a smaller image.")}
   }
   async function copy(){
-    if(!(card.names.en.trim()||card.names.ta.trim())){tell("Add a headline before copying");return}
+    if(!(card.names.en.trim()||card.names.ta?.trim())){tell("Add a headline before copying");return}
     try{await navigator.clipboard.writeText(shareText(card));tell("Invitation copied")}
     catch{tell("Clipboard unavailable - download your card instead")}
   }

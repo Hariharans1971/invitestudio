@@ -20,13 +20,13 @@ export const same=(a:string,b:string)=>{
 };
 export function eventLabel(label:string,headline:string,category:string){
   const kind=category.replaceAll("-"," ");
-  const event=label.trim()||kind;
+  const event=label?.trim()||kind;
   const words=(s:string)=>" "+s.normalize("NFKC").toLowerCase().replace(/[\s\p{P}]+/gu," ").trim()+" ";
   if(same(event,headline)||(same(event,kind)&&words(headline).includes(words(kind))))return "";
   return event;
 }
 export function autoTitle(names:Card["names"]){
-  const title=names.en.trim()||names.ta.trim();
+  const title=names.en?.trim()||names.ta?.trim()||"";
   return title&&title.length<3?title+" - Invitation":title.slice(0,100);
 }
 export function editCard(prev:Card,patch:Partial<Card>):Card{
@@ -40,8 +40,8 @@ export function distinct(parts:string[]){
   return parts.filter((s,i)=>s.trim()&&!parts.slice(0,i).some(t=>same(t,s)));
 }
 export function shareText(c:Card){
-  const heading=c.names.en||c.names.ta||c.title;
-  const header=distinct([heading,...c.familyLines.map(l=>l.en||l.ta)]);
+  const heading=c.names.en||c.names.ta||c.title||"";
+  const header=distinct([heading,...c.familyLines.map(l=>l.en||l.ta||"")]);
   const events=c.ceremonies.map(e=>{
     const v=c.venues.find(v=>v.id===e.venueId);
     const date=e.date?new Date(e.date+"T12:00:00"):null;
