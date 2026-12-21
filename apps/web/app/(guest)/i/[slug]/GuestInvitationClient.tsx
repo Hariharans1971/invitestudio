@@ -176,6 +176,7 @@ export function GuestInvitationClient() {
     `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`),
   );
   const bilingual = content.languages.length > 1;
+  const direct=content.appearance.animationId==="simple";
   const outerBackdrop = highContrast
     ? "#ffffff"
     : "#f5f4f6";
@@ -214,7 +215,7 @@ export function GuestInvitationClient() {
         )}
 
         <div className="flex flex-wrap items-center gap-2">
-          {opened && !highContrast && (
+          {opened && !highContrast && !direct && (
             <button
               type="button"
               onClick={() => setOpened(false)}
@@ -256,7 +257,7 @@ export function GuestInvitationClient() {
         </div>
       </div>
 
-      {!opened && !highContrast ? (
+      {!opened && !highContrast && !direct ? (
         folios.includes(content.appearance.templateId)?<Story guest content={content} lang={lang} close={()=>setOpened(true)}/>:
         <InvitationEnvelope
           content={content}
@@ -290,7 +291,7 @@ export function GuestInvitationClient() {
             }
           />
 
-          </div><div>{!highContrast&&!folios.includes(content.appearance.templateId)&&<StoryButton guest content={content} lang={lang}/>}<TripPlan content={content} lang={lang} scope={String(Array.from(slug).reduce((v,ch)=>Math.imul(v^ch.charCodeAt(0),16777619),2166136261)>>>0)}/>
+          </div><div>{!highContrast&&(direct||!folios.includes(content.appearance.templateId))&&<StoryButton guest content={content} lang={lang}/>}<TripPlan content={content} lang={lang} scope={String(Array.from(slug).reduce((v,ch)=>Math.imul(v^ch.charCodeAt(0),16777619),2166136261)>>>0)}/>
           {/* Compact Guest Utility Bar below the card (Maps + Calendar Sync without stretching the card) */}
           {ceremonies.length > 0 && (
             <section

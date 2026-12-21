@@ -82,7 +82,7 @@ export function SchedulePanel({
                   <option value="">
                     {content.venues.length === 0
                       ? "No venues yet — add one under Venues first"
-                      : "— choose a venue —"}
+                      : "Choose a venue"}
                   </option>
                   {content.venues.map((v) => (
                     <option key={v.id} value={v.id}>
@@ -102,7 +102,7 @@ export function SchedulePanel({
             update({
               ceremonies: [
                 ...content.ceremonies,
-                { id: uid("c"), name: { en: content.category==="birthday"&&content.ceremonies.length===0&&content.languages.includes("en")?"Birthday party":"", ta: "" }, date: "", startTime: "", endTime: "", endsNextDay: false, venueId: content.venues[0]?.id ?? null },
+                { id: uid("c"), name: { en: content.category==="birthday"&&content.ceremonies.length===0&&content.languages.includes("en")?"Birthday party":"", ta: "" }, date: "", startTime: "", endTime: "", endsNextDay: false, venueId: content.venues.length===1?content.venues[0]!.id:null },
               ],
             })
           }

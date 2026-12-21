@@ -39,7 +39,7 @@ export function shareText(c:Card){
     const v=c.venues.find(v=>v.id===e.venueId);
     const date=e.date?new Date(e.date+"T12:00:00"):null;
     const day=date&&Number.isFinite(+date)?date.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
-    const event=e.name.en||e.name.ta||c.category.replaceAll("-"," ");
+    const event=e.name.en.trim()||e.name.ta.trim()||c.category.replaceAll("-"," ");
     const time=[e.startTime,e.endTime].filter(Boolean).join(" - ")+(e.endsNextDay?" (next day)":"");
     return distinct([header.some(t=>same(t,event))?"":event,day,time,v?.name.en||v?.name.ta||"",v?.address||"",v?.mapLink||""]).join(" - ");
   });

@@ -52,7 +52,7 @@ export function GreetingCard({
   const lang=content.languages.length===1?content.languages[0]!:language;
   const lines=linesOf(content,lang,index);
   const e=content.ceremonies[index];
-  const venue=content.venues.find(v=>v.id===e?.venueId)??(!e?.venueId?content.venues[0]:undefined);
+  const venue=content.venues.find(v=>v.id===e?.venueId);
   const {templateId,paletteId}=content.appearance;
   const hero=content.photos.find(p=>p.role==="hero")??content.photos[0];
   const Heading=headingTag;
@@ -73,8 +73,8 @@ export function GreetingCard({
     </select>}
     {textFirst?<div className="space-y-3 text-xl">{lines.map((v,i)=>i!==1&&v?<p key={i}>{v}</p>:null)}</div>:
       <div className={animateReveal?"press-frame press-enter":"press-frame"}>
-        <PressCanvas id={templateId} ink={colors(templateId,paletteId)}
-          lines={editable?lines.map((v,i)=>active===i?"":(v||raw[i]?.trim())?v:["Event",content.category==="birthday"?"Birthday name":"Your headline","Add a message","Choose date","Add venue"][i]!):lines}
+        <PressCanvas typography={content.appearance.typographyId} id={templateId} ink={colors(templateId,paletteId)}
+          lines={editable?lines.map((v,i)=>active===i?"":(v||raw[i]?.trim()||(i===0&&lines[1])||((i===0||i===3)&&!e)||(i===4&&!venue))?v:["Event",content.category==="birthday"?"Name or headline":"Your headline","Add a message","Choose date","Add venue"][i]!):lines}
           crop={crop} src={localPhoto||(hero?.storageKey?"/api/media/"+hero.storageKey:undefined)}/>
         {editable&&fields.map((field,i)=>{
           if((i===0&&!e)||(i===4&&!venue)||(i===3&&!e))return null;

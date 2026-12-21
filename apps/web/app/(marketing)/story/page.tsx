@@ -18,16 +18,16 @@ function sample(i:number){
 }
 export default function Stories(){
   const [story,set]=useState<ReturnType<typeof sample>|null>(null);
-  return <><AnimatedHeader/><main id="main-content" className="px-[4vw] py-6">
+  return <><AnimatedHeader/><main id="main-content" className="motion-gallery">
     <h1 className="text-4xl font-bold">Invitations in motion</h1>
-    <p className="my-4 text-lg">Choose a story to scroll through or play. Start with a blank card to add your own photo and details.</p>
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <p className="my-4 text-lg">Scroll through a sample or play it as a video. Choose Use design to make your own.</p>
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
     {folios.map((id,i)=><article key={id}>
       <button type="button" className="block w-full cursor-pointer transition-transform motion-safe:hover:-translate-y-1" aria-label={"Preview "+captions[i]} onClick={()=>set(sample(i))}>
         <Specimen id={id} category={id.split("-")[0]!}/>
       </button>
       <h2 className="mt-3 font-bold text-xl">{captions[i]}</h2>
-      <div className="flex items-center gap-4 flex-wrap"><button type="button" className="film-open" onClick={()=>set(sample(i))}>Watch story</button>
+      <div className="flex items-center justify-between gap-2 flex-wrap"><button type="button" className="film-open" onClick={()=>set(sample(i))}>Watch story</button>
       <Link className="underline font-bold" href={"/studio?template="+id}>Use design</Link></div>
     </article>)}
     </div>

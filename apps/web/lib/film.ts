@@ -54,11 +54,11 @@ export async function buildFilm(content:InvitationContent,lang:"en"|"ta"="en",lo
   const ink=colors(id,paletteId),errors:string[]=[];
   const events=Array.from({length:Math.max(1,content.ceremonies.length)},(_,i)=>{
     const c=paper(),lines=linesOf(content,lang,i);
-    errors.push(...draw(c,id,ink,lines,800,img,crop));return c;
+    errors.push(...draw(c,id,ink,lines,800,img,crop,content.appearance.typographyId));return c;
   });
   const lines=linesOf(content,lang);
   const title=paper();
-  draw(title,id,ink,lines.slice(0,3),800,img,crop);
+  draw(title,id,ink,lines.slice(0,3),800,img,crop,content.appearance.typographyId);
   const images=[src?img:stock];
   for(const photo of content.photos.filter(p=>p!==hero&&p.storageKey).slice(0,2)){
     images.push(await artwork(id,"/api/media/"+photo.storageKey));
@@ -78,7 +78,7 @@ export async function buildFilm(content:InvitationContent,lang:"en"|"ta"="en",lo
     g.fillStyle=color;g.textAlign="center";g.font="bold 26px Georgia,serif";
     const note=content.familyLines[i+1];
     const caption=note?.[lang]||note?.en||note?.ta;
-    g.fillText(caption&&g.measureText(caption).width<470?caption:lines[3]||lines[1]||lines[0]!,200,448,350);
+    g.fillText(caption&&g.measureText(caption).width<470?caption:lines[3]||"Come celebrate",200,448,350);
     return c;
   });
   const pages=[title,...prints,...events],doors=[binding(color,1),binding(color,-1)];

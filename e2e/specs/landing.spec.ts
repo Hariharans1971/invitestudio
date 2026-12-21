@@ -86,3 +86,16 @@ test("illustrated story scroll, replay and blank editor",async({page})=>{
   await page.getByRole("button",{name:"3D story & video"}).click();
   await expect(page.getByText("Add a headline to export")).toBeVisible();
 });
+
+test("review points to missing fields and preserves the card",async({page})=>{
+  await page.goto("/studio?template=birthday-03");
+  await page.getByLabel("Card headline — English",{exact:true}).fill("Pool party");
+  await page.getByRole("button",{name:"Review & share"}).click();
+  await expect(page.locator(".maker-message")).toContainText("Pool party");
+  await expect(page.locator(".press-stage canvas")).not.toHaveAttribute("aria-label",/Choose date|Add venue/);
+  await page.getByRole("button",{name:/Choose a date/}).click();
+  await expect(page.locator('input[type="date"]').first()).toBeVisible();
+  await page.getByRole("button",{name:"Design",exact:true}).click();
+  const chips=await page.locator(".press-swatches button").evaluateAll(nodes=>nodes.map(x=>getComputedStyle(x).backgroundColor));
+  expect(new Set(chips).size).toBe(8);
+});

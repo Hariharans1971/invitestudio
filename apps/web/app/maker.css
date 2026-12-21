@@ -1,0 +1,81 @@
+.maker,.motion-gallery{--berry:var(--is-color-terracotta-600);--ink:var(--is-color-ink-950);--rule:var(--is-color-paper-200);--paper:var(--is-color-paper-50);--wash:var(--is-color-paper-100);color:var(--ink)}
+.maker{padding:18px 2.5vw 34px}
+.maker .press-tools{margin:0 0 16px}
+.maker .press-tools h1{font-size:clamp(24px,2vw,36px);letter-spacing:-.035em}
+.maker-sub{display:block;color:var(--is-color-ink-600);font-size:15px;margin-top:3px}
+.maker-sub:first-letter,.maker-select select,.press-grid span:first-letter{text-transform:capitalize}
+.maker .press-desk{grid-template-columns:minmax(0,1.12fr) minmax(465px,1fr);gap:2.5vw}
+.maker .press-stage{border-radius:20px;background:radial-gradient(ellipse at 35% 22%,#fff7e7,transparent 66%),linear-gradient(130deg,#f7e9dd,#ebdce4);padding:20px 16px;min-height:min(76dvh,850px);align-content:center;gap:14px}
+.maker .press-stage .press-sheet{max-width:clamp(245px,calc((100dvh - 338px)*.8),460px)}
+.maker .press-frame{box-shadow:0 2px 4px #36162b1c,0 15px 32px -8px #36162b42}
+.maker .press-stage>p{color:var(--is-color-ink-700);font-size:15px}
+.maker .maker-exports{margin-top:6px;gap:6px}
+.maker .maker-exports button{font-size:15px;padding:9px 12px;border:0;box-shadow:0 1px 3px #291d2d15}
+.maker .maker-exports .film-open{background:var(--ink);color:var(--paper);margin:0}
+.maker .maker-exports>button:nth-of-type(2),.maker .press-tools button[aria-pressed]{background:var(--berry);color:var(--paper);border-color:var(--berry)}
+.maker .maker-exports>button:hover,.maker .press-tools button:enabled:hover{background:var(--is-color-terracotta-500);color:var(--paper)}
+.maker .press-tools .press-cta{background:var(--paper);color:var(--ink);border-color:var(--rule)}
+.maker-tabs{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:16px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.maker-tabs button{min-height:48px;font-weight:650;border-bottom:3px solid transparent;transition:color .2s}
+.maker-tabs button[aria-pressed=true],.maker-tabs button:hover{color:var(--berry);border-color:currentColor}
+#studio-controls{scroll-margin-top:72px}
+#studio-controls>div.space-y-5,#studio-controls>div.space-y-4{border:0;padding:4px 0}
+.maker .party-words{background:var(--wash)}
+.maker .party-words button{border-radius:22px;padding:7px 14px}
+.maker .press-swatches{padding-left:5px}
+.maker .press-swatches button{border:1px solid #22122426}
+.maker-select,.matches,.maker-review>button:not(.press-cta){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.maker-select{margin:16px 0 8px}
+.maker-select h3{margin:0}
+.maker-select select{padding:9px;border-radius:9px;border:1px solid var(--rule)}
+.maker-review h2{font-size:26px;margin-bottom:10px}
+.maker-review>button:not(.press-cta){width:100%;border-bottom:1px solid var(--rule);padding:13px 0;text-align:left}
+.maker-review>button span,.matches button{color:var(--is-color-terracotta-600);font-weight:700}
+.maker-message{white-space:pre-line;overflow-wrap:anywhere;background:var(--wash);padding:16px;border-radius:12px;margin:10px 0}
+.maker>[role=status]{padding:10px 14px;background:var(--wash);border-left:4px solid var(--berry);margin-bottom:12px;overflow-wrap:anywhere}
+.maker :focus-visible,.motion-gallery :focus-visible{outline:3px solid var(--berry);outline-offset:3px}
+.motion-gallery{padding:clamp(18px,2.6vw,50px) 3.5vw;min-height:calc(100svh - 64px);background:linear-gradient(#fff7eb,var(--paper) 76%)}
+.motion-gallery h1{font-size:clamp(34px,3.7vw,66px);line-height:1.1;letter-spacing:-.05em;font-weight:800}
+.motion-gallery p{margin:12px 0 26px;color:var(--is-color-ink-700);font-size:18px}
+.motion-gallery article>button{border-radius:12px;overflow:hidden;box-shadow:0 6px 22px #32122420}
+.motion-gallery article .film-open{background:var(--berry);color:var(--paper);border-radius:10px}
+.motion-gallery article h2{font-size:22px;margin:14px 0 8px;letter-spacing:-.035em}
+.motion-gallery article button:hover{filter:brightness(.95)}
+.motion-gallery article a{padding-block:10px}
+.press-hero{background:linear-gradient(115deg,#fff3df 10%,#f6d6cd 70%,#f6c7ac)}
+.press-hero h1{font-size:clamp(52px,6.6vw,118px);max-width:10ch;letter-spacing:-.06em}
+.press-hero .press-cta{background:var(--is-color-terracotta-600)}
+.press-hero .press-cta:hover{background:var(--is-color-ink-950)}
+@media(max-width:1040px){.maker .press-desk{grid-template-columns:1fr 1.1fr}.maker .press-tools .press-filters button{padding:8px 10px}}
+@media(max-height:740px){.maker .press-stage{position:static}}
+@media(max-width:800px){
+ .maker{padding:14px}
+ .maker .press-desk{grid-template-columns:100%}
+ .maker .press-stage{min-height:0;padding:12px 8px;gap:9px}
+ .maker .press-stage .press-sheet{max-width:clamp(218px,34dvh,310px)}
+ .maker .press-tools{margin:0 0 10px;gap:2px}
+ .maker .press-tools .press-filters{margin:6px 0;gap:6px}
+ .maker .press-tools .press-filters button,.maker .maker-exports button{padding:8px 10px;font-size:14px}
+ .maker-tabs{position:sticky;top:56px;z-index:3}
+ .maker-tabs button{font-size:clamp(13px,3.5vw,16px)}
+ .maker .press-field{min-height:36px}
+ .press-hero h1{font-size:clamp(42px,6svh,66px);max-width:14ch}
+ .press-hero{min-height:0;padding-block:26px}
+ .motion-gallery article{max-width:420px;margin:auto;width:100%}
+}
+@media(max-width:500px){
+ .maker .maker-exports{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ .maker .press-tools h1{font-size:23px}
+ .maker .press-tools>div:first-child{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+ .maker .press-stage>p{font-size:14px}
+ .maker .press-swatches{gap:7px}
+ .maker .press-swatches button{width:30px;height:30px}
+ .maker .press-hit{min-height:23px}
+ .maker .press-field{left:0;width:100%}
+ .maker .press-stage .press-sheet{max-width:min(74vw,310px)}
+ .maker .press-field input{padding:2px}
+ .maker .press-field input[type=date]{flex:1.4}
+ .maker .press-field input[type=time]{flex:1}
+}
+@media(max-height:520px) and (orientation:landscape){.press-hero h1{font-size:34px}}
+@media(prefers-reduced-motion:reduce){.collection-tile:hover canvas,.press-grid a:hover canvas,.press-options button:hover canvas,.press-fan a:is(:hover,:focus-visible){translate:none;transition:none}.collection-tile:hover canvas,.press-grid a:hover canvas,.press-options button:hover canvas{transform:none}}

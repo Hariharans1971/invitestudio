@@ -6,6 +6,7 @@
 @import "./collection.css";
 @import "./suite.css";
 @import "./film.css";
+@import "./maker.css";
 
 /* Scan app sources and the shared UI package (outside this app's directory). */
 @source "../**/*.{ts,tsx}";

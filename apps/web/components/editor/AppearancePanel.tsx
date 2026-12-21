@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { api, type InvitationContent, type TemplateSummary } from "@/lib/api";
+import {folios} from "@/lib/folio";
+import {Specimen} from "@/components/PressLibrary";
 import { Field } from "@/components/editor/EditorFields";
 
 export function AppearancePanel({
@@ -36,13 +38,13 @@ export function AppearancePanel({
                 content.appearance.paletteId === p.id ? "border-[var(--is-color-ink-900)]" : "border-[var(--is-color-ink-800)]/20"
               }`}
             >
-              <span className="h-4 w-4 rounded-full" style={{ background: p.bg, border: `1px solid ${p.accent}` }} />
+              <span className="h-4 w-4 rounded-full" style={{ background: p.fg, border: `2px solid ${p.bg}` }} />
               {p.name}
             </button>
           ))}
         </div>
       </Field>
-      <Field label="Typography" fieldPath="appearance.typographyId" hint="Curated high-contrast typography pairings">
+      {template.typographies.length>1&&<Field label="Typography" fieldPath="appearance.typographyId" hint="Curated high-contrast typography pairings">
         <div className="flex flex-wrap gap-2">
           {template.typographies.map((t) => (
             <button
@@ -54,12 +56,12 @@ export function AppearancePanel({
                 content.appearance.typographyId === t.id ? "border-[var(--is-color-ink-900)]" : "border-[var(--is-color-ink-800)]/20"
               }`}
             >
-              {t.name}
+              {t.id==="classic"?"Classic serif":"Original"}
             </button>
           ))}
         </div>
-      </Field>
-      <Field label="Opening animation" fieldPath="appearance.animationId" hint="Guests with reduced-motion settings always get a calm version">
+      </Field>}
+      {template.animations.length>1&&<Field label="Opening animation" fieldPath="appearance.animationId" hint="Guests with reduced-motion settings always get a calm version">
         <div className="flex flex-wrap gap-2">
           {template.animations.map((a) => (
             <button
@@ -71,11 +73,11 @@ export function AppearancePanel({
                 content.appearance.animationId === a.id ? "border-[var(--is-color-ink-900)]" : "border-[var(--is-color-ink-800)]/20"
               }`}
             >
-              {a.name}
+              {a.id==="simple"?"Show card directly":folios.includes(template.id)?"Photo story":"Open envelope"}
             </button>
           ))}
         </div>
-      </Field>
+      </Field>}
     </div>
   );
 }
@@ -144,6 +146,7 @@ export function SwitchModal({
                 target === t.id ? "border-[var(--is-color-terracotta-600)] bg-[#fdf3ee]" : "border-[var(--is-color-ink-800)]/15 bg-white"
               }`}
             >
+              <div className="mx-auto mb-2 max-w-32"><Specimen id={t.id} category={t.category}/></div>
               <span className="font-display">{t.name}</span>
               <span className="mt-1 block text-xs text-[var(--is-color-ink-600)]">
                 {t.photoSlots.length} photo slot{t.photoSlots.length === 1 ? "" : "s"}

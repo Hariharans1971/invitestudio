@@ -1,4 +1,6 @@
 "use client";
+import {review} from "@/lib/review";
+import {folios} from "@/lib/folio";
 import {StoryButton} from "@/components/Story";
 import {DetailsPanel} from "@/components/editor/DetailsPanel";
 import {editCard,shareText} from "@/lib/wording";
@@ -30,6 +32,8 @@ function Studio(){
   const router=useRouter();
   const {status}=useAuth();
   const initial=useSearchParams().get("template")||"wedding-05";
+  const [today,date]=useState("");
+  useEffect(()=>{const now=new Date();date(new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10))},[]);
   const [list,setList]=useState(starters);
   const [card,setCard]=useState(()=>fresh(initial));
   const [image,setImage]=useState<LocalPhoto>();
@@ -46,7 +50,7 @@ function Studio(){
     const next=(back?past:future).at(-1);if(!next)return;
     if(back){remember(past.slice(0,-1));redo([...future,card])}
     else{redo(future.slice(0,-1));remember([...past,card])}
-    setCard(next);setFile(null);tell("");
+    setCard(next);select(i=>next.ceremonies[i]?i:0);setFile(null);tell("");
   }
   async function saveDraft(){
     if(saved&&!confirm("Replace the draft saved in this tab?"))return;
@@ -70,6 +74,25 @@ function Studio(){
   }
   const {templateId,paletteId}=card.appearance;
   const ink=colors(templateId,paletteId);
+  const checks=review(card,today);
+  const preview=panel==="Guest view";
+  const [filter,filterBy]=useState("");
+  const [sharing,canShare]=useState(false);
+  useEffect(()=>canShare(typeof navigator.share==="function"),[]);
+  function showPanel(name:string){
+    open(name);
+    if(window.matchMedia("(max-width:800px)").matches)
+      requestAnimationFrame(()=>document.getElementById("studio-controls")?.scrollIntoView({block:"start"}));
+  }
+  async function shareFile(){
+    if(!file)return;
+    try{
+      const blob=await (await fetch(file.url)).blob();
+      const files=[new File([blob],file.name,{type:blob.type})];
+      if(!navigator.canShare?.({files})){tell("Use your downloaded image to share in this browser");return}
+      await navigator.share({files,title:card.names.en,text:shareText(card)});
+    }catch(err){if((err as Error).name!=="AbortError")tell("Share the downloaded image from your device")}
+  }
   useEffect(()=>{
     let live=true;
     void api.showcaseTemplates().then(({templates})=>{
@@ -80,17 +103,19 @@ function Studio(){
     return ()=>{live=false}
   },[]);
   function update(patch:Partial<InvitationContent>){
+    if(patch.ceremonies)select(i=>Math.max(0,patch.ceremonies!.findIndex(c=>c.id===card.ceremonies[i]?.id)));
     setFile(null);remember([...past.slice(-59),card]);redo([]);tell("");setCard(editCard(card,patch));
   }
   const [busy,lock]=useState(false);
   async function publish(){
     if(busy)return;
+    if(!card.names.en.trim()){showPanel("Wording");tell("Add a headline before setting up RSVP");return}
     lock(true);
     try{
       const key=crypto.randomUUID();
       const picture=image?await prepareImage(card.appearance.templateId,image.url,image.crop):undefined;
-      const content=card.category==="birthday"&&card.ceremonies.length===1&&!card.ceremonies[0]?.name.en.trim()
-        ?{...card,ceremonies:card.ceremonies.map(e=>({...e,name:{...e.name,en:"Birthday"}}))}:card;
+      const content=card.ceremonies.length===1&&!card.ceremonies[0]?.name.en.trim()
+        ?{...card,ceremonies:card.ceremonies.map(e=>({...e,name:{...e.name,en:card.category.replaceAll("-"," ").replace(/^./,s=>s.toUpperCase())}}))}:card;
       writeTransfer(key,{content,image:picture,created:Date.now()});
       const target="/create?transfer="+key;
       router.push(status==="authenticated"?target:"/auth?mode=signup&next="+encodeURIComponent(target));
@@ -102,36 +127,44 @@ function Studio(){
     catch{tell("Clipboard unavailable - download your card instead")}
   }
   const index=card.ceremonies[page]?page:0;
-  return <><AnimatedHeader/><main className="press-wrap" id="main-content">
-    <div className="press-tools"><h1>Free card studio</h1>
+  return <><AnimatedHeader/><main className="press-wrap maker" id="main-content">
+    <div className="press-tools"><div><h1>{styles[design(templateId)]}</h1><span className="maker-sub">{card.category.replaceAll("-"," ")} invitation</span></div>
       <div className="press-filters"><button disabled={!past.length} onClick={()=>travel(true)}>Undo</button>
       <button disabled={!future.length} onClick={()=>travel(false)}>Redo</button>
-      <button onClick={saveDraft}>Save in tab</button>
+      <button onClick={saveDraft}>Save draft</button>
       {saved&&<button onClick={restore}>Restore draft</button>}
-      <button onClick={copy}>Copy for WhatsApp</button>
-      <button className="press-cta" disabled={busy} onClick={publish}>{busy?"Preparing…":"Continue to live RSVP - ₹99 test"}</button></div></div>
+      <button aria-pressed={preview} onClick={()=>showPanel(preview?"Wording":"Guest view")}>{preview?"Back to editing":"Review & share"}</button>
+      <button className="press-cta" disabled={busy} onClick={publish}>{busy?"Preparing…":"Live RSVP - ₹99 test"}</button></div></div>
     {notice&&<p role="status">{notice}</p>}
     <div className="press-desk">
       <div className="press-stage">
-        <p>Tap any line to edit it</p>
-        <GreetingCard localPhoto={image?.url} crop={image?.crop} content={card} template={null} editable onEditContent={update} onPage={i=>{select(i);setFile(null)}} page={index}/>
-        <StoryButton content={card} local={image?.url} crop={image?.crop}/>
-        <div className="press-filters">{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>void exportInvitationImage(card,ink,f,"en",index,image?.url,image?.crop).then(result=>{if(result)setFile(result)})}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}</div>
-        {file&&<p role="status">Card ready - <a className="underline" download={file.name} href={file.url}>Save {file.name}</a></p>}
-        <p>Free - no watermark{card.ceremonies.length>1?" - exports the selected ceremony":""}</p>
+        <p>{preview?"Guest preview":"Tap any line to edit it"}</p>
+        <GreetingCard localPhoto={image?.url} crop={image?.crop} content={card} template={null} editable={!preview} onEditContent={update} onPage={i=>{select(i);setFile(null)}} page={index}/>
+        
+        <div className="press-filters maker-exports"><StoryButton content={card} local={image?.url} crop={image?.crop}/>{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>{tell("");void exportInvitationImage(card,ink,f,"en",index,image?.url,image?.crop,tell).then(result=>{if(result)setFile(result)})}}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}</div>
+        {file&&<p role="status">Card ready - <a className="underline" download={file.name} href={file.url}>Save {file.name}</a>{sharing&&<button className="ml-3 underline" onClick={shareFile}>Share image</button>}</p>}
+        <p>Free downloads without a watermark{card.ceremonies.length>1?" - exports the selected ceremony":""}</p>
       </div>
-      <section><div className="press-filters">{["Design","Wording","Photo","Schedule","Venue","Guest view"].map(x=><button key={x} aria-pressed={panel===x} onClick={()=>open(x)}>{x}</button>)}</div>
+      <section id="studio-controls"><div className="maker-tabs">{["Wording","Design","Photo","Schedule","Venue"].map(x=><button key={x} aria-pressed={panel===x} onClick={()=>showPanel(x)}>{x}</button>)}</div>
       {panel==="Wording"?<DetailsPanel content={card} update={update}/>:panel==="Design"?<>
-        <h3>Colour - {ink.name}</h3>
+        <h3>{folios.includes(templateId)?"Text colour":"Palette"} - {ink.name}</h3>
         <div className="press-swatches">{DESIGNER_PALETTES.map(({id})=>{
           const p=colors(templateId,id);
-          return <button key={id} aria-label={p.name} title={p.name} aria-pressed={id===paletteId} style={{background:"linear-gradient(125deg,"+p.bg+" 52%,"+p.accent+" 52%)"}} onClick={()=>update({appearance:{...card.appearance,paletteId:id}})}/>
+          return <button key={id} aria-label={p.name} title={p.name} aria-pressed={id===paletteId} style={{background:folios.includes(templateId)?p.fg:"linear-gradient(125deg,"+p.bg+" 52%,"+p.accent+" 52%)"}} onClick={()=>update({appearance:{...card.appearance,paletteId:id}})}/>
         })}</div>
-        <h3>Try another design</h3><p>Your wording stays on the card</p>
-        <div className="press-options">{[...list].sort((a,b)=>Number(b.category===card.category)-Number(a.category===card.category)).map(t=><button key={t.id} aria-pressed={templateId===t.id} onClick={()=>{update({category:t.category,appearance:{...card.appearance,templateId:t.id,paletteId:"default"}});if(t.category==="birthday"&&card.category!=="birthday")open("Wording")}}>
+        <div className="maker-select"><h3>Try another design</h3><select aria-label="Filter by occasion" value={filter} onChange={e=>filterBy(e.target.value)}><option value="">All occasions</option>{[...new Set(list.map(t=>t.category))].map(x=><option key={x} value={x}>{x.replaceAll("-"," ")}</option>)}</select></div><p>Keep your wording and photo when switching designs.</p>
+        <div className="press-options">{list.filter(t=>!filter||t.category===filter).sort((a,b)=>Number(b.category===card.category)-Number(a.category===card.category)).map(t=><button key={t.id} aria-pressed={templateId===t.id} onClick={()=>{update({category:t.category,appearance:{...card.appearance,templateId:t.id,paletteId:"default"}});if(t.category==="birthday"&&card.category!=="birthday")open("Wording")}}>
           <Specimen {...t}/>{styles[design(t.id)]} - {t.category.replaceAll("-"," ")}
         </button>)}</div>
-      </>:panel==="Guest view"?<><h3>Guest view</h3><GreetingCard content={card} template={null} localPhoto={image?.url} crop={image?.crop} animateReveal/><TripPlan content={card} lang="en" scope="preview"/>{!card.ceremonies.some(e=>e.date&&e.startTime)&&<p>Add a date and time to preview your guest schedule</p>}</>:panel==="Photo"?<PhotoChoice image={image} set={v=>{setImage(v);setFile(null)}}/>:panel==="Schedule"?<SchedulePanel content={card} update={update}/>:<VenuesPanel content={card} update={update}/>}
+      </>:preview?<div className="maker-review">
+        <h2>Before you share</h2>
+        {checks.length?<><p>Check these details, or skip any you don’t need.</p>
+        {checks.map((c,i)=><button key={i} onClick={()=>{select(c.index);setFile(null);showPanel(c.panel)}}>{c.message}<span>{c.panel} →</span></button>)}</>:<p>Headline, schedule and location are filled in.</p>}
+        <h3>WhatsApp message</h3>
+        <p className="maker-message">{shareText(card)||"Your invitation text will appear here"}</p>
+        <button className="press-cta" onClick={copy}>Copy for WhatsApp</button>
+        <TripPlan content={card} lang="en" scope="preview"/>
+      </div>:panel==="Photo"?<PhotoChoice image={image} set={v=>{setImage(v);setFile(null);tell("")}}/>:panel==="Schedule"?<SchedulePanel content={card} update={update}/>:<VenuesPanel content={card} update={update}/>}
       </section>
     </div>
   </main></>

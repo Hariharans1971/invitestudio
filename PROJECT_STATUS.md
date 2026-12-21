@@ -2,6 +2,11 @@
 
 Last updated: 2026-12-17 (Auth fixes, Route-group separation, Razorpay verification, Design Systems, Catalog expansion, AI Cultural Assist, RSVP Logistics, Event Checklist)
 
+## 2026-12-21 - Studio review
+
+- Reworked guest preview, event checks, photo sharing, ink swatches, opening preferences and template filtering.
+- Added a regression case to e2e/specs/landing.spec.ts. Run with Playwright against the web app. Full monorepo gates pending in a checkout with dependencies.
+
 ## 2026-12-21 - Scroll stories
 
 - Four illustrated card faces in /story and the studio. Birthday-03 now uses Cherry satin.

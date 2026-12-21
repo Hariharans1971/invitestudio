@@ -10,6 +10,7 @@ const PUBLIC_NAV = [
   ["/", "Home"],
 
   ["/showcase", "Templates"],
+  ["/story", "3D stories"],
   ["/features", "Features"],
   ["/pricing", "Pricing"],
   ["/faq", "FAQ"],
@@ -102,10 +103,10 @@ export function AnimatedHeader() {
                 Sign in
               </Link>
               <Link
-                href="/studio"
+                href={pathname==="/studio"?"/showcase":"/studio"}
                 className="rounded-[8px] bg-[var(--is-color-terracotta-600)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--is-color-terracotta-500)]"
               >
-                Free studio
+                {pathname==="/studio"?"All designs":"Free studio"}
               </Link>
             </>
           )}

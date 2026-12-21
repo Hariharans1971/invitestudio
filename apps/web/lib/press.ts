@@ -36,7 +36,7 @@ export type Paint={bg:string;fg:string;accent:string};
 export function linesOf(c:Card,lang:"en"|"ta"="en",index=0){
   const read=(s?:Card["names"])=>s?.[lang]||s?.en||s?.ta||"";
   const e=c.ceremonies[index];
-  const v=c.venues.find(x=>x.id===e?.venueId)??(!e?.venueId?c.venues[0]:undefined);
+  const v=c.venues.find(x=>x.id===e?.venueId);
   const day=e?.date?new Date(e.date+"T12:00:00") : null;
   const date=day&&Number.isFinite(+day)?day.toLocaleDateString(lang==="ta"?"ta-IN":"en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
   const headline=read(c.names).trim();
@@ -46,7 +46,7 @@ export function linesOf(c:Card,lang:"en"|"ta"="en",index=0){
     same(message,headline)||same(message,event)?"":message,
     [date,e?.startTime].filter(Boolean).join(" - "),read(v?.name)||v?.address||""];
 }
-export function draw(canvas:HTMLCanvasElement,id:string,p:Paint,lines:string[],size=720,photo?:HTMLImageElement,crop:Crop=center){
+export function draw(canvas:HTMLCanvasElement,id:string,p:Paint,lines:string[],size=720,photo?:HTMLImageElement,crop:Crop=center,typography="default"){
   canvas.width=size;canvas.height=size*1.25;
   const ctx=canvas.getContext("2d")!;
   ctx.scale(size/400,size/400);
@@ -142,10 +142,11 @@ export function draw(canvas:HTMLCanvasElement,id:string,p:Paint,lines:string[],s
     const [y,max,h]=rows[i]!;
     const line=i===0?value.toUpperCase():value;
     if(!line)return;
+    if(tile>=0&&i===0)ctx.letterSpacing="1px";
     const width=tile>=0?(i===0?224:i===4?236:288):332;
     let px=max!,parts=[line];
     for(;px>=14;px--){
-      ctx.font=tile>=0&&i===1?"600 "+px+"px Georgia, 'Times New Roman', serif":(i===1?800:i===2?500:700)+" "+px+"px "+font;
+      ctx.font=(tile>=0||typography==="classic")&&i===1?"600 "+px+"px Georgia, 'Times New Roman', serif":(i===1?800:i===2?500:700)+" "+px+"px "+font;
       if(ctx.measureText(line).width<=width){parts=[line];break}
       parts=[];
       for(const word of line.split(/\s+/)){
@@ -156,7 +157,6 @@ export function draw(canvas:HTMLCanvasElement,id:string,p:Paint,lines:string[],s
       if(parts.length*px*1.16<=h!&&parts.every(t=>ctx.measureText(t).width<=width))break;
     }
     if(px<14){overflow.push(["Event","Headline","Message","Date","Venue"][i]!);parts=["Shorten this text"];px=14}
-    if(tile>=0&&i===0)ctx.letterSpacing="1px";
     parts.forEach((t,k)=>ctx.fillText(t,left?34:200,y!+(k-(parts.length-1)/2)*px*1.16));
     if(tile>=0&&i===0)ctx.letterSpacing="0px";
   });
