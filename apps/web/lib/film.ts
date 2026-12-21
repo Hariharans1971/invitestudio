@@ -76,7 +76,9 @@ export async function buildFilm(content:InvitationContent,lang:"en"|"ta"="en",lo
     }
     g.strokeStyle="#b28947";g.strokeRect(9,9,382,482);
     g.fillStyle=color;g.textAlign="center";g.font="bold 26px Georgia,serif";
-    g.fillText(lines[3]||lines[1]||lines[0]!,200,448,350);
+    const note=content.familyLines[i+1];
+    const caption=note?.[lang]||note?.en||note?.ta;
+    g.fillText(caption&&g.measureText(caption).width<470?caption:lines[3]||lines[1]||lines[0]!,200,448,350);
     return c;
   });
   const pages=[title,...prints,...events],doors=[binding(color,1),binding(color,-1)];
@@ -105,8 +107,10 @@ export async function buildFilm(content:InvitationContent,lang:"en"|"ta"="en",lo
     }
     if(open<1)doors.forEach((d,i)=>project(g,d,(i?1:-1)*200*size,i,open*(i?-1:1)*Math.PI/2,size));
     g.textAlign="center";g.fillStyle="#ffe4b1";g.font="600 16px Georgia,serif";
-    g.fillText(index===0?"You’re invited":index<=prints.length?(lines[1]||lines[0]!):linesOf(content,lang,index-1-prints.length)[0]||"Join us",0,-275,335);
-    g.font="16px Georgia,serif";g.fillText(index>prints.length?(lines[2]||"See you there"):"",0,289,333);
+    g.globalAlpha=index===0?1:ease((flip-.85)/.15);
+    g.fillText(index===0?"You’re invited":index<=prints.length?(lines[1]||lines[0]!):"See you there",0,-275,335);
+    g.globalAlpha=1;
+
   }
   return {render,duration,errors:[...new Set(errors)],named:!!lines[1]};
 }

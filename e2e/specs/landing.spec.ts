@@ -68,3 +68,21 @@ test("birthday card uses one headline with a separate sharing title",async({page
   await page.getByRole("textbox",{name:"Event",exact:true}).press("Enter");
   await expect(canvas).toHaveAttribute("aria-label",/^Party time - Turning 8/);
 });
+
+test("illustrated story scroll, replay and blank editor",async({page})=>{
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.goto("/story");
+  await page.getByRole("button",{name:"Preview Cherry satin"}).click();
+  const dialog=page.getByRole("dialog");
+  const slider=dialog.getByRole("slider");
+  await expect(slider).toHaveValue("0");
+  await dialog.locator(".film-scroll").evaluate(el=>{el.scrollTop=el.scrollHeight});
+  await expect(dialog.getByRole("button",{name:"Replay"})).toBeVisible();
+  await dialog.getByRole("button",{name:"Replay"}).click();
+  await dialog.getByRole("button",{name:"Pause"}).click();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await page.locator('a[href="/studio?template=birthday-03"]').click();
+  await page.getByRole("button",{name:"3D story & video"}).click();
+  await expect(page.getByText("Add a headline to export")).toBeVisible();
+});

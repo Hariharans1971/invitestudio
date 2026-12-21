@@ -27,7 +27,7 @@ export function Story({content,local,crop,lang,guest,close}:Options&{close:()=>v
     let done=false;
     if(typeof MediaRecorder!=="undefined"&&typeof canvas.current?.captureStream==="function")
       choose(["video/mp4;codecs=avc1.42E01F","video/mp4","video/webm;codecs=vp8","video/webm"].find(x=>MediaRecorder.isTypeSupported(x))||"");
-    buildFilm(content,lang,local,crop).then(f=>{
+    buildFilm(content,content.languages.length===1?content.languages[0]:lang,local,crop).then(f=>{
       if(done)return;
       ready(f);const v=matchMedia("(prefers-reduced-motion: reduce)").matches?1:0;
       f.render(canvas.current!,v);position.current=v;set(v);
@@ -68,8 +68,9 @@ export function Story({content,local,crop,lang,guest,close}:Options&{close:()=>v
   }
   const ext=format.includes("mp4")?"mp4":"webm";
   return <dialog ref={box} aria-label="Invitation story" className="film" onCancel={e=>{e.preventDefault();close()}}>
-    <div ref={scroll} className="film-scroll" tabIndex={0} onScroll={e=>{
-      if(!film||busy)return;
+    <div ref={scroll} className="film-scroll" tabIndex={0} aria-label="Scroll through the invitation" onScroll={e=>{
+      if(!film)return;
+      if(busy){const el=e.currentTarget;el.scrollTop=position.current*(el.scrollHeight-el.clientHeight);return}
       const el=e.currentTarget,v=el.scrollTop/(el.scrollHeight-el.clientHeight);
       if(Math.abs(v-position.current)>.002){halt();seek(v,false)}
     }}>
