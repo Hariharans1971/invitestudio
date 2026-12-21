@@ -91,7 +91,7 @@ test("review points to missing fields and preserves the card",async({page})=>{
   await page.goto("/studio?template=birthday-03");
   await page.getByLabel("Card headline — English",{exact:true}).fill("Pool party");
   await page.getByRole("button",{name:"Review & share"}).click();
-  await expect(page.locator(".maker-message")).toContainText("Pool party");
+  await expect(page.locator(".maker-message")).toHaveText("Birthday invitation\nPool party");
   await expect(page.locator(".press-stage canvas")).not.toHaveAttribute("aria-label",/Choose date|Add venue/);
   await page.getByRole("button",{name:/Choose a date/}).click();
   await expect(page.locator('input[type="date"]').first()).toBeVisible();

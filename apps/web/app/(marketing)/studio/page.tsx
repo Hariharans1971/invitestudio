@@ -8,7 +8,7 @@ import {TripPlan} from "@/components/TripPlan";
 import {center} from "@/lib/photography";
 import {prepareImage,writeTransfer,readTransfer} from "@/lib/transfer";
 import {PhotoChoice,type LocalPhoto} from "@/components/editor/PhotoChoice";
-import {Suspense,useEffect,useState} from "react";
+import {Suspense,useEffect,useRef,useState} from "react";
 import {useRouter,useSearchParams} from "next/navigation";
 import {api,type InvitationContent} from "@/lib/api";
 import {AnimatedHeader} from "@/components/marketing/AnimatedHeader";
@@ -38,7 +38,10 @@ function Studio(){
   const [card,setCard]=useState(()=>fresh(initial));
   const [image,setImage]=useState<LocalPhoto>();
   useEffect(()=>{const url=image?.url;return ()=>{if(url)URL.revokeObjectURL(url)}},[image?.url]);
-  const [file,setFile]=useState<{url:string;name:string}|null>(null);
+  const [file,setFile]=useState<{url:string;name:string;blob:Blob}|null>(null);
+  const exportId=useRef(0);
+  useEffect(()=>{exportId.current++},[card,image,page]);
+  useEffect(()=>()=>{if(file)URL.revokeObjectURL(file.url)},[file]);
   const [notice,tell]=useState("");
   const [page,select]=useState(0);
   const [panel,open]=useState(initial.startsWith("birthday-")?"Wording":"Design");
@@ -87,7 +90,7 @@ function Studio(){
   async function shareFile(){
     if(!file)return;
     try{
-      const blob=await (await fetch(file.url)).blob();
+      const blob=file.blob;
       const files=[new File([blob],file.name,{type:blob.type})];
       if(!navigator.canShare?.({files})){tell("Use your downloaded image to share in this browser");return}
       await navigator.share({files,title:card.names.en,text:shareText(card)});
@@ -98,7 +101,7 @@ function Studio(){
     void api.showcaseTemplates().then(({templates})=>{
       if(!live||!templates.length)return;
       setList(catalogue(templates));
-      setCard(prev=>({...prev,category:templates.find(t=>t.id===prev.appearance.templateId)?.category??prev.category}));
+      setCard(prev=>{const category=templates.find(t=>t.id===prev.appearance.templateId)?.category;return category&&category!==prev.category?{...prev,category}:prev});
     }).catch(()=>{if(live)tell("Showing built-in templates while the catalogue reconnects")});
     return ()=>{live=false}
   },[]);
@@ -109,7 +112,7 @@ function Studio(){
   const [busy,lock]=useState(false);
   async function publish(){
     if(busy)return;
-    if(!card.names.en.trim()){showPanel("Wording");tell("Add a headline before setting up RSVP");return}
+    if(!(card.names.en.trim()||card.names.ta.trim())){showPanel("Wording");tell("Add a headline before setting up RSVP");return}
     lock(true);
     try{
       const key=crypto.randomUUID();
@@ -122,7 +125,7 @@ function Studio(){
     }catch{lock(false);tell("Could not transfer this card. Allow browser storage or try a smaller image.")}
   }
   async function copy(){
-    if(!card.names.en.trim()){tell("Add a headline before copying");return}
+    if(!(card.names.en.trim()||card.names.ta.trim())){tell("Add a headline before copying");return}
     try{await navigator.clipboard.writeText(shareText(card));tell("Invitation copied")}
     catch{tell("Clipboard unavailable - download your card instead")}
   }
@@ -141,7 +144,7 @@ function Studio(){
         <p>{preview?"Guest preview":"Tap any line to edit it"}</p>
         <GreetingCard localPhoto={image?.url} crop={image?.crop} content={card} template={null} editable={!preview} onEditContent={update} onPage={i=>{select(i);setFile(null)}} page={index}/>
         
-        <div className="press-filters maker-exports"><StoryButton content={card} local={image?.url} crop={image?.crop}/>{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>{tell("");void exportInvitationImage(card,ink,f,"en",index,image?.url,image?.crop,tell).then(result=>{if(result)setFile(result)})}}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}</div>
+        <div className="press-filters maker-exports"><StoryButton content={card} local={image?.url} crop={image?.crop}/>{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>{tell("");const id=++exportId.current;void exportInvitationImage(card,ink,f,"en",index,image?.url,image?.crop,tell).then(result=>{if(result){if(exportId.current===id)setFile(result);else URL.revokeObjectURL(result.url)}})}}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}</div>
         {file&&<p role="status">Card ready - <a className="underline" download={file.name} href={file.url}>Save {file.name}</a>{sharing&&<button className="ml-3 underline" onClick={shareFile}>Share image</button>}</p>}
         <p>Free downloads without a watermark{card.ceremonies.length>1?" - exports the selected ceremony":""}</p>
       </div>

@@ -1,5 +1,5 @@
 import {folios,folioRows,paintPaper,folioInk} from "./folio";
-import {same,birthdays} from "./wording";
+import {same,birthdays,eventLabel} from "./wording";
 import {photos,photoTitles,photoFace,center,type Crop} from "./photography";
 import type { InvitationContent as Card } from "./api";
 
@@ -40,7 +40,7 @@ export function linesOf(c:Card,lang:"en"|"ta"="en",index=0){
   const day=e?.date?new Date(e.date+"T12:00:00") : null;
   const date=day&&Number.isFinite(+day)?day.toLocaleDateString(lang==="ta"?"ta-IN":"en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
   const headline=read(c.names).trim();
-  const event=read(e?.name).trim()||c.category.replaceAll("-"," ");
+  const event=eventLabel(read(e?.name),headline,c.category);
   const message=read(c.familyLines[0]).trim();
   return [same(event,headline)?"":event,headline,
     same(message,headline)||same(message,event)?"":message,

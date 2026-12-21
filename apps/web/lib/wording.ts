@@ -18,6 +18,13 @@ export const same=(a:string,b:string)=>{
   const key=(s:string)=>s.normalize("NFKC").toLowerCase().replace(/[\s\p{P}]+/gu,"");
   return !!key(a)&&key(a)===key(b);
 };
+export function eventLabel(label:string,headline:string,category:string){
+  const kind=category.replaceAll("-"," ");
+  const event=label.trim()||kind;
+  const words=(s:string)=>" "+s.normalize("NFKC").toLowerCase().replace(/[\s\p{P}]+/gu," ").trim()+" ";
+  if(same(event,headline)||(same(event,kind)&&words(headline).includes(words(kind))))return "";
+  return event;
+}
 export function autoTitle(names:Card["names"]){
   const title=names.en.trim()||names.ta.trim();
   return title&&title.length<3?title+" - Invitation":title.slice(0,100);
@@ -39,9 +46,14 @@ export function shareText(c:Card){
     const v=c.venues.find(v=>v.id===e.venueId);
     const date=e.date?new Date(e.date+"T12:00:00"):null;
     const day=date&&Number.isFinite(+date)?date.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
-    const event=e.name.en.trim()||e.name.ta.trim()||c.category.replaceAll("-"," ");
+    const event=eventLabel(e.name.en||e.name.ta,heading,c.category);
+    const label=same(event,c.category.replaceAll("-"," "))&&c.ceremonies.length===1?"":event;
     const time=[e.startTime,e.endTime].filter(Boolean).join(" - ")+(e.endsNextDay?" (next day)":"");
-    return distinct([header.some(t=>same(t,event))?"":event,day,time,v?.name.en||v?.name.ta||"",v?.address||"",v?.mapLink||""]).join(" - ");
+    const when=distinct([header.some(t=>same(t,label))?"":label,day,time]).join(" - ");
+    const where=distinct([v?.name.en||v?.name.ta||"",v?.address||""]).join(", ");
+    return [when,where,v?.mapLink?.trim()].filter(Boolean).join("\n");
   });
-  return [...header,...events].filter(Boolean).join("\n");
+  const occasion=eventLabel("",heading,c.category);
+  const intro=occasion&&!header.some(t=>same(t,occasion))&&c.ceremonies.length<=1&&(!c.ceremonies[0]?.name.en||same(c.ceremonies[0].name.en,occasion))?occasion.replace(/^./,s=>s.toUpperCase())+" invitation":"";
+  return [distinct([intro,...header]).join("\n"),...events].filter(Boolean).join("\n\n");
 }

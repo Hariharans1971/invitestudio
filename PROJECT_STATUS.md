@@ -4,8 +4,9 @@ Last updated: 2026-12-17 (Auth fixes, Route-group separation, Razorpay verificat
 
 ## 2026-12-21 - Studio review
 
+- Added Blob downloads with a persistent studio fallback. Removed repeated occasion labels from the card and sharing text.
 - Reworked guest preview, event checks, photo sharing, ink swatches, opening preferences and template filtering.
-- Added a regression case to e2e/specs/landing.spec.ts. Run with Playwright against the web app. Full monorepo gates pending in a checkout with dependencies.
+- Added a regression case to e2e/specs/landing.spec.ts. Run with Playwright against the web app. Vercel build passed. Renderer smoke tests passed across 23 templates, including deduplication. Full monorepo gates pending in a checkout with dependencies.
 
 ## 2026-12-21 - Scroll stories
 
