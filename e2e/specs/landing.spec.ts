@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 test("browse featured designs with a keyboard and filter by occasion",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
   await page.goto("/");
-  await page.getByRole("button",{name:"Scroll to open"}).press("Enter");
-  await expect(page.locator(".gate-scene")).toBeHidden();
+  await expect(page.getByRole("link",{name:"Sign in",exact:true})).toBeVisible();
   await expect(page.getByRole("heading",{level:1})).toBeVisible();
   await page.getByRole("button",{name:"Next invitation"}).press("Enter");
   await expect(page.getByRole("link",{name:"Personalise Blush botanicals"})).toBeVisible();
@@ -53,7 +53,7 @@ test("edit directly without clearing a sample and download a free PNG",async({pa
 
 test("event tour updates per-event orders and lets guests select dates",async({page})=>{
   await page.emulateMedia({reducedMotion:"reduce"});
-  await page.goto("/");
+  await page.goto("/planning");
   await page.getByRole("slider",{name:/Dinner/}).fill("4");
   await page.getByRole("button",{name:"Host totals"}).click();
   await expect(page.getByText("Dinner - 34 attending")).toBeVisible();
@@ -118,7 +118,7 @@ test("review points to missing fields and preserves the card",async({page})=>{
   expect(new Set(chips).size).toBe(8);
 });
 
-for (const view of ["card","video","palace"]) {
+for (const view of ["card","video","palace","envelope"]) {
   test("published guest link - "+view+" first",async({page})=>{
     await page.emulateMedia({reducedMotion:"no-preference"});
     await page.route("**/api/guest/share-check",route=>route.fulfill({json:{invitation:{
@@ -128,6 +128,12 @@ for (const view of ["card","video","palace"]) {
         languages:["en"],familyLines:[],photos:[],ceremonies:[],venues:[]}
     }}}));
     await page.goto("/i/share-check?view="+view);
+    if(view==="envelope"){
+      const letter=page.getByRole("dialog",{name:"Envelope preview"});
+      await letter.getByRole("button",{name:"Break the seal"}).click();
+      await expect(letter.locator("canvas")).toBeVisible();
+      await letter.getByRole("button",{name:"See details & RSVP"}).click();
+    }
     if(view==="palace"){
       await expect(page.locator(".gate-letter h1")).toHaveText("Open house");
       await page.getByRole("button",{name:"Open invitation"}).click();
@@ -144,7 +150,7 @@ for (const view of ["card","video","palace"]) {
 
 test("palace scroll opens and reverses before the fan appears",async({page})=>{
   await page.emulateMedia({reducedMotion:"no-preference"});
-  await page.goto("/");
+  await page.goto("/palace");
   const wing=page.locator(".gate-left");
   await expect(page.locator(".gate-content")).toHaveAttribute("inert","");
   const start=await wing.evaluate(node=>getComputedStyle(node).transform);
@@ -158,7 +164,7 @@ test("palace scroll opens and reverses before the fan appears",async({page})=>{
 });
 
 test("matching bilingual wedding set crosses a year boundary and previews a palace",async({page})=>{
-  await page.goto("/#sets");
+  await page.goto("/sets");
   const sets=page.locator("#sets");
   await sets.getByLabel("First day").fill("2028-12-31");
   await sets.getByLabel("Headline in English").fill("Sita & Arun");
@@ -180,8 +186,9 @@ test("matching bilingual wedding set crosses a year boundary and previews a pala
 
 test("reduced motion skips the doors and an offline pass only includes selected events",async({page})=>{
   await page.emulateMedia({reducedMotion:"reduce"});
-  await page.goto("/");
+  await page.goto("/palace");
   await expect(page.locator(".gate-scene")).toBeHidden();
+  await page.goto("/planning");
   await page.getByRole("button",{name:"Guest schedule"}).click();
   await page.getByRole("checkbox",{name:/Dinner/}).uncheck();
   await page.getByLabel("Calendar alert").selectOption("30");
@@ -214,4 +221,43 @@ test("story styles change the rendered frame and video timing",async({page})=>{
   expect(new Set([palace,foil,await frame()]).size).toBe(3);
   await dialog.getByLabel("Playback and export speed").selectOption("1.5");
   await expect(dialog.getByRole("button",{name:"Make video - 7s"})).toBeVisible();
+});
+
+test("compare two designs, reverse names and take the selected proof to the studio",async({page})=>{
+  await page.goto("/showcase?occasion=wedding");
+  await page.getByRole("button",{name:"Compare Palace vows",exact:true}).click();
+  await page.getByRole("button",{name:"Compare Blush botanicals",exact:true}).click();
+  await page.getByRole("button",{name:"Compare designs",exact:true}).click();
+  const d=page.getByRole("dialog",{name:"Design comparison"});
+  await d.getByLabel("English headline").fill("Meera & Ganesan");
+  await d.getByRole("button",{name:"Swap names"}).click();
+  await d.getByLabel("Event date").fill("2030-02-05");
+  await d.getByLabel("Venue").fill("Lotus Hall");
+  await expect(d.locator("canvas")).toHaveCount(2);
+  await d.getByRole("button",{name:"Use design"}).nth(1).click();
+  await expect(page.getByLabel("Card headline — English",{exact:true})).toHaveValue("Ganesan & Meera");
+  await expect(page.locator(".press-stage canvas")).toHaveAttribute("aria-label",/Lotus Hall/);
+});
+
+test("unbox a sample, flip to event details and restart with another design",async({page})=>{
+  await page.goto("/unbox");
+  await page.getByRole("button",{name:"Teal paper"}).click();
+  await expect(page.locator(".seal-stage")).toHaveAttribute("data-ink","teal");
+  await page.getByRole("button",{name:"Break the seal"}).click();
+  await page.getByRole("button",{name:"Flip card"}).click();
+  await expect(page.locator(".sample-sides")).toHaveAttribute("data-back","true");
+  await page.getByRole("button",{name:"Next design"}).click();
+  await expect(page.getByRole("button",{name:"Open envelope"})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Use design"})).toHaveAttribute("href","/studio?template=wedding-09");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});
+
+test("paper ripple travels from live display to editor",async({page})=>{
+  await page.goto("/story");
+  const mode=page.getByRole("button",{name:"Paper ripple"});
+  await mode.click();
+  await expect(mode).toHaveAttribute("aria-pressed","true");
+  await page.getByRole("link",{name:"Personalise",exact:true}).click();
+  await page.getByRole("button",{name:"3D story & video"}).click();
+  await expect(page.getByLabel("Story animation")).toHaveValue("ripple");
 });

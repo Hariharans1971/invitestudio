@@ -2,6 +2,37 @@
 
 **Recommendation** • Release the bilingual design and planning experience for evaluation. Keep checkout in test mode. Before charging hosts, verify that an invitation can be paid for, published, updated, recovered and retired safely on the actual production infrastructure.
 
+## Hands-on review • Designing the path to an invitation
+
+This pass examined the public pages behind the landing pages. Two complete interactions were especially useful. On InviteMart, opening **Compare similar styles** revealed three specific products in a table. On Shaadi Vibes, choosing **Use This Design** opened the details and preview workflow. These interactions did not require an order, a message or a third-party account. Other entries below distinguish visible controls from completed actions.
+
+| Journey examined | Evidence on the public screen | Decision tested in InviteStudio |
+| --- | --- | --- |
+| [InviteMart, W-151](https://invitemart.com/collections/traditional-wedding-invitation/products/hindu-traditional-wedding-invitation-multi-event-maroon-gold-e-invite-w-151) | The design offers an HD image, WhatsApp proofing and a choice of providing information now or later. The comparison opened W-151, W-154 and W-167 with code, format, price, first draft, revisions and individual actions. | For a self-service designer, the key variable is how the same names and occasion fit each card. Compare up to three designs, change one set of details, then carry those details into the studio. |
+| [Shaadi Vibes website maker](https://shaadivibes.in/wedding-website-maker/) | Choosing a sample exposed bride-first and groom-first ordering, optional parents and grandparents, a sample link, ceremony controls, contact and map fields, font selection, a preview and review action. | Allow the host to reverse two names without retyping. Keep English and Tamil entries independent. Build the matching card set on a dedicated page where hosts can choose the ceremonies. More family relationship fields remain a candidate for interviews. |
+| [Paperless Post, Ornate Embossing](https://www.paperlesspost.com/card/ornate-embossing?variant=71455&group=wedding-invitations) | The [catalogue](https://www.paperlesspost.com/cards/group/wedding-invitations) showed product, style, theme, colour, photo, season, price and designer filters. A design page exposed preview, favourite, customisation, pricing, registry, accommodation and guest survey controls. The preview action timed out here. | Separate preview, compare, save and edit actions. A family can inspect wording before committing to an editor. Avoid an unexpected account gate during this step. |
+| [WedSites themes](https://wedsites.com/themes) | Template browsing showed style, colour, sorting, a start-from-scratch route and individual theme demo links. Planning, guest communications and multilingual tools had separate destinations. | Give templates, sets, motion and guest planning independent routes. Keep navigation available on small screens. |
+| [Partiful event creation](https://partiful.com/create) | In the signed-out browser the create route presented login with a return destination. No private editor was inspected. | Let people create a free design first. For account saving, retain the design in the initiating tab, preserve the intended destination through sign-in and return the host to that draft. |
+| [Inytes first birthday](https://www.inytes.com/invitations#first_birthday) | The category navigation exposed milestones, age-related options, festivals and family occasions. | Open the relevant filtered collection from the home page. Test whether browsing by occasion beats browsing by visual style. |
+| [Crafty Art wedding gallery](https://www.craftyartapp.com/k/wedding-invitation-template) | Category navigation, filters, individual favourites, language-specific links and premium entry points were visible. | Keep favourites reachable from the main navigation. Label device-only saves separately from account drafts. |
+
+Greetings Island requested verification. Greenvelope blocked access. Their earlier entries describe public product claims. This round provides no additional editor evidence for either service. Screens were examined in automated Chromium sessions. Asset loading was limited on some visits. These findings concern the controls and navigation, not comparative page speed or visual rendering quality.
+
+## Try the new journeys
+
+| Need | Starting point | What to check |
+| --- | --- | --- |
+| Decide between designs | [Templates](https://invitestudio-celebrate.vercel.app/showcase?occasion=wedding) | Select Compare on two designs, then Compare designs. Enter the same headline, swap the names and choose an edition. Sample data should stay out of the editor. |
+| Invite a relative who prefers a familiar format | [Wax seal sample](https://invitestudio-celebrate.vercel.app/unbox) or [palace entrance](https://invitestudio-celebrate.vercel.app/palace) | Open the envelope, flip the card and replay it. The sample uses WebGL when available. Shared guest links use lightweight CSS and respect reduced motion. Paper colour is a showroom preview setting. |
+| Choose a video treatment | [Live stories](https://invitestudio-celebrate.vercel.app/story) | Compare the four opening effects on one design. Choose Personalise and open the studio video player. Render a short video before committing to the final reading speed. |
+| Build several cards | [Matching sets](https://invitestudio-celebrate.vercel.app/sets) | Adjust the first date, review which ceremonies are on each day and add real venues before publishing. |
+| Keep work across devices | [Account access](https://invitestudio-celebrate.vercel.app/auth) | Use Sign in & save from an in-progress card. Account drafts stay separate from local browser favourites. Local exports and the anonymous preview still work without a login. |
+| Check quantities | [Guest planning](https://invitestudio-celebrate.vercel.app/planning) | Change the dinner headcount, check the host estimate and compare it to the personal schedule. The public page uses sample data. |
+
+### What would justify a market leadership claim?
+
+Use the same phone, network conditions and fictitious family details across InviteStudio and two alternatives. Rotate the order and avoid coaching. Measure the time to the first bilingual proof, wrong-name or wrong-date errors, guest completion without an account, and the time to reconcile meal numbers after a changed RSVP. Also record animation skips, confusion and motion discomfort. Follow up after a week to assess whether a second device can recover the correct draft. Report rates with sample sizes and uncertainty. A competitive feature inventory alone cannot establish market leadership.
+
 ## Who benefits first
 
 A family organising several celebrations may need a Tamil card for relatives, an English version for colleagues, one WhatsApp link for updates and a separate headcount for each meal. A host should be able to answer three questions quickly.
@@ -89,7 +120,7 @@ This review expands the original 12 products with 26 wedding, creative and event
 
 ## Design and validation decisions
 
-[Awwwards scrolling examples](https://www.awwwards.com/websites/scrolling/), [Codrops](https://tympanus.net/codrops/) and the [ScrollTrigger documentation](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) informed the motion review. Use scroll progress to rotate rigid panels around fixed hinges and bring the cards into view. The implementation uses browser scrolling, CSS perspective and a frame callback. The video renderer separately projects panels on a portrait canvas. Reduced motion bypasses the landing doors. Hosts can choose a direct card link for relatives.
+[Awwwards scrolling examples](https://www.awwwards.com/websites/scrolling/), [Codrops](https://tympanus.net/codrops/) and the [ScrollTrigger documentation](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) informed the motion review. Use scroll progress to rotate rigid panels around fixed hinges and bring the cards into view. The implementation uses browser scrolling, CSS perspective and a frame callback. The video renderer separately projects panels on a portrait canvas. Reduced motion bypasses the optional palace doors. Hosts can choose a direct card link for relatives.
 
 | Failure worth testing | New behaviour | Proposed field test |
 | --- | --- | --- |

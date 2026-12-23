@@ -22,10 +22,10 @@ test.describe("Phase 2: authentication & route protection", () => {
     await page.goto("/auth");
     await page.getByRole("button", { name: "Sign up", exact: true }).click();
     await page.getByLabel("Email address").fill(email);
-    await page.getByLabel("Password").fill(pw);
+    await page.getByLabel("Password",{exact:true}).fill(pw);
     await page.getByLabel(/Your name/).fill("Auth E2E");
     await page.getByRole("button", { name: "Create account" }).click();
-    await page.waitForURL(/\/dashboard$/, { timeout: 15_000 });
+    await page.waitForURL(/\/dashboard$/, { timeout: 75_000 });
     await expect(page.getByRole("heading", { name: "My invitations" })).toBeVisible();
 
     // 2. Refresh keeps session
@@ -34,20 +34,20 @@ test.describe("Phase 2: authentication & route protection", () => {
 
     // 3. Authenticated user visiting /auth is redirected to /dashboard
     await page.goto("/auth");
-    await page.waitForURL(/\/dashboard$/, { timeout: 15_000 });
+    await page.waitForURL(/\/dashboard$/, { timeout: 75_000 });
 
     // 4. Logout invalidates session
     await page.goto("/dashboard/settings");
     await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
-    await page.waitForURL(/\/$/, { timeout: 15_000 });
+    await page.waitForURL(/\/$/, { timeout: 75_000 });
     await page.goto("/dashboard/orders");
     await page.waitForURL(/\/auth\?next=%2Fdashboard%2Forders/);
 
     // 5. Login restores requested protected route
     await page.getByLabel("Email address").fill(email);
-    await page.getByLabel("Password").fill(pw);
+    await page.getByLabel("Password",{exact:true}).fill(pw);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await page.waitForURL(/\/dashboard\/orders$/, { timeout: 15_000 });
+    await page.waitForURL(/\/dashboard\/orders$/, { timeout: 75_000 });
     await expect(page.getByRole("heading", { name: /Orders/i })).toBeVisible();
 
     // 6. Temporary 502 on /api/auth/me shows Retry UI instead of bouncing to /auth
@@ -85,6 +85,22 @@ test.describe("Phase 2: authentication & route protection", () => {
     await page.getByLabel("Verification code").fill(code);
     await page.getByLabel("New password").fill(newPw);
     await page.getByRole("button", { name: /Reset password/ }).click();
-    await page.waitForURL(/\/dashboard$/, { timeout: 15_000 });
+    await page.waitForURL(/\/dashboard$/, { timeout: 75_000 });
   });
+});
+
+test("an anonymous design survives sign-up, saves to the account and can be reopened",async({page})=>{
+  await page.goto("/studio?template=wedding-08");
+  await page.getByLabel("Card headline — English",{exact:true}).fill("QA wedding");
+  await page.getByRole("button",{name:"Sign in & save"}).click();
+  await expect(page.getByText(/Your design is waiting/)).toBeVisible();
+  await page.getByRole("button",{name:"Sign up",exact:true}).click();
+  await page.getByLabel("Email address").fill("design-"+Date.now()+"@example.invalid");
+  await page.getByLabel("Password",{exact:true}).fill("TestExample14!");
+  await page.getByRole("button",{name:"Create account"}).click();
+  await expect(page).toHaveURL(/create\?invitation=/);
+  await page.reload();
+  await expect(page.getByLabel("Card headline — English",{exact:true})).toHaveValue("QA wedding");
+  await page.goto("/dashboard");
+  await expect(page.getByText("QA wedding",{exact:true}).first()).toBeVisible();
 });

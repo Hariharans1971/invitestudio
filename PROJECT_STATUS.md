@@ -1,6 +1,6 @@
 # PROJECT_STATUS — InviteStudio
 
-Last updated 2026-12-23. See the Palace entrance release at the end for current scope and verification.
+Last updated 2026-12-23. See the Invitation design and account release at the end for current scope and verification.
 
 ## 2026-12-21 - One published invitation for card and video
 
@@ -411,3 +411,19 @@ The customer web build at commit `c0371b6` on `feat/palace-entrance` serves http
 - The local production build passed. The first workspace type check raced with Next regenerating the route files. The separate web type check passed after generation. The workspace reported 29 passing invitation-core tests from cache. All 64 API tests passed, with a Starlette test client deprecation warning. The four planning tests passed, including Tamil calendar alarms and sharing on the approved domain.
 - The local production browser run passed 25 of 26 cases on Chromium with desktop and emulated phone viewports. The desktop sample meal counter dropped early slider input before hydration. The release now delays enabling controls until they are ready. All three follow-up browser cases against the public deployment passed, including that counter, the bilingual set across New Year, and three distinct video frames with the adjusted export duration. Guest-link player cases use a stub invitation. These checks do not certify real devices, production payment processing or enterprise readiness.
 - A separate anonymous check on the deployed story gallery used a 390 × 844 Chromium phone viewport. Temple bells with Palace doors at 1.5× produced a 731,581-byte MP4 that decoded at 720 × 1280.
+
+## 2026-12-23 - Invitation design and account release
+
+The approved Celebrate alias now serves web application commit `26ba1b1` from `feat/atelier-experience`. The existing invitestudio-in site, payment mode and project-wide Vercel access settings were unchanged.
+
+- Sign in and Sign up are visible on desktop and mobile. The host sign-in, account creation, password reset and signed-in navigation use the existing email/password API. Studio account saving sends the tab's design through sign-in, separately from test checkout.
+- The home page shows a Motion for React card fan with pointer tilt, animation controls and touch navigation. The template library, sets, motion player, planning demo and account have their own pages. The palace opening remains at /palace. The new /unbox showroom uses a physical flap, seal and card lift with a WebGL front and back and a CSS fallback. A lightweight version is available as a published guest link and studio preview. Colour options on the sample are for preview.
+- Template comparison accepts up to three candidates, two scripts, date, venue and a name order swap. /story previews four effects, including staggered rotating paper strips. Personalise carries the choice into the studio video player. Device-only favourites and account drafts are separate.
+- [Public competitor workflow evidence](docs/research/celebration-release.md) records the screens visited, the comparisons and forms actually opened, and access limitations. No ranking claim or enterprise certification was made.
+
+### Verification
+
+- Vercel built the application. The public release passed all 29 anonymous route, asset and access checks. Anonymous Chromium confirmed a WebGL canvas after unsealing, rotation to the schedule, reopening on a phone viewport, the auth layouts and the paper ripple handoff to the studio. Three Playwright phone tests passed against the public web build for browsing, envelope-first playback and a two-card comparison through to the studio. The guest link test used synthetic invitation data. These are emulated viewports.
+- The local workspace type and package tests passed. FastAPI passed all 64 tests with a Starlette test client deprecation warning.
+- Both production builds passed. The customer app generated 41 pages. All four local production browser scenarios passed in e2e/specs/auth.spec.ts. They cover protected routes, sign-up and refresh persistence, sign-out, restored sign-in destination, handling an unavailable session endpoint, password reset using the local mock provider, and creating, saving, reloading and finding a cloud invitation from an anonymous design. No account was created on the public deployment. Production reset-email delivery is unverified.
+- To repeat, run the FastAPI mock instance on port 8100, set API_BASE_URL_INTERNAL=http://127.0.0.1:8100 and INVITESTUDIO_BUILD_DIR=.next-verify, then run pnpm turbo run typecheck test followed by pnpm turbo run build. Use the same variables for Next start, run the auth tests locally and keep mock recovery confined to that instance.
