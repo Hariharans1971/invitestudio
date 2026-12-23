@@ -15,7 +15,7 @@ export default function PricingPage() {
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--is-color-ink-700)]">
           No subscriptions, no per-guest fees, no hidden watermarks. Export PNG/PDF cards free — or
-          pay ₹99 once when you want an interactive RSVP link.
+          try the ₹99 interactive link in test mode. No real payment is taken.
         </p>
 
         <div className="mt-8 grid gap-6 md:grid-cols-2">
@@ -73,7 +73,7 @@ export default function PricingPage() {
               </ul>
             </div>
             <GetStartedLink className="atelier-button mt-8 w-full">
-              Sign in &amp; publish live →
+              Sign in to test publishing →
             </GetStartedLink>
           </div>
         </div>

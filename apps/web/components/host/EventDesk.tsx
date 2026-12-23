@@ -26,7 +26,7 @@ function EventArt({inv}:{inv:Invitation}){
     onClick={()=>flip(!back)}>
     <span className="ed-tilt"><span className="ed-turn">
       <span className="ed-face" aria-hidden={back}>
-        <PressCanvas id={templateId} ink={colors(templateId,paletteId)} lines={linesOf(c,c.languages[0]??"en")} src={photo?.storageKey?"/api/media/"+photo.storageKey:undefined}/>
+        <PressCanvas typography={c.appearance.typographyId} id={templateId} ink={colors(templateId,paletteId)} lines={linesOf(c,c.languages[0]??"en")} src={photo?.storageKey?"/api/media/"+photo.storageKey:undefined}/>
       </span>
       <span className="ed-back" aria-hidden={!back}><b>Schedule</b>
         {c.ceremonies.length?c.ceremonies.map(item=><span key={item.id}>{item.name.en||item.name.ta||"Event"}<br/>{dateLabel(item.date)} {item.startTime}</span>):"Add dates in the editor"}

@@ -27,7 +27,7 @@ const sections = [
   {
     tag: "Publish for ₹99",
     title: "Unlock a living interactive link",
-    body: "Pay ₹99 once (test mode in this build) to publish a permanent link with an automated test PDF invoice and downloadable QR pass.",
+    body: "Pay ₹99 once (test mode in this build) to publish a shareable link and download a test invoice. The link lasts at least 12 months from publication.",
   },
   {
     tag: "Collect RSVPs",

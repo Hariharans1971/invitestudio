@@ -1,19 +1,19 @@
 import Link from "next/link";
 import { AnimatedHeader } from "@/components/marketing/AnimatedHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
-import { CompetitorComparison } from "@/components/marketing/CompetitorComparison";
+
 import { Reveal } from "@/components/Reveal";
 
 const PILLARS = [
   {
     tag: "Card editor",
     title: "Click directly on the card to edit",
-    body: "Click any headline, subtitle, date, or venue right on the invitation preview to customize it immediately — with clean placeholders instead of annoying sample text to delete.",
+    body: "Click any headline, subtitle, date, or venue right on the invitation preview to customize it immediately — or compare your headline across the gallery before choosing a design.",
   },
   {
     tag: "Free downloads",
-    title: "Export PNG, JPG & PDF for free",
-    body: "Download crisp, ready-to-share card images for WhatsApp or print completely free without creating an account.",
+    title: "Print your whole invitation set",
+    body: "Download a PNG or JPG for WhatsApp. Print every ceremony and language together, or save the set as a PDF using your browser.",
   },
   {
     tag: "One card per event",
@@ -23,7 +23,7 @@ const PILLARS = [
   {
     tag: "Pre-publish check",
     title: "Catch missing venues and dates automatically",
-    body: "Deterministic checks flag missing event dates, overlapping times, missing addresses, broken map links, and low contrast before you share.",
+    body: "Review dates, overlapping events, venue details, map link format and missing translations before sharing.",
   },
   {
     tag: "One living link",
@@ -33,8 +33,11 @@ const PILLARS = [
   {
     tag: "Family RSVP",
     title: "One reply per household, zero guest logins",
-    body: "Guests tap your link in any browser, submit family headcounts and meal notes in seconds, and receive a private edit link plus gate QR pass.",
+    body: "Guests tap your link in any browser, submit family headcounts and meal notes in seconds, and receive a private link to change their reply.",
   },
+  {tag:"Guest requests", title:"Arrange meals, stays and pickups", body:"Filter replies by ceremony and request. Share counts with vendors while keeping names and notes private."},
+  {tag:"Two languages", title:"Check both versions before sending", body:"Write in English, Tamil or both. Switch the card, WhatsApp text and video preview between languages."},
+  {tag:"3D invitations", title:"Send a video or an interactive card", body:"Use a single design for a still image, an animated story and a guest link. Video export requires a compatible browser."},
 ] as const;
 
 export default function FeaturesPage() {
@@ -48,7 +51,7 @@ export default function FeaturesPage() {
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--is-color-ink-700)]">
           Design freely and download static images, or publish an interactive link with
-          RSVP headcounts, Google Maps pins, and calendar sync for ₹99.
+          RSVP headcounts, Google Maps pins, and calendar files through the ₹99 test checkout.
         </p>
 
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

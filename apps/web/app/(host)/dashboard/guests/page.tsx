@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { api, type InvitationSummary } from "@/lib/api";
 
-type Responses = Awaited<ReturnType<typeof api.responses>>;
+import {selectReplies,vendorBrief,attendees,type Responses} from "@/lib/guest-summary";
 
 export default function GuestManagementPage() {
   const [invitations, setInvitations] = useState<InvitationSummary[]>([]);
@@ -29,26 +29,29 @@ export default function GuestManagementPage() {
       });
   }, []);
 
-  useEffect(() => {
-    if (!selectedId) return;
+  const [need,setNeed]=useState("All replies");
+  const [event,setEvent]=useState("");
+  const [refresh,reload]=useState(0);
+  useEffect(()=>{
+    if(!selectedId)return;
+    let active=true;
     setResponses(null);
-    api
-      .responses(selectedId)
-      .then(setResponses)
-      .catch((e) => setError(e instanceof Error ? e.message : "Failed to load responses"));
-  }, [selectedId]);
-
-  const filteredSubmissions = useMemo(() => {
-    if (!responses) return [];
-    const q = query.trim().toLowerCase();
-    if (!q) return responses.submissions;
-    return responses.submissions.filter(
-      (s) =>
-        s.representativeName.toLowerCase().includes(q) ||
-        s.message.toLowerCase().includes(q) ||
-        s.mode.toLowerCase().includes(q),
-    );
-  }, [responses, query]);
+    setError(null);
+    api.responses(selectedId).then(data=>{if(active)setResponses(data)})
+      .catch(e=>{if(active)setError(e instanceof Error?e.message:"Could not load replies")});
+    return ()=>{active=false};
+  },[selectedId,refresh]);
+  const filteredSubmissions=useMemo(()=>responses?selectReplies(responses,query,event,need):[],[responses,query,event,need]);
+  function downloadCounts(){
+    const title=responses?.ceremonies.find(c=>c.id===event)?.name||"Invitation totals";
+    const text=vendorBrief(filteredSubmissions,event,title,need);
+    const href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
+    const link=document.createElement("a");
+    link.href=href;
+    link.download="attendance-summary.txt";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(href),30000);
+  }
 
   return (
     <main className="pb-12">
@@ -77,7 +80,7 @@ export default function GuestManagementPage() {
               <span className="sr-only">Select invitation</span>
               <select
                 value={selectedId}
-                onChange={(e) => setSelectedId(e.target.value)}
+                onChange={(e) => {setResponses(null);setSelectedId(e.target.value);setEvent("");setNeed("All replies");setQuery("")}}
                 className="rounded-[8px] border border-[var(--is-color-ink-800)]/20 bg-white px-3 py-2 text-sm"
               >
                 {invitations.map((inv) => (
@@ -95,12 +98,13 @@ export default function GuestManagementPage() {
               aria-label="Search responded guests"
               className="min-w-[220px] flex-1 rounded-[8px] border border-[var(--is-color-ink-800)]/20 bg-white px-3 py-2 text-sm"
             />
+            <button onClick={()=>reload(r=>r+1)}>Refresh replies</button>
             {selectedId && (
               <a
                 href={api.responsesCsvUrl(selectedId)}
                 className="rounded-[8px] border border-[var(--is-color-ink-800)]/20 bg-white px-3.5 py-2 text-sm font-medium hover:bg-[var(--is-color-paper-100)]"
               >
-                Export CSV
+                Export all replies (CSV)
               </a>
             )}
           </div>
@@ -147,6 +151,21 @@ export default function GuestManagementPage() {
                 </div>
               )}
 
+              <section className="inv-logistics">
+                <h2>Plan by ceremony</h2>
+                <div>
+                  <select aria-label="Attendance at" value={event} onChange={e=>setEvent(e.target.value)}>
+                    <option value="">All events</option>
+                    {responses.ceremonies.map(c=><option value={c.id} key={c.id}>{c.name||"Event"}</option>)}
+                  </select>
+                  <select aria-label="Filter requests" value={need} onChange={e=>setNeed(e.target.value)}>
+                    {["All replies","Stay","Pickup","Meal preference","Logistics notes","Possible duplicate"].map(x=><option key={x}>{x}</option>)}
+                  </select>
+                  <button onClick={downloadCounts} disabled={!filteredSubmissions.length}>Download counts only</button>
+                </div>
+                <p role="status">{filteredSubmissions.length} matching replies · {filteredSubmissions.reduce((n,s)=>n+attendees(s,event),0)} people</p>
+                <p>Counts reflect the current filters. The summary leaves out guest names, messages and notes.</p>
+              </section>
               {filteredSubmissions.length === 0 ? (
                 <p className="rounded-[14px] border border-dashed border-[var(--is-color-ink-800)]/20 bg-white p-8 text-center text-sm text-[var(--is-color-ink-600)]">
                   No matching responses yet.
@@ -157,6 +176,7 @@ export default function GuestManagementPage() {
                     <li key={s.id} className="rounded-[12px] border border-[var(--is-color-ink-800)]/12 bg-white p-4 text-sm">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-medium">
+                          {s.possibleDuplicate&&<strong className="text-[var(--is-wine)]">Possible duplicate · </strong>}
                           {s.representativeName || "Individual guest"}{" "}
                           <span className="ml-1 rounded-full bg-[var(--is-color-paper-100)] px-2 py-0.5 text-xs text-[var(--is-color-ink-700)]">
                             {s.mode} · {s.attendeeCount} {s.attendeeCount === 1 ? "person" : "people"}

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title: {
-    default: "Free invitation maker",
+    default: "InviteStudio | Free invitation cards and 3D stories",
     template: "%s - InviteStudio",
   },
 };

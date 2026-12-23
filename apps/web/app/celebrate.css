@@ -169,3 +169,23 @@ body.is-body{--is-color-terracotta-600:var(--is-wine);--is-color-terracotta-500:
 .maker .press-stage .press-sheet{max-width:clamp(260px,calc((100dvh - 390px)*.8),410px)}
 .maker .press-tools .press-cta{background:var(--is-wine);color:var(--is-light)}
 .maker .press-tools button{font-size:14px;border-radius:40px}
+.inv-nav .inv-fit>.inv-actions>button{display:none}
+.product-surface .inv-copy h1 em{font-style:italic}
+.inv-print img,.inv-grid img{width:100%;height:auto;display:block}
+.inv-print img{border-radius:inherit}
+.inv-grid img{border-radius:13px;box-shadow:var(--is-press-shadow);transition:transform .3s}
+.inv-grid a:hover img{transform:translateY(-5px)}
+@media(max-width:1020px){
+ .inv-nav .inv-fit>nav:not(.is-open){display:none}
+ .inv-nav .inv-fit>.inv-actions>button{display:flex}
+}
+@media(min-width:771px) and (max-width:850px){
+ .inv-copy p{max-width:94%}
+ .inv-copy .inv-links :is(.inv-primary,.inv-secondary){font-size:12px;gap:5px;padding:0 10px}
+}
+.inv-logistics{padding:22px;background:var(--is-parchment);border:1px solid var(--is-edge);border-radius:14px}
+.inv-logistics h2{font:600 24px var(--is-romance)}
+.inv-logistics>div{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.inv-logistics :is(button,select){border:1px solid var(--is-edge);border-radius:10px;background:var(--is-light);padding:10px 14px;max-width:100%}
+.inv-logistics button{background:var(--is-wine);color:var(--is-light);font-weight:600}
+.inv-logistics p:last-child{font-size:14px;margin-top:5px;color:var(--is-dust)}

@@ -1,5 +1,5 @@
 "use client";
-import {useState,useEffect,useDeferredValue} from "react";
+import {useState,useEffect} from "react";
 import Link from "next/link";
 import {ArrowRight,Search,Heart,LayoutGrid,HeartHandshake,Cake,House,Baby,PartyPopper,Gem,Flower2,PenLine,X,SlidersHorizontal} from "lucide-react";
 import {folios,headlines,phrases} from "@/lib/folio";
@@ -23,6 +23,8 @@ export function catalogue(extra:typeof starters){
 const titles=["Save our date","We said yes","After dark","Make a wish","With love","On repeat","By the sea","New keys","Party time","In orbit","The getaway","Together","Save our date","Make a wish","We said yes","New keys","After hours","Into the hills"];
 export function Specimen({id,category,ink="default",personal=""}:{id:string;category:string;ink?:string;personal?:string}){
   const party=birthdays[id],tile=folios.indexOf(id);
+  // Pre-rendered by the same canvas renderer, so even a slow phone sees the gallery immediately.
+  if(tile>=4&&!personal.trim()&&ink==="default")return <img src={"/samples/"+id+".webp"} className="press-art" width="600" height="750" alt={category.replaceAll("-"," ")+" • "+headlines[tile]} />;
   return <PressCanvas small id={id} ink={colors(id,ink)} lines={[category.replaceAll("-"," "),personal.trim()||headlines[tile]||party?.[1]||titles[design(id)]||"You’re invited",phrases[tile]??party?.[2]??"Come celebrate with us","14 Aug 2027 · 6 PM",editions[tile-4]?.[4]??["The Pavilion","The Grand Hall","The Party Room","Garden Lane"][tile]??(party?"The Party Room":"The Pavilion")]}/>;
 }
 const categories=[
@@ -40,7 +42,7 @@ export function Library({home=false,initial="",favorites=false}:{home?:boolean;i
   const [query,setQuery]=useState("");
   const [trying,personalise]=useState(false);
   const [headline,change]=useState("");
-  const personal=useDeferredValue(trying?headline:"");
+  const personal=trying?headline:"";
   const [notice,warn]=useState("");
   const [more,expand]=useState(false);
   useEffect(()=>{
