@@ -1,14 +1,17 @@
 "use client";
-import {useState,useEffect} from "react";
+import {useState,useEffect,useDeferredValue} from "react";
 import Link from "next/link";
+import {ArrowRight,Search,Heart,LayoutGrid,HeartHandshake,Cake,House,Baby,PartyPopper,Gem,Flower2,PenLine,X,SlidersHorizontal} from "lucide-react";
 import {folios,headlines,phrases} from "@/lib/folio";
+import {editions,editionIds,occasion} from "@/lib/heritage";
 import {photos} from "@/lib/photography";
 import {birthdays} from "@/lib/wording";
 import {api} from "@/lib/api";
 import {colors,design,ids,styles} from "@/lib/press";
 import {PressCanvas} from "./card/PressCanvas";
 
-export const starters=[...folios,...photos,...ids.filter(id=>!photos.includes(id)&&!folios.includes(id))].map(id=>({id,category:id.split("-")[0]!}));
+const featured=[0,4,1,3,2,6,5,7].map(i=>editionIds[i]!);
+export const starters=[...new Set([...featured,...folios,...photos,...ids])].map(id=>({id,category:occasion(id)}));
 export function catalogue(extra:typeof starters){
   const seen=new Set(starters.map(t=>t.category+"-"+design(t.id)));
   return [...starters,...extra.filter(t=>{
@@ -18,40 +21,79 @@ export function catalogue(extra:typeof starters){
   })];
 }
 const titles=["Save our date","We said yes","After dark","Make a wish","With love","On repeat","By the sea","New keys","Party time","In orbit","The getaway","Together","Save our date","Make a wish","We said yes","New keys","After hours","Into the hills"];
-export function Specimen({id,category,ink="default"}:{id:string;category:string;ink?:string}){
-  const party=birthdays[id];const tile=folios.indexOf(id);
-  return <PressCanvas small id={id} ink={colors(id,ink)} lines={[category.replaceAll("-"," "),headlines[tile]??party?.[1]??titles[design(id)]??"You’re invited",phrases[tile]??party?.[2]??"Come celebrate with us","14 Aug 2027 - 18:00",["The Pavilion","The Grand Hall","The Party Room","Garden Lane"][tile]??(party?"The Party Room":"The Pavilion")]}/>;
+export function Specimen({id,category,ink="default",personal=""}:{id:string;category:string;ink?:string;personal?:string}){
+  const party=birthdays[id],tile=folios.indexOf(id);
+  return <PressCanvas small id={id} ink={colors(id,ink)} lines={[category.replaceAll("-"," "),personal.trim()||headlines[tile]||party?.[1]||titles[design(id)]||"You’re invited",phrases[tile]??party?.[2]??"Come celebrate with us","14 Aug 2027 · 6 PM",editions[tile-4]?.[4]??["The Pavilion","The Grand Hall","The Party Room","Garden Lane"][tile]??(party?"The Party Room":"The Pavilion")]}/>;
 }
-export function Library({home=false}:{home?:boolean}){
+const categories=[
+  ["","All",LayoutGrid],["wedding","Wedding",HeartHandshake],["birthday","Birthday",Cake],
+  ["engagement","Engagement",Gem],["housewarming","Housewarming",House],
+  ["baby-shower","Baby shower",Baby],["anniversary","Anniversary",Flower2],["reception","Reception",PartyPopper]
+] as const;
+const favoriteKey="invitestudio-fav-templates";
+export function Library({home=false,initial="",favorites=false}:{home?:boolean;initial?:string;favorites?:boolean}){
   const [list,setList]=useState(starters);
-  const [filter,setFilter]=useState("");
+  const [filter,setFilter]=useState(initial);
   const [medium,choose]=useState("All styles");
   const [saved,save]=useState<string[]>([]);
+  const [onlySaved,toggle]=useState(favorites);
   const [query,setQuery]=useState("");
-  useEffect(()=>{try{
-    const items=JSON.parse(localStorage.getItem("invitestudio-fav-templates")||"[]");
-    if(Array.isArray(items))save(items.filter(x=>typeof x==="string"));
-  }catch{}},[]);
+  const [trying,personalise]=useState(false);
+  const [headline,change]=useState("");
+  const personal=useDeferredValue(trying?headline:"");
+  const [notice,warn]=useState("");
+  const [more,expand]=useState(false);
+  useEffect(()=>{
+    try{
+      const items=JSON.parse(localStorage.getItem(favoriteKey)||"[]");
+      if(Array.isArray(items))save(items.filter(x=>typeof x==="string"));
+    }catch{}
+    if(!home)void api.showcaseTemplates().then(({templates})=>setList(catalogue(templates))).catch(()=>{});
+  },[home]);
   function favorite(id:string){
     const next=saved.includes(id)?saved.filter(s=>s!==id):[...saved,id];
-    save(next);try{localStorage.setItem("invitestudio-fav-templates",JSON.stringify(next))}catch{}
+    save(next);try{localStorage.setItem(favoriteKey,JSON.stringify(next))}catch{warn("Your saved designs will last until you leave this page.")}
   }
-  useEffect(()=>{if(!home)void api.showcaseTemplates().then(({templates})=>{
-    if(templates.length)setList(catalogue(templates));
-  }).catch(()=>{})},[home]);
-  const shown=list.filter(t=>(medium==="All styles"||(medium==="Story cards"?folios.includes(t.id):medium==="Saved"?saved.includes(t.id):(medium==="Photography")===photos.includes(t.id)))&&(!filter||filter===t.category)&&(t.category+" "+(folios.includes(t.id)?"story 3d video ":"")+(photos.includes(t.id)?"photo ":"")+styles[design(t.id)]+" "+(birthdays[t.id]?.join(" ")??"")).replaceAll("-"," ").toLowerCase().includes(query.trim().toLowerCase()));
-  return <section className="press-wrap" id="templates">
-    <div className="press-tools">{home?<h2>Choose a design</h2>:<h1>Invitation templates</h1>}
-    {home?<Link href="/showcase">All templates →</Link>:<input type="search" placeholder="Search by occasion or style" aria-label="Search templates" value={query} onChange={e=>setQuery(e.target.value)}/>}</div>
-    <div className="press-filters">{["",...new Set(list.map(t=>t.category))].map(cat=><button key={cat} style={{textTransform:"capitalize"}} aria-pressed={filter===cat} onClick={()=>setFilter(cat)}>{cat.replaceAll("-"," ")||"All"}</button>)}</div>
-    {medium==="Story cards"&&<Link href="/story" className="underline font-bold">Watch the four 3D stories</Link>}
-    <div className="collection-tabs">{["All styles","Story cards","Photography","Illustration","Saved"].map(m=><button key={m} aria-pressed={medium===m} onClick={()=>choose(m)}>{m}{m==="Saved"?" ("+saved.length+")":""}</button>)}</div>
-    {!home&&<div className="matches"><span role="status">{shown.length} {shown.length===1?"design":"designs"}</span>{(query||filter||medium!=="All styles")&&<button onClick={()=>{setQuery("");setFilter("");choose("All styles")}}>Clear filters</button>}</div>}
-    <div className="press-grid">{shown.slice(0,home&&!filter?6:undefined).map(t=><article className="collection-tile" key={t.id}><Link href={"/studio?template="+encodeURIComponent(t.id)}>
-      <Specimen {...t}/><strong>{styles[design(t.id)]}</strong><span>{folios.includes(t.id)?"3D story - ":""}{t.category.replaceAll("-"," ")}</span>
-    </Link><button aria-label={(saved.includes(t.id)?"Unsave ":"Save ")+styles[design(t.id)]} aria-pressed={saved.includes(t.id)} onClick={()=>favorite(t.id)}>
-        <svg width="19" height="21" viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2H17V20L10 15L3 20Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" fill={saved.includes(t.id)?"currentColor":"none"}/></svg>
-      </button></article>)}</div>
-    {!shown.length&&<button onClick={()=>{setQuery("");setFilter("");choose("All styles")}}>{medium==="Saved"&&!saved.length?"Bookmark a design to save it here - browse designs":"No matches - show all designs"}</button>}
+  function clear(){setQuery("");setFilter("");choose("All styles");toggle(false);expand(false)}
+  const shown=list.filter(({category,id})=>{
+    const style=folios.includes(id)?"Story cards":photos.includes(id)?"Photography":"Illustration";
+    const words=[category,style,style==="Story cards"?"video 3d":"",styles[design(id)],...(birthdays[id]??[]),...(editions[editionIds.indexOf(id)]??[])].join(" ").replaceAll("-"," ").toLowerCase();
+    return (!filter||filter===category)&&(!onlySaved||saved.includes(id))&&(medium==="All styles"||style===medium)&&query.trim().toLowerCase().replaceAll("-"," ").split(/\s+/).every(q=>words.includes(q));
+  });
+  const limit=home&&!filter&&!query&&!onlySaved&&!more?5:shown.length;
+  return <section className="inv-library inv-fit" id="templates">
+    <div className="inv-title">
+      {home?<h2>Explore templates</h2>:<h1>Invitation templates</h1>}
+      {home?<Link href="/showcase">View all templates <ArrowRight size={18}/></Link>:
+      <label className="inv-search"><Search size={18}/><input type="search" placeholder="Search occasion or design" aria-label="Search templates" value={query} onChange={e=>setQuery(e.target.value)}/></label>}
+    </div>
+    <div className="inv-filter">
+      <div className="inv-cats">
+        {categories.map(([cat,label,Icon])=><button key={cat} aria-pressed={filter===cat&&!onlySaved} onClick={()=>{setFilter(cat);toggle(false);expand(false)}}><Icon size={17}/>{label}</button>)}
+      </div>
+      <button aria-pressed={onlySaved} onClick={()=>{setFilter("");setQuery("");choose("All styles");toggle(!onlySaved)}}><Heart size={17} fill={onlySaved?"currentColor":"none"}/>Saved{saved.length>0?" ("+saved.length+")":""}</button>
+    </div>
+    {!home&&<div className="inv-extras">
+      <button aria-expanded={trying} onClick={()=>personalise(!trying)}><PenLine size={16}/>{trying?"Hide personalisation":"Try your wording"}</button>
+      <label><SlidersHorizontal size={16}/><select aria-label="Style" value={medium} onChange={e=>choose(e.target.value)}>{["All styles","Story cards","Photography","Illustration"].map(m=><option key={m}>{m}</option>)}</select></label>
+      <span role="status">{shown.length} {shown.length===1?"design":"designs"}</span>
+      {(query||filter||onlySaved||medium!=="All styles")&&<button onClick={clear}>Clear filters <X size={15}/></button>}
+    </div>}
+    {trying&&<div className="inv-try"><label>Preview your headline on every design<input maxLength={70} autoFocus value={headline} onChange={e=>change(e.target.value)} placeholder="Your names or event title"/></label>
+    <p>Choose a design to keep your headline. Sample dates and venues stay here.</p></div>}
+    {notice&&<p role="status">{notice}</p>}
+    <div className="inv-grid">{shown.slice(0,limit).map(t=>{
+      const name=styles[design(t.id)],liked=saved.includes(t.id);
+      return <article key={t.id}>
+        <Link href={"/studio?template="+encodeURIComponent(t.id)+(personal.trim()?"&personal=1":"")} onClick={e=>{
+          if(personal.trim())try{sessionStorage.setItem("inv-preview:"+t.id,personal.trim())}catch{e.preventDefault();warn("Allow tab storage or hide personalisation to open the blank design.")}
+        }}>
+          <Specimen {...t} personal={personal}/><strong>{name}</strong><span>{t.category.replaceAll("-"," ")}{folios.includes(t.id)?" · 3D story":""}</span>
+        </Link>
+        <button aria-label={(liked?"Unsave ":"Save ")+name} aria-pressed={liked} onClick={()=>favorite(t.id)}><Heart size={18} fill={liked?"currentColor":"none"}/></button>
+      </article>
+    })}</div>
+    {!shown.length&&<div className="inv-empty"><p>{onlySaved&&!saved.length?"Tap the heart on a design to save it in this browser.":"No designs match these filters."}</p><button onClick={clear}>Browse all designs</button></div>}
+    {limit<shown.length&&<button className="inv-load" onClick={()=>expand(true)}>Show more designs <ArrowRight size={17}/></button>}
   </section>
 }

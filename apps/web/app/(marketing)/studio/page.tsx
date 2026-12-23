@@ -1,4 +1,5 @@
 "use client";
+import {occasion,editionIds} from "@/lib/heritage";
 import {review} from "@/lib/review";
 import {folios} from "@/lib/folio";
 import {StoryButton} from "@/components/Story";
@@ -19,11 +20,11 @@ import {VenuesPanel} from "@/components/editor/VenuesPanel";
 import {starters,Specimen,catalogue} from "@/components/PressLibrary";
 import {colors,design,styles} from "@/lib/press";
 import {DESIGNER_PALETTES} from "@/lib/palettes";
-import {exportInvitationImage} from "@/lib/export-card";
+import {exportInvitationImage,printSuite} from "@/lib/export-card";
 import {useAuth} from "@/providers/AuthProvider";
 
 function fresh(id:string){
-  const c=emptyContent(id.split("-")[0]!,id);
+  const c=emptyContent(occasion(id),id);
   c.venues=[{id:"v1",name:{en:"",ta:""},address:"",mapLink:""}];
   c.ceremonies=[{id:"c1",name:{en:"",ta:""},date:"",startTime:"",endTime:"",endsNextDay:false,venueId:"v1"}];
   return c;
@@ -31,20 +32,31 @@ function fresh(id:string){
 function Studio(){
   const router=useRouter();
   const {status}=useAuth();
-  const initial=useSearchParams().get("template")||"wedding-05";
+  const params=useSearchParams();
+  const initial=params.get("template")||"wedding-05";
+  const personal=params.get("personal")==="1";
+  const [viewLang,switchLang]=useState<"en"|"ta">("en");
   const [today,date]=useState("");
   useEffect(()=>{const now=new Date();date(new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10))},[]);
   const [list,setList]=useState(starters);
   const [card,setCard]=useState(()=>fresh(initial));
+  const lang=card.languages.length===1?card.languages[0]!:viewLang;
+  useEffect(()=>{
+    if(!personal)return;
+    try{
+      const text=sessionStorage.getItem("inv-preview:"+initial);
+      if(text)setCard(prev=>editCard(prev,{names:{en:text,ta:""}}));
+    }catch{}
+  },[initial,personal]);
   const [image,setImage]=useState<LocalPhoto>();
   useEffect(()=>{const url=image?.url;return ()=>{if(url)URL.revokeObjectURL(url)}},[image?.url]);
   const [file,setFile]=useState<{url:string;name:string;blob:Blob}|null>(null);
   const [page,select]=useState(0);
   const exportId=useRef(0);
-  useEffect(()=>{exportId.current++},[card,image,page]);
+  useEffect(()=>{exportId.current++},[card,image,page,lang]);
   useEffect(()=>()=>{if(file)URL.revokeObjectURL(file.url)},[file]);
   const [notice,tell]=useState("");
-  const [panel,open]=useState(initial.startsWith("birthday-")?"Wording":"Design");
+  const [panel,open]=useState(initial.startsWith("birthday-")||editionIds.includes(initial)||personal?"Wording":"Design");
   const [past,remember]=useState<InvitationContent[]>([]);
   const [future,redo]=useState<InvitationContent[]>([]);
   const [saved,available]=useState(false);
@@ -93,7 +105,7 @@ function Studio(){
       const blob=file.blob;
       const files=[new File([blob],file.name,{type:blob.type})];
       if(!navigator.canShare?.({files})){tell("Use your downloaded image to share in this browser");return}
-      await navigator.share({files,title:card.names.en,text:shareText(card)});
+      await navigator.share({files,title:card.names.en,text:shareText(card,lang)});
     }catch(err){if((err as Error).name!=="AbortError")tell("Share the downloaded image from your device")}
   }
   useEffect(()=>{
@@ -126,7 +138,7 @@ function Studio(){
   }
   async function copy(){
     if(!(card.names.en.trim()||card.names.ta?.trim())){tell("Add a headline before copying");return}
-    try{await navigator.clipboard.writeText(shareText(card));tell("Invitation copied")}
+    try{await navigator.clipboard.writeText(shareText(card,lang));tell("Invitation copied")}
     catch{tell("Clipboard unavailable - download your card instead")}
   }
   const index=card.ceremonies[page]?page:0;
@@ -142,14 +154,24 @@ function Studio(){
     <div className="press-desk">
       <div className="press-stage">
         <p>{preview?"Guest preview":"Tap any line to edit it"}</p>
-        <GreetingCard localPhoto={image?.url} crop={image?.crop} content={card} template={null} editable={!preview} onEditContent={update} onPage={i=>{select(i);setFile(null)}} page={index}/>
+        <div className="inv-languages">
+          <label>Card language<select value={card.languages.join(",")} onChange={e=>{
+            const value=e.target.value;
+            update({languages:value==="en,ta"?["en","ta"]:value==="ta"?["ta"]:["en"]});
+            switchLang(value==="ta"?"ta":"en");
+          }}><option value="en">English</option><option value="ta">தமிழ்</option><option value="en,ta">English + தமிழ்</option></select></label>
+          {card.languages.length===2&&<label>Preview & export<select value={lang} onChange={e=>{switchLang(e.target.value==="ta"?"ta":"en");setFile(null)}}><option value="en">English</option><option value="ta">தமிழ்</option></select></label>}
+        </div>
+        <GreetingCard language={lang} localPhoto={image?.url} crop={image?.crop} content={card} template={null} editable={!preview} onEditContent={update} onPage={i=>{select(i);setFile(null)}} page={index}/>
         
-        <div className="press-filters maker-exports"><StoryButton content={card} local={image?.url} crop={image?.crop}/>{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>{tell("");const id=++exportId.current;void exportInvitationImage(card,ink,f,"en",index,image?.url,image?.crop,tell).then(result=>{if(result){if(exportId.current===id)setFile(result);else URL.revokeObjectURL(result.url)}})}}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}</div>
+        <div className="press-filters maker-exports"><StoryButton lang={lang} content={card} local={image?.url} crop={image?.crop}/>{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>{tell("");const id=++exportId.current;void exportInvitationImage(card,ink,f,lang,index,image?.url,image?.crop,tell).then(result=>{if(result){if(exportId.current===id)setFile(result);else URL.revokeObjectURL(result.url)}})}}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}
+        {card.ceremonies.length*card.languages.length>1&&<button onClick={()=>{tell("");void printSuite(card,image?.url,image?.crop).catch(e=>tell(e instanceof Error?e.message:"Check your photo and try again"))}}>Print all ({card.ceremonies.length*card.languages.length} pages)</button>}</div>
         {file&&<p role="status">Card ready - <a className="underline" download={file.name} href={file.url}>Save {file.name}</a>{sharing&&<button className="ml-3 underline" onClick={shareFile}>Share image</button>}</p>}
         <p>Free downloads without a watermark{card.ceremonies.length>1?" - exports the selected ceremony":""}</p>
       </div>
       <section id="studio-controls"><div className="maker-tabs">{["Wording","Design","Photo","Schedule","Venue"].map(x=><button key={x} aria-pressed={panel===x} onClick={()=>showPanel(x)}>{x}</button>)}</div>
       {panel==="Wording"?<DetailsPanel content={card} update={update}/>:panel==="Design"?<>
+        {editionIds.includes(templateId)&&<><h3>Headline style</h3><div className="inv-type">{["default","classic"].map(font=><button key={font} aria-pressed={card.appearance.typographyId===font} onClick={()=>update({appearance:{...card.appearance,typographyId:font}})}>{font==="classic"?"Classic serif":"Calligraphy"}</button>)}</div></>}
         <h3>{folios.includes(templateId)?"Text colour":"Palette"} - {ink.name}</h3>
         <div className="press-swatches">{DESIGNER_PALETTES.map(({id})=>{
           const p=colors(templateId,id);
@@ -164,9 +186,9 @@ function Studio(){
         {checks.length?<><p>Check these details, or skip any you don’t need.</p>
         {checks.map((c,i)=><button key={i} onClick={()=>{select(c.index);setFile(null);showPanel(c.panel)}}>{c.message}<span>{c.panel} →</span></button>)}</>:<p>Headline, schedule and location are filled in.</p>}
         <h3>WhatsApp message</h3>
-        <p className="maker-message">{shareText(card)||"Your invitation text will appear here"}</p>
+        <p className="maker-message">{shareText(card,lang)||"Your invitation text will appear here"}</p>
         <button className="press-cta" onClick={copy}>Copy for WhatsApp</button>
-        <TripPlan content={card} lang="en" scope="preview"/>
+        <TripPlan content={card} lang={lang} scope="preview"/>
       </div>:panel==="Photo"?<PhotoChoice image={image} set={v=>{setImage(v);setFile(null);tell("")}}/>:panel==="Schedule"?<SchedulePanel content={card} update={update}/>:<VenuesPanel content={card} update={update}/>}
       </section>
     </div>

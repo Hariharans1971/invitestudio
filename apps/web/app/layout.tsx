@@ -1,24 +1,15 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Noto_Sans_Tamil } from "next/font/google";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/playfair-display";
+import "@fontsource-variable/playfair-display/wght-italic.css";
+import "@fontsource-variable/noto-sans-tamil";
+import "@fontsource/great-vibes/latin.css";
 import "./globals.css";
+import "./celebrate.css";
 import { ProductSurface } from "@/components/ProductSurface";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
-
-
-
-const notoTamil = Noto_Sans_Tamil({
-  subsets: ["tamil"],
-  variable: "--font-noto-tamil",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://invitestudio-in.vercel.app"),
   title: {
     default: "InviteStudio — Design, download & publish interactive invitations",
     template: "%s - InviteStudio",
@@ -31,7 +22,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${notoTamil.variable}`}
     >
       <body className="is-body antialiased"><ProductSurface>{children}</ProductSurface></body>
     </html>

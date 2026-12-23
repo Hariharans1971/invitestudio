@@ -1,22 +1,38 @@
 import { expect, test } from "@playwright/test";
 
-test("scroll opens the original doors without an intro button",async({page})=>{
-  await page.emulateMedia({reducedMotion:"no-preference"});
+test("browse featured designs with a keyboard and filter by occasion",async({page})=>{
   await page.goto("/");
-  const doors=page.locator('[aria-label="Architectural scroll entrance doors"]');
-  await expect(doors).toBeVisible();
-  await expect(doors.getByRole("button")).toHaveCount(0);
-  await page.mouse.wheel(0,620);
-  await expect(doors).toBeHidden();
-  await expect(page.locator("#templates a[href^='/studio?template=']")).toHaveCount(6);
+  await expect(page.getByRole("heading",{level:1})).toBeVisible();
+  await page.getByRole("button",{name:"Next invitation"}).press("Enter");
+  await expect(page.getByRole("link",{name:"Personalise Blush botanicals"})).toBeVisible();
+  await page.getByRole("button",{name:"Previous invitation"}).click();
+  await page.getByRole("link",{name:"Explore templates"}).click();
+  await page.getByRole("button",{name:"Baby shower",exact:true}).click();
+  await expect(page.locator("#templates article")).toHaveCount(1);
+  await expect(page.locator("#templates article a")).toHaveAttribute("href","/studio?template=baby-shower-01");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });
 
-test("reduced motion bypasses the entrance",async({page})=>{
+test("saved template, personal wording, bilingual review and print",async({page})=>{
   await page.emulateMedia({reducedMotion:"reduce"});
-  await page.goto("/");
-  await expect(page.getByRole("link",{name:"Make a free card"})).toBeVisible();
-  await expect(page.locator('[aria-label="Architectural scroll entrance doors"]')).toHaveCount(0);
+  await page.goto("/showcase?occasion=wedding");
+  await page.getByRole("button",{name:"Save Palace vows"}).click();
+  await page.reload();
+  await page.getByRole("button",{name:"Saved (1)"}).click();
+  await expect(page.locator("#templates article")).toHaveCount(1);
+  await page.getByRole("button",{name:"Try your wording"}).click();
+  await page.getByPlaceholder("Your names or event title").fill("Rani & Ravi");
+  await page.locator("#templates article canvas[aria-label*='Rani']").click();
+  await expect(page.getByLabel("Card headline — English",{exact:true})).toHaveValue("Rani & Ravi");
+  await page.getByLabel("Card language").selectOption("en,ta");
+  await page.getByLabel("Card headline — தமிழ்",{exact:true}).fill("ராணி & ரவி");
+  await page.getByLabel("Preview & export").selectOption("ta");
+  await expect(page.locator(".press-stage canvas")).toHaveAttribute("aria-label",/ராணி/);
+  await page.evaluate(()=>{window.print=()=>document.body.dataset.pages=String(document.querySelectorAll("#press-print canvas").length)});
+  await page.getByRole("button",{name:"Print all (2 pages)"}).click();
+  await expect(page.locator("body")).toHaveAttribute("data-pages","2");
+  await page.getByRole("button",{name:"Review & share"}).click();
+  await expect(page.locator(".maker-message")).toContainText("ராணி & ரவி");
 });
 
 test("edit directly without clearing a sample and download a free PNG",async({page})=>{

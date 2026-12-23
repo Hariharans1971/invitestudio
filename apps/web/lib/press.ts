@@ -1,3 +1,4 @@
+import {editions,editionIds,signature} from "./heritage";
 import {folios,folioRows,paintPaper,folioInk} from "./folio";
 import {same,birthdays,eventLabel} from "./wording";
 import {photos,photoTitles,photoFace,center,type Crop} from "./photography";
@@ -14,8 +15,8 @@ export const inks = [
   ["Pool","a8f0de","142c31","018070","fffcde","fc714b"],
   ["Papaya","ffad75","401134","bb1241","ffed91","ffdee7"]
 ] as const;
-export const styles = ["Sunset","Ribbon","Night lights","Candles and cake","Postmark","Vinyl club","Beach club","Townhouse","Cherry satin","Orbit","Mountain pass","Bauhaus",...photoTitles,"Balloon parade","Cinema ticket","Lake palace","Jasmine at dusk","Garden veranda"];
-export const ids = ["wedding-01","engagement-01","wedding-02","birthday-01","wedding-03","birthday-02","engagement-02","housewarming-01","birthday-03","wedding-04","housewarming-02","engagement-03",...photos,"birthday-06","birthday-07","wedding-07","engagement-05","housewarming-04"];
+export const styles = ["Sunset","Ribbon","Night lights","Candles and cake","Postmark","Vinyl club","Beach club","Townhouse","Cherry satin","Orbit","Mountain pass","Bauhaus",...photoTitles,"Balloon parade","Cinema ticket","Lake palace","Jasmine at dusk","Garden veranda",...editions.map(e=>e[1])];
+export const ids = ["wedding-01","engagement-01","wedding-02","birthday-01","wedding-03","birthday-02","engagement-02","housewarming-01","birthday-03","wedding-04","housewarming-02","engagement-03",...photos,"birthday-06","birthday-07","wedding-07","engagement-05","housewarming-04",...editionIds];
 export function design(id:string){
   const i=ids.indexOf(id);
   return i>=0?i:[...id].reduce((a,c)=>a*31%997+c.charCodeAt(0),0)%12;
@@ -25,7 +26,7 @@ export function palette(index:number,id="default"){
   return {id,name,bg:"#"+bg,fg:"#"+fg,accent:"#"+accent};
 }
 export function baseInk(id:string){
-  return [0,1,2,3,4,5,6,7,1,3,6,0,0,3,7,6,5,2,6,5,0,2,6][design(id)]!;
+  return [0,1,2,3,4,5,6,7,1,3,6,0,0,3,7,6,5,2,6,5,0,2,6][design(id)]??0;
 }
 export function colors(id:string,key:string){
   const ix=["default","blush","coral","sage","teal","crimson","peach","obsidian"].indexOf(key);
@@ -143,10 +144,11 @@ export function draw(canvas:HTMLCanvasElement,id:string,p:Paint,lines:string[],s
     const line=i===0?value.toUpperCase():value;
     if(!line)return;
     if(tile>=0&&i===0)ctx.letterSpacing="1px";
-    const width=tile>=0?(i===0?224:i===4?236:288):332;
+    const width=tile>=4?(i===0?186:i>=3?202:257):tile>=0?(i===0?224:i===4?236:288):332;
     let px=max!,parts=[line];
     for(;px>=14;px--){
-      ctx.font=(tile>=0||typography==="classic")&&i===1?"600 "+px+"px Georgia, 'Times New Roman', serif":(i===1?800:i===2?500:700)+" "+px+"px "+font;
+      ctx.font=tile>=4?(i===1&&typography!=="classic"?px+"px "+signature:(i===1?"bold ":"")+px+"px Georgia, 'Noto Sans Tamil Variable', serif"):(tile>=0||typography==="classic")&&i===1?"600 "+px+"px Georgia, 'Times New Roman', serif":(i===1?800:i===2?500:700)+" "+px+"px "+font;
+      if(tile>=4&&i===1&&/[அ-௺]/.test(line)&&px>32)continue;
       if(ctx.measureText(line).width<=width){parts=[line];break}
       parts=[];
       for(const word of line.split(/\s+/)){

@@ -1,3 +1,4 @@
+import {editionIds,loadEdition} from "./heritage";
 import {folios,loadFolio} from "./folio";
 // All art is first-party. Only anonymous, built-in imagery is shared between canvases.
 export const stockPath="/stationery.webp";
@@ -7,7 +8,7 @@ export type Crop={x:number;y:number;zoom:number};
 export const center:Crop={x:50,y:50,zoom:1};
 let sheet:Promise<HTMLImageElement>|undefined;
 export async function artwork(id:string,src?:string){
-  if(folios.includes(id)){const paper=await loadFolio();if(!src)return paper}
+  if(folios.includes(id)){const i=editionIds.indexOf(id);const paper=i<0?await loadFolio():await loadEdition(i);if(!src)return paper}
   if(!src&&!photos.includes(id))return undefined;
   async function decode(){
     const img=new Image();

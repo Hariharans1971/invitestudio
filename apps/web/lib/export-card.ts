@@ -39,3 +39,24 @@ export async function exportInvitationImage(c:InvitationContent,_palette:Paint,f
 export function printInvitationPdf(c:InvitationContent,lang:"en"|"ta"="en",index=0,local?:string){
   return exportInvitationImage(c,colors(c.appearance.templateId,c.appearance.paletteId),"print",lang,index,local);
 }
+
+// Print one page per event and language. Validate all pages before opening print.
+export async function printSuite(card:InvitationContent,local?:string,crop?:Crop){
+  const {templateId,paletteId,typographyId}=card.appearance;
+  const wrap=document.createElement("section");
+  wrap.id="press-print";
+  const photo=await artwork(templateId,local);
+  await document.fonts.ready;
+  for(const lang of card.languages){
+    for(let i=0;i<Math.max(1,card.ceremonies.length);i++){
+      const lines=linesOf(card,lang,i);
+      if(!lines[1]?.trim())throw Error("Add a headline before printing.");
+      const page=document.createElement("canvas");
+      const errors=draw(page,templateId,colors(templateId,paletteId),lines,1440,photo,crop,typographyId);
+      if(errors.length)throw Error("Event "+(i+1)+" ("+lang+") — shorten "+errors.join(", "));
+      wrap.append(page);
+    }
+  }
+  document.body.append(wrap);
+  try{window.print()}finally{wrap.remove()}
+}
