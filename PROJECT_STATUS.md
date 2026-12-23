@@ -1,6 +1,6 @@
 # PROJECT_STATUS — InviteStudio
 
-Last updated: 2026-12-17 (Auth fixes, Route-group separation, Razorpay verification, Design Systems, Catalog expansion, AI Cultural Assist, RSVP Logistics, Event Checklist)
+Last updated 2026-12-23. See the Celebration gallery release at the end for current scope and verification.
 
 ## 2026-12-21 - One published invitation for card and video
 
@@ -377,3 +377,20 @@ Studio follow-up - added same-tab 24-hour draft restore, wording and layout hist
 - FR-TPL-001 / HC-01 / HC-02 - unified the public headline and derived default sharing title. Optional custom titles do not replace card text. Existing invitation records are not migrated.
 - Birthday designs 06 and 07 use dedicated illustrations. Seven birthday themes have individual wording. Message choices always ask before replacing a populated message.
 - Node checks passed for repeated names, separate link titles, Tamil fallback, sharing text and 160 simulated layout/palette combinations. These checks use approximate text metrics. Full workspace gates and authenticated publishing pending. Run pnpm turbo run typecheck test build and the landing Playwright spec in a full checkout.
+
+## Celebration gallery release • 2026-12-23
+
+The public reference was the Git deployment of `feat/share-card-and-video` at `447c85a`. The default checkout was older. Application commit `6bb29ad` on `feat/celebration-gallery` is deployed at https://invitestudio-celebrate.vercel.app/. The original invitestudio-in alias remains unchanged. The new alias alone is public by owner approval.
+
+- Replaced the entrance with an immediately visible gallery. Introduced eight original illustrated editions, static examples from the same card renderer, occasion filtering, saved designs and side-by-side wording previews.
+- Added bilingual studio controls, selected-language WhatsApp text and video handoff, multi-page printing, missing translation warnings and overnight overlap review. Browser storage is scoped to local favourites and tab-specific draft/wording transfers.
+- Added response filtering by service and ceremony, visibility into possible duplicate replies, refreshed data and counts-only vendor downloads. The full export remains owner-only. Duplicate flags are advisory.
+- Research, sources and launch criteria are in [the release review](docs/research/celebration-release.md). The commercial checkout remains in test mode. Agency roles, production payment and privacy controls, high-volume delivery and measured service targets remain open.
+
+### Verification
+
+- Both Vercel projects built from the release commit. The customer app completed Next.js compilation, type validation and generation of 37 pages. All 18 anonymous smoke checks passed including the public API health check, 401 for the private catalogue and redirect for the host dashboard.
+- Local FastAPI tests passed (64). The mock-provider journey passed 23 checks covering signup, payment and publication, guest replies, host totals, editing, invoicing and access denials. Invitation-core passed 29 tests. The two planning tests passed, covering private filtered counts and overnight overlaps.
+- At 390px, a fresh anonymous browser opened the new alias, changed the featured design, edited a bilingual card, saved a draft, downloaded a 1600 × 2000 Tamil PNG and verified the Tamil share message. The desktop gallery, keyboard navigation, favourites, personalisation transfer and print staging were exercised on the deployed app.
+- Reproduce the package checks with pnpm 10.19.0 and `pnpm turbo run typecheck test build`. Use `uv run pytest` from apps/api and `uv run python tests/e2e_journey.py http://127.0.0.1:8100` with a local mock API listening on 8100. Browser verification used system Chromium and a separate Playwright configuration pointed at the release URL. No real payment or production RSVP was submitted.
+- All nine desktop Playwright scenarios passed against the deployed site. The two guest-link player cases use a stubbed invitation payload. A separate local API journey exercises actual mock-provider publication and RSVP persistence. Print tests confirm page staging, without testing a physical printer.
