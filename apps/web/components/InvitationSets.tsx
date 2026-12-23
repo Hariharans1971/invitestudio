@@ -1,5 +1,5 @@
 "use client";
-import {useState} from "react";
+import {useState,useEffect} from "react";
 import {ArrowRight} from "lucide-react";
 import {useRouter} from "next/navigation";
 import {plans,buildSet} from "@/lib/sets";
@@ -9,6 +9,8 @@ import {PressCanvas} from "./card/PressCanvas";
 import "./sets.css";
 
 export function InvitationSets(){
+  const [ready,setReady]=useState(false);
+  useEffect(()=>setReady(true),[]);
   const router=useRouter();
   const [index,choose]=useState(0);
   const [skip,setSkip]=useState<string[]>([]);
@@ -47,17 +49,17 @@ export function InvitationSets(){
       }}>
         <h2>One design.<br/><em>Every ceremony.</em></h2>
         <p>Pick the moments you want to include. We’ll make a matching card for each, with suggested times you can edit.</p>
-        <div className="set-fields">
+        <fieldset disabled={!ready} className="set-fields">
           <label>Celebration<select value={index} onChange={e=>{choose(+e.target.value);setSkip([]);bring(0)}}>{plans.map((p,i)=><option key={p.label} value={i}>{p.label}</option>)}</select></label>
           <label>First day<input type="date" max="9998-12-31" value={date} onChange={e=>setDate(e.target.value)}/></label>
           <label>Headline in English<input placeholder={plan.example} value={en} maxLength={70} onChange={e=>english(e.target.value)}/></label>
           <label>தமிழில் தலைப்பு<input lang="ta" placeholder="உங்கள் பெயர்கள்" value={ta} maxLength={70} onChange={e=>tamil(e.target.value)}/></label>
-        </div>
+        </fieldset>
         <div className="set-include">{plan.events.map(([name,local,day,time])=>{
           const include=!skip.includes(name);
-          return <label key={name}><input type="checkbox" disabled={include&&events.length===1} checked={include} onChange={()=>{bring(0);setSkip(include?[...skip,name]:skip.filter(m=>m!==name))}}/>{language==="ta"?local:name}<span>Day {day+1} · {time}</span></label>
+          return <label key={name}><input type="checkbox" disabled={!ready||include&&events.length===1} checked={include} onChange={()=>{bring(0);setSkip(include?[...skip,name]:skip.filter(m=>m!==name))}}/>{language==="ta"?local:name}<span>Day {day+1} · {time}</span></label>
         })}</div>
-        <button className="inv-primary">Customise {events.length} {events.length===1?"card":"cards"} <ArrowRight size={17}/></button>
+        <button disabled={!ready} className="inv-primary">Customise {events.length} {events.length===1?"card":"cards"} <ArrowRight size={17}/></button>
         {error&&<p role="alert">{error}</p>}
       </form>
     </div>

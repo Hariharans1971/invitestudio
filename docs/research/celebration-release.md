@@ -42,11 +42,68 @@ The following pages are primary sources for advertised functionality. Features c
 | [RSVPify](https://rsvpify.com/features/) | Custom and embedded forms, ticketing, seating, check-in, reminders, integrations and reporting for professional teams. | Start with filtered operational summaries. Role controls, event-scoped audit, check-in reconciliation and integration testing are enterprise gates. |
 | [Wedibox](https://www.wedibox.com/) | QR-led photo and video collection, guestbook, live slideshow, seat lookup, guest list, meal choices and CSV. | Keep anonymous vendor counts separate from identifiable response exports. Guest-upload galleries need moderation and storage rules. |
 
+## The second review • From card to celebration
+
+This review expands the original 12 products with 26 wedding, creative and event platforms. The 38 entries include adjacent services that solve one part of the job. The comparison uses public product pages, including feature descriptions and navigation. It does not cover every competitor, country, paid plan or authenticated workflow. Treat the product decisions as hypotheses until families have tried them.
+
+### How couples plan several events
+
+| Public source | What the product offers | Design decision or remaining gap |
+| --- | --- | --- |
+| [Zola](https://www.zola.com/wedding-planning/website) | Artist templates, registry, guest list, custom URLs and RSVP. | Keep a single destination for the invitation and responses. Custom domains and registry sync would require separate integrations. |
+| [The Knot](https://www.theknot.com/gs/wedding-websites) | Photos, registries, responses and a connected guest list. | A shared invitation can collect replies. Hosts would need a named roster before tracking outstanding households. |
+| [Minted](https://www.minted.com/wedding-websites) | Artist collections and a coordinated visual experience across website pages, registry and RSVP. | Use one editable design for the ceremony set, both scripts and the video. Verify physical colour and trim separately. |
+| [WedSites](https://www.wedsites.com/) | Multilingual designs, event-specific attendance, guest communication and planning. | Generate bilingual event labels and let the family write the names themselves. Preserve per-ceremony headcounts. |
+| [Appy Couple](https://www.appycouple.com/) | A digital suite spanning invitations, website, app, scheduling, travel, notifications and photo sharing. | Save a personal schedule directly to the phone. No app installation is needed for the image. |
+| [WeddingHappy](https://www.weddinghappy.com/) | A guided planning timeline. | Use a first date to generate an editable schedule. Suggested timings need host review, particularly for religious ceremonies. |
+| [Hitched](https://www.hitched.co.uk/wedding-website/) | Website replies alongside planning tools and guest photo collection. | Keep replies accessible from the card. Evaluate consent and removal controls before adding uploads. |
+| [WeddingWire](https://www.weddingwire.com/wedding-websites.html) | Website RSVPs, meal selections and accommodation discovery. | Keep meal, pickup and accommodation requests separate. A request is not a confirmed reservation. |
+| [Bliss & Bone](https://www.blissandbone.com/) | Online and printed stationery, wedding websites, logos and monograms. | Preserve one illustration across the suite. Previews should expose the family’s own text and style. |
+| [Wix](https://www.wix.com/wedding/websites) | Personal photos, wedding itineraries, website designs and custom domains. | Lead with ready-to-edit ceremony sequences. Fully custom sites are outside the current editor. |
+
+### India, mobile delivery and motion
+
+| Public source | Observed capability | Implication |
+| --- | --- | --- |
+| [Shaadi Vibes](https://www.shaadivibes.in/) | Wedding itineraries, QR invitation websites, language and community categories, guest photo uploads. | Make each function independently printable. Give guests a personal itinerary with a venue QR when a map link is available. |
+| [InviteMart](https://www.invitemart.com/) | Vertical WhatsApp Status video, wedding PDF and multi-page formats. | Use a portrait video canvas and separate image and print actions. Leave enough time to read Tamil names on a small screen. |
+| [VideoGiri](https://www.videogiri.com/) | Personalised WhatsApp delivery, itinerary invitations and Lagna Patrika options. | Add local temple artwork and an editable Tamil wedding sequence. Review ceremonial terms with native speakers before expanding regionally. |
+| [Hobnob](https://www.hobnob.io/) | Photo and video invitations, event websites, text and email delivery, RSVP and updates. | Distinguish sharing a link from delivering and tracking a message. The host still chooses recipients in their own app. |
+| [Adobe Express](https://www.adobe.com/express/create/invitation) | Editable invitation templates, image assets and printing options in selected countries. | Keep the original templates editable and allow image download before signup. |
+| [FlexClip](https://www.flexclip.com/create/wedding-invitation-video.html) | Wedding video templates and video creation. | Include a preview and several scene treatments. Flag browser recording limits before export. |
+| [Animaker](https://www.animaker.com/invitation-video-maker) | Animated and live-action invitation templates personalised with photos and event details. | Make photo pages conditional on actual uploads. Provide control over motion and reading speed. |
+
+### Event operations and memories
+
+| Public source | Observed capability | Decision or prerequisite |
+| --- | --- | --- |
+| [EventCreate](https://www.eventcreate.com/) | Registration forms, event sites, badges, invitations, session tracking and seating. | First reconcile guest identities and permissions before selling check-in or badge workflows. |
+| [Eventbrite](https://www.eventbrite.com/organizer/overview/) | Event discovery, organiser marketing and scheduled payouts. | A private family event should not automatically enter a public discovery feed. Ticket settlement would need separate operations. |
+| [Eventleaf](https://www.eventleaf.com/) | Registration, guest check-in, printed badges, attendee portal and feedback. | An enterprise check-in pilot needs device enrolment, operator roles and correction history. |
+| [Sched](https://www.sched.com/) | Schedule management, event websites, attendee registration and mobile access. | Let a guest pick only the sessions they need. Flag overlapping events or under 30 minutes between different venues. |
+| [Luma](https://luma.com/) | Event creation for groups ranging from small clubs to launch events. | Keep the first choice simple. A host can start from one card or a complete set. |
+| [WedShoots](https://www.wedshoots.com/) | Private, shared guest wedding albums. | Define download, removal and retention rules before inviting uploads. |
+| [Premagic](https://www.premagic.com/) | Registration, check-in, participant content and matched photo galleries. | Track registration and photo consent independently if offering these capabilities later. |
+| [Samaro](https://www.samaro.ai/) | Photo galleries and personalised photo delivery through WhatsApp using face recognition. | Biometric matching introduces consent and data handling risks. Keep it out of the current invitation flow. |
+| [GUESTPIX](https://www.guestpix.com/) | QR-led private photo sharing and digital guestbooks. | Use clearly named QR actions. The invitation QR opens a guest page. A pass QR opens the host’s map link. |
+
+## Design and validation decisions
+
+[Awwwards scrolling examples](https://www.awwwards.com/websites/scrolling/), [Codrops](https://tympanus.net/codrops/) and the [ScrollTrigger documentation](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) informed the motion review. Use scroll progress to rotate rigid panels around fixed hinges and bring the cards into view. The implementation uses browser scrolling, CSS perspective and a frame callback. The video renderer separately projects panels on a portrait canvas. Reduced motion bypasses the landing doors. Hosts can choose a direct card link for relatives.
+
+| Failure worth testing | New behaviour | Proposed field test |
+| --- | --- | --- |
+| Family members cannot find the card behind an animation. | Scroll or press the entrance button. The template and create links remain in the main navigation. | Compare first-card discovery and time to RSVP on a low-cost Android, an iPhone and a keyboard-only desktop. Keep card-first as the default share format until tested. |
+| Changing the wedding weekend creates conflicting dates in English and Tamil. | Set the first day once, choose events, then edit times and venues in the studio. The dates are generated once. | Change the first day across a year boundary. Ask someone else to check every printed page without prompting. Measure transcription errors. |
+| A guest has no signal at the venue. | Download the selected schedule as a phone image or text. The calendar file can include an alert. | Switch to airplane mode and find the address and time. A web map still needs connectivity. Re-download after a schedule change. Calendar clients may suppress alarms. |
+| Guests have too little travel time. | Show a warning for an overlap or a short interval between different listed locations. | Compare the warning to an actual transfer. The 30-minute threshold is a heuristic. There is no live route estimate. |
+| The host needs video for relatives who will never open a website. | Choose a palace opening, gold gatefold or floating cards, set the pace and export in a supported browser. | Play the saved file on the recipient’s phone. Check names, legibility after messaging compression and unsupported video formats. The downloaded file cannot collect RSVPs. |
+
 ## Visual references and implementation
 
 [MotionSites](https://motionsites.ai/) groups examples by interaction, hero and cinematic treatment. [GetLayers](https://www.getlayers.ai/) highlights layouts adapted to different screens. The design uses a warm paper surface, a selectable fan of original stationery and a short route from the first screen to the gallery. Touch, keyboard and reduced-motion access matter more than automatic progression. [Dribbble](https://dribbble.com/tags/wedding-invitation) returned no usable page content during this review. No gated template, competitor illustration or copied component is included.
 
-Eight new illustrated layouts join the existing catalogue. Palace vows, Peacock garden, Blush botanicals and Marigold doorway cover weddings, engagement and housewarming. Birthday bear, Little dreamer, Midnight gold and Lemon coast cover birthday, baby shower, reception and anniversary. Pre-rendered examples use the same canvas as the editor. Text remains editable. Preset backgrounds are raster artwork, so a print proof is appropriate before ordering professional enlargements.
+Twelve illustrated layouts join the existing catalogue. Temple bells, Rose cradle, Festival of lights and Golden tassel join the latest release with wedding, naming ceremony, Diwali and graduation art. Palace vows, Peacock garden, Blush botanicals and Marigold doorway cover weddings, engagement and housewarming. Birthday bear, Little dreamer, Midnight gold and Lemon coast cover birthday, baby shower, reception and anniversary. Pre-rendered examples use the same canvas as the editor. Text remains editable. Preset backgrounds are raster artwork, so a print proof is appropriate before ordering professional enlargements.
 
 ## Commercial and enterprise release gates
 

@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef,type ReactNode} from "react";
+import {useEffect,useRef,useState,type ReactNode} from "react";
 import {ArrowDown} from "lucide-react";
 import "./palace.css";
 
@@ -12,6 +12,7 @@ function Ornament(){
 const unit=(v:number)=>Math.min(1,Math.max(v,0));
 const smooth=(v:number)=>unit(v)**2*(3-2*unit(v));
 export function ScrollEntranceDoors({children,guest,ta=false,inside=false}:{children:ReactNode;guest?:string;ta?:boolean;inside?:boolean}){
+  const [ready,setReady]=useState(false);
   const track=useRef<HTMLDivElement>(null);
   const stage=useRef<HTMLDivElement>(null);
   const runway=useRef<HTMLDivElement>(null);
@@ -40,7 +41,7 @@ export function ScrollEntranceDoors({children,guest,ta=false,inside=false}:{chil
     const schedule=()=>{if(!request)request=requestAnimationFrame(draw)};
     const observer=new ResizeObserver(schedule);
     observer.observe(path);
-    draw();
+    draw();setReady(true);
     scroller.addEventListener("scroll",schedule,{passive:true});
     window.addEventListener("resize",schedule);
     return ()=>{observer.disconnect();cancelAnimationFrame(request);scroller.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule)};
@@ -60,7 +61,7 @@ export function ScrollEntranceDoors({children,guest,ta=false,inside=false}:{chil
           <Ornament/>
           <h1 lang={ta?"ta":"en"}>{isGuest?(guest||(ta?"வருக":"You’re invited")):<>You’re <em>invited</em></>}</h1>
           <p>{isGuest?(ta?"அன்புடன் அழைக்கிறோம்":"We’d love for you to join us."):"Design a digital invitation that opens like this."}</p>
-          <button className="inv-primary" onClick={enter}>{ta?"திறக்கவும்":isGuest?"Open invitation":"Scroll to open"}<ArrowDown size={19}/></button>
+          <button className="inv-primary" disabled={!ready} onClick={enter}>{ta?"திறக்கவும்":isGuest?"Open invitation":"Scroll to open"}<ArrowDown size={19}/></button>
         </div>
         <div className="gate-wing gate-left"/><div className="gate-wing gate-right"/>
       </section>
