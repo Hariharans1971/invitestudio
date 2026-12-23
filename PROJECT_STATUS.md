@@ -1,6 +1,6 @@
 # PROJECT_STATUS — InviteStudio
 
-Last updated 2026-12-23. See the Celebration gallery release at the end for current scope and verification.
+Last updated 2026-12-23. See the Palace entrance release at the end for current scope and verification.
 
 ## 2026-12-21 - One published invitation for card and video
 
@@ -394,3 +394,20 @@ The public reference was the Git deployment of `feat/share-card-and-video` at `4
 - At 390px, a fresh anonymous browser opened the new alias, changed the featured design, edited a bilingual card, saved a draft, downloaded a 1600 × 2000 Tamil PNG and verified the Tamil share message. The desktop gallery, keyboard navigation, favourites, personalisation transfer and print staging were exercised on the deployed app.
 - Reproduce the package checks with pnpm 10.19.0 and `pnpm turbo run typecheck test build`. Use `uv run pytest` from apps/api and `uv run python tests/e2e_journey.py http://127.0.0.1:8100` with a local mock API listening on 8100. Browser verification used system Chromium and a separate Playwright configuration pointed at the release URL. No real payment or production RSVP was submitted.
 - All nine desktop Playwright scenarios passed against the deployed site. The two guest-link player cases use a stubbed invitation payload. A separate local API journey exercises actual mock-provider publication and RSVP persistence. Print tests confirm page staging, without testing a physical printer.
+
+## 2026-12-23 - Palace entrance release
+
+The customer web build at commit `c0371b6` on `feat/palace-entrance` serves https://invitestudio-celebrate.vercel.app/. Only this approved alias moved. The original invitestudio-in deployment and project-wide access settings remain unchanged. Checkout uses the existing ₹99 test mode.
+
+- A hinged, reversible palace entrance opens on scroll, tap or keyboard. The featured cards unfold and rotate on selection. A reduced-motion preference skips the doors. The studio previews this effect and the published invitation sharing controls can select it for a guest URL or QR.
+- Four additional editable illustrations bring the illustrated edition collection to twelve. Seven sets generate editable English and Tamil ceremony labels, date offsets and suggested times. The set transfer stays in a tab for up to 24 hours. Hosts still need to review dates and add locations.
+- The player offers palace doors, a gold gatefold and floating cards, with four playback and recording speeds. Uploaded photo pages are optional. The choices for exported video are session settings. They do not persist as host preferences on the server.
+- Guests can save selected events to a PNG, text file or calendar. The calendar can include an opt-in alarm. Short venue changes and overlaps are flagged. Map QR codes need a supplied web link. Offline copies are snapshots and calendar apps decide how to handle alerts.
+- The [product comparison](docs/research/celebration-release.md) covers 38 services, including adjacent platforms. Enterprise identity, delegated roles, audit history, production billing, privacy and recovery testing remain open launch requirements. The feature comparison uses public sources, without paid account trials or customer interviews.
+
+### Verification
+
+- Vercel compiled, type-checked and generated 37 pages. All 23 anonymous checks against the public alias passed, including API health, guest artwork, catalogue access and the dashboard redirect.
+- The local production build passed. The first workspace type check raced with Next regenerating the route files. The separate web type check passed after generation. The workspace reported 29 passing invitation-core tests from cache. All 64 API tests passed, with a Starlette test client deprecation warning. The four planning tests passed, including Tamil calendar alarms and sharing on the approved domain.
+- The local production browser run passed 25 of 26 cases on Chromium with desktop and emulated phone viewports. The desktop sample meal counter dropped early slider input before hydration. The release now delays enabling controls until they are ready. All three follow-up browser cases against the public deployment passed, including that counter, the bilingual set across New Year, and three distinct video frames with the adjusted export duration. Guest-link player cases use a stub invitation. These checks do not certify real devices, production payment processing or enterprise readiness.
+- A separate anonymous check on the deployed story gallery used a 390 × 844 Chromium phone viewport. Temple bells with Palace doors at 1.5× produced a 731,581-byte MP4 that decoded at 720 × 1280.
