@@ -5,6 +5,9 @@ import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { Reveal } from "@/components/Reveal";
 
 const PILLARS = [
+  {tag:"Matching sets",title:"Start with a timeline",body:"Choose a celebration, a first date and the events you need. Add names in Tamil, English or both. Review suggested times in the studio before you send."},
+  {tag:"Palace entrance",title:"Give your guests a door to open",body:"Preview the entrance in the studio and choose Palace doors on the published share link. Guests can scroll, tap to open or skip motion through device settings."},
+  {tag:"Phone pass",title:"Keep a schedule in your photos",body:"Guests can select events and save their times and venues as an image. Calendar downloads can include an alert, and the invitation flags short gaps between venues."},
   {
     tag: "Card editor",
     title: "Click directly on the card to edit",

@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import type {InvitationContent} from "@/lib/api";
 import type {Crop} from "@/lib/photography";
 import {shareLink} from "@/lib/invite-link";
-import {buildFilm} from "@/lib/film";
+import {buildFilm,type StoryStyle} from "@/lib/film";
 
 type Options={content:InvitationContent;local?:string;crop?:Crop;lang?:"en"|"ta";guest?:boolean;auto?:boolean;shareUrl?:string};
 export function StoryButton(props:Options){
@@ -16,13 +16,15 @@ export function Story({content,local,crop,lang,guest,auto,shareUrl,close}:Option
   const frame=useRef(0),position=useRef(0),rec=useRef<MediaRecorder|null>(null);
   const [film,ready]=useState<Awaited<ReturnType<typeof buildFilm>>>();
   const [playing,play]=useState(false),[busy,record]=useState(false),[progress,set]=useState(0);
+  const [style,changeStyle]=useState<StoryStyle>(["wedding","engagement","housewarming","reception","festival"].includes(content.category)?"palace":"foil");
+  const [speed,setSpeed]=useState(1);
   const [video,setVideo]=useState<File>();
   const [message,notify]=useState("");
   const started=useRef(false);
   const [url,save]=useState(""),[format,choose]=useState(""),[error,warn]=useState("");
   function halt(){cancelAnimationFrame(frame.current);play(false)}
   function seek(v:number,move=true){
-    position.current=v;set(v);film?.render(canvas.current!,v);
+    position.current=v;set(v);film?.render(canvas.current!,v,style);
     const el=scroll.current!;
     if(move)el.scrollTop=v*(el.scrollHeight-el.clientHeight);
   }
@@ -34,7 +36,8 @@ export function Story({content,local,crop,lang,guest,auto,shareUrl,close}:Option
     buildFilm(content,content.languages.length===1?content.languages[0]:lang,local,crop).then(f=>{
       if(done)return;
       ready(f);const v=matchMedia("(prefers-reduced-motion: reduce)").matches?1:0;
-      f.render(canvas.current!,v);position.current=v;set(v);
+      f.render(canvas.current!,v,style);
+      if(!f.palace&&style==="palace")changeStyle("foil");position.current=v;set(v);
       const el=scroll.current!;el.scrollTop=v*(el.scrollHeight-el.clientHeight);
     }).catch(()=>{if(!done)warn("Couldn’t load a picture. Close the story and check your photos.")});
     return ()=>{done=true;cancelAnimationFrame(frame.current);d.close();document.body.style.overflow=old;
@@ -66,7 +69,7 @@ export function Story({content,local,crop,lang,guest,auto,shareUrl,close}:Option
     play(true);
     const start=performance.now(),from=position.current;
     function tick(now:number){
-      const v=Math.min(1,from+Math.max(0,now-start)/(film!.duration*1000));seek(v);
+      const v=Math.min(1,from+Math.max(0,now-start)*speed/(film!.duration*1000));seek(v);
       if(v<1)frame.current=requestAnimationFrame(tick);
       else{play(false);if(exporting&&rec.current?.state==="recording")rec.current.stop()}
     }
@@ -94,15 +97,27 @@ export function Story({content,local,crop,lang,guest,auto,shareUrl,close}:Option
       <div className="film-screen"><canvas ref={canvas} width={720} height={1280} aria-label={content.names.en||"Invitation"}/></div>
       <div style={{height:(film?.duration??12)*23+"dvh"}}/>
     </div>
-    <header><span>{busy?"Keep this tab open":playing?"Playing":progress>=.999?"End of story":"Scroll to turn the pages"}</span>
+    <header>{!guest&&film?<div className="film-options">
+      <select aria-label="Story animation" value={style} disabled={busy} onChange={e=>{
+        const next=e.target.value as StoryStyle;
+        halt();save("");setVideo(undefined);changeStyle(next);
+        seek(0);film.render(canvas.current!,0,next);
+      }}>
+        {film.palace&&<option value="palace">Palace doors</option>}
+        <option value="foil">Gold gatefold</option><option value="deck">Floating cards</option>
+      </select>
+      <select aria-label="Playback and export speed" value={speed} disabled={busy} onChange={e=>{halt();setSpeed(+e.target.value);save("");setVideo(undefined)}}>
+        {[.75,1,1.25,1.5].map(x=><option value={x} key={x}>{x}×</option>)}
+      </select>
+    </div>:<span>{busy?"Keep this tab open":playing?"Playing":progress>=.999?"End of story":"Scroll to turn the pages"}</span>}
     <button type="button" onClick={close}>{guest?"View card & RSVP":busy?"Cancel":"Close"}</button></header>
     <footer>
       {film&&<><input type="range" aria-label="Story position" min="0" max="1000" value={Math.round(progress*1000)} disabled={busy} onChange={e=>{halt();seek(+e.target.value/1000)}}/>
       <button type="button" disabled={busy} onClick={()=>playing?halt():run()}>{busy?Math.round(progress*100)+"%":playing?"Pause":progress>=.999?"Replay":"Play"}</button>
-      {!guest&&(film.errors.length?<span>Shorten {film.errors.join(", ")}</span>:!film.named?<span>Add a headline to export</span>:!format?<span>Try Chrome for video export</span>:url?<a download={"Invitation."+ext} href={url}>Download {ext.toUpperCase()}</a>:<button type="button" disabled={busy} onClick={()=>run(true)}>{busy?"Making video":"Make video"} - {Math.ceil(film.duration)}s</button>)}</>}
+      {!guest&&(film.errors.length?<span>Shorten {film.errors.join(", ")}</span>:!film.named?<span>Add a headline to export</span>:!format?<span>Try Chrome for video export</span>:url?<a download={"Invitation."+ext} href={url}>Download {ext.toUpperCase()}</a>:<button type="button" disabled={busy} onClick={()=>run(true)}>{busy?"Making video":"Make video"} - {Math.ceil(film.duration/speed)}s</button>)}</>}
       {guest&&shareUrl&&<button onClick={()=>void shareLink(shareUrl,content.names.en||"Invitation").then(notify)}>Share video link</button>}
       {video&&<button onClick={sendFile}>Share video</button>}
-      <span role="status">{error||message||(!film?"Loading story…":"")}</span>
+      <span role="status">{error||message||(busy?"Keep this tab open":"")||(!film?"Loading story…":"")}</span>
     </footer>
   </dialog>;
 }

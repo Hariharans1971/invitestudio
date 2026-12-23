@@ -11,3 +11,6 @@ dialog.film[open]{position:fixed;inset:0;background:#120d14;color:white;max-widt
 .film :focus-visible{outline:3px solid #fd8fbb;outline-offset:2px}
 .film :empty[role=status]{display:none}
 @media(max-height:480px){.film input{flex-basis:30%}.film-screen{padding:42px 0}.film canvas{width:calc((100dvh - 84px)*.56)}}
+.film-options{display:flex;gap:6px;max-width:72%}
+.film-options select{border:1px solid var(--is-gilt);border-radius:20px;padding:8px;background:var(--is-cocoa);color:var(--is-parchment);font-size:14px;min-width:0}
+@media(max-width:480px){.film header{font-size:13px;padding-inline:8px;gap:6px}.film-options select{font-size:12px}.film header button{padding:9px 12px}}

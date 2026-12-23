@@ -118,7 +118,7 @@ test("review points to missing fields and preserves the card",async({page})=>{
   expect(new Set(chips).size).toBe(8);
 });
 
-for (const view of ["card","video"]) {
+for (const view of ["card","video","palace"]) {
   test("published guest link - "+view+" first",async({page})=>{
     await page.emulateMedia({reducedMotion:"no-preference"});
     await page.route("**/api/guest/share-check",route=>route.fulfill({json:{invitation:{
@@ -128,7 +128,12 @@ for (const view of ["card","video"]) {
         languages:["en"],familyLines:[],photos:[],ceremonies:[],venues:[]}
     }}}));
     await page.goto("/i/share-check?view="+view);
-    if(view==="card")await page.getByRole("button",{name:/Watch 3D video/}).click();
+    if(view==="palace"){
+      await expect(page.locator(".gate-letter h1")).toHaveText("Open house");
+      await page.getByRole("button",{name:"Open invitation"}).click();
+      await expect(page.locator(".gate-scene")).toBeHidden();
+    }
+    if(view!=="video")await page.getByRole("button",{name:/Watch 3D video/}).click();
     const player=page.getByRole("dialog");
     await expect(player.getByRole("button",{name:"Pause"})).toBeVisible();
     await expect(player.getByRole("button",{name:"Share video link"})).toBeVisible();
@@ -136,3 +141,77 @@ for (const view of ["card","video"]) {
     await expect(page.getByRole("link",{name:"RSVP",exact:true}).first()).toHaveAttribute("href","/i/share-check/rsvp");
   });
 }
+
+test("palace scroll opens and reverses before the fan appears",async({page})=>{
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.goto("/");
+  const wing=page.locator(".gate-left");
+  await expect(page.locator(".gate-content")).toHaveAttribute("inert","");
+  const start=await wing.evaluate(node=>getComputedStyle(node).transform);
+  await page.evaluate(()=>scrollTo({top:innerHeight*.22,behavior:"instant"}));
+  await expect.poll(()=>wing.evaluate(node=>getComputedStyle(node).transform)).not.toBe(start);
+  await page.evaluate(()=>scrollTo({top:0,behavior:"instant"}));
+  await expect.poll(()=>wing.evaluate(node=>getComputedStyle(node).transform)).toBe(start);
+  await page.getByRole("button",{name:"Scroll to open"}).click();
+  await expect(page.locator(".gate-scene")).toBeHidden();
+  await expect(page.locator(".inv-print.front")).toBeInViewport();
+});
+
+test("matching bilingual wedding set crosses a year boundary and previews a palace",async({page})=>{
+  await page.goto("/#sets");
+  const sets=page.locator("#sets");
+  await sets.getByLabel("First day").fill("2028-12-31");
+  await sets.getByLabel("Headline in English").fill("Sita & Arun");
+  await sets.getByLabel("தமிழில் தலைப்பு").fill("சீதா & அருண்");
+  await sets.getByRole("checkbox",{name:/Wedding feast/}).uncheck();
+  await sets.getByRole("button",{name:"Customise 2 cards"}).click();
+  await expect(page.getByRole("button",{name:"Print all (4 pages)"})).toBeVisible();
+  await page.getByRole("button",{name:"Schedule",exact:true}).click();
+  await expect(page.locator('#studio-controls input[type="date"]').nth(1)).toHaveValue("2029-01-01");
+  await page.getByRole("button",{name:"Palace reveal"}).click();
+  const modal=page.getByRole("dialog");
+  await expect(modal.locator(".gate-letter h1")).toHaveText("Sita & Arun");
+  await modal.getByRole("button",{name:"Open invitation"}).click();
+  await expect(modal.locator(".gate-scene")).toBeHidden();
+  await expect(modal.locator("canvas").first()).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await expect(modal).toHaveCount(0);
+});
+
+test("reduced motion skips the doors and an offline pass only includes selected events",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  await expect(page.locator(".gate-scene")).toBeHidden();
+  await page.getByRole("button",{name:"Guest schedule"}).click();
+  await page.getByRole("checkbox",{name:/Dinner/}).uncheck();
+  await page.getByLabel("Calendar alert").selectOption("30");
+  const file=page.waitForEvent("download");
+  await page.getByRole("button",{name:"Calendar (1)"}).click();
+  const {readFile}=await import("node:fs/promises");
+  const data=await readFile(await (await file).path(),"utf8");
+  expect(data).toContain("TRIGGER:-PT30M");
+  expect(data).toContain("Dance party");
+  expect(data).not.toContain("Dinner");
+  const image=page.waitForEvent("download");
+  await page.getByRole("button",{name:"Save phone pass"}).click();
+  const png=await readFile(await (await image).path());
+  expect(png.readUInt32BE(16)).toBe(1080);
+  expect(png.length).toBeGreaterThan(10000);
+});
+
+test("story styles change the rendered frame and video timing",async({page})=>{
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.goto("/story");
+  await page.getByRole("button",{name:"Preview Temple bells"}).click();
+  const dialog=page.getByRole("dialog");
+  const style=dialog.getByLabel("Story animation");
+  await expect(style).toHaveValue("palace");
+  const frame=()=>dialog.locator("canvas").evaluate(c=>(c as HTMLCanvasElement).toDataURL().slice(-8000));
+  const palace=await frame();
+  await style.selectOption("foil");
+  const foil=await frame();
+  await style.selectOption("deck");
+  expect(new Set([palace,foil,await frame()]).size).toBe(3);
+  await dialog.getByLabel("Playback and export speed").selectOption("1.5");
+  await expect(dialog.getByRole("button",{name:"Make video - 7s"})).toBeVisible();
+});

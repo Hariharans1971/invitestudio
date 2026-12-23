@@ -1,6 +1,7 @@
 import type {InvitationContent} from "./api";
 import {draw,colors,linesOf} from "./press";
-import {artwork,photos,center,type Crop} from "./photography";
+import {artwork,center,type Crop} from "./photography";
+import {palaceFilm} from "./palace-film";
 import {folios,covers} from "./folio";
 
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
@@ -45,12 +46,13 @@ function project(g:CanvasRenderingContext2D,c:HTMLCanvasElement,hinge:number,anc
     g.drawImage(c,i*4,0,4,1000,x,-y,end-x+.6,2*y);
   }
 }
+export type StoryStyle="palace"|"foil"|"deck";
 export async function buildFilm(content:InvitationContent,lang:"en"|"ta"="en",local?:string,crop:Crop=center){
   const {templateId:id,paletteId}=content.appearance;
   const t=folios.indexOf(id),color=covers[t]??"#452139";
   const hero=content.photos.find(p=>p.role==="hero")??content.photos[0];
   const src=local||(hero?.storageKey?"/api/media/"+hero.storageKey:undefined);
-  const [img,stock]=await Promise.all([artwork(id,src),src?undefined:artwork(photos[0]!),document.fonts.ready]);
+  const [img,palace]=await Promise.all([artwork(id,src),palaceFilm().catch(()=>null),document.fonts.ready]);
   const ink=colors(id,paletteId),errors:string[]=[];
   const events=Array.from({length:Math.max(1,content.ceremonies.length)},(_,i)=>{
     const c=paper(),lines=linesOf(content,lang,i);
@@ -59,7 +61,7 @@ export async function buildFilm(content:InvitationContent,lang:"en"|"ta"="en",lo
   const lines=linesOf(content,lang);
   const title=paper();
   draw(title,id,ink,lines.slice(0,3),800,img,crop,content.appearance.typographyId);
-  const images=[src?img:stock];
+  const images=src?[img]:[];
   for(const photo of content.photos.filter(p=>p!==hero&&p.storageKey).slice(0,2)){
     images.push(await artwork(id,"/api/media/"+photo.storageKey));
   }
@@ -67,12 +69,10 @@ export async function buildFilm(content:InvitationContent,lang:"en"|"ta"="en",lo
     const c=paper(),g=c.getContext("2d")!;
     g.fillStyle="#fff6df";g.fillRect(0,0,400,500);
     if(image){
-      const bundled=image===stock;
-      const tile=photos.includes(id)?photos.indexOf(id):({birthday:1,engagement:2,housewarming:3} as Record<string,number>)[content.category]??0;
-      const w=image.naturalWidth/(bundled?2:1),h=image.naturalHeight/(bundled?3:1);
+      const w=image.naturalWidth,h=image.naturalHeight;
       const pos=i?center:crop;
-      const s=(Math.min(w,h)-(bundled?10:0))/pos.zoom;
-      g.drawImage(image,(bundled?tile%2*w:0)+(w-s)*pos.x/100,(bundled?Math.floor(tile/2)*h:0)+(h-s)*pos.y/100,s,s,16,16,368,368);
+      const s=Math.min(w,h)/pos.zoom;
+      g.drawImage(image,(w-s)*pos.x/100,(h-s)*pos.y/100,s,s,16,16,368,368);
     }
     g.strokeStyle="#b28947";g.strokeRect(9,9,382,482);
     g.fillStyle=color;g.textAlign="center";g.font="bold 26px Georgia,serif";
@@ -83,7 +83,7 @@ export async function buildFilm(content:InvitationContent,lang:"en"|"ta"="en",lo
   });
   const pages=[title,...prints,...events],doors=[binding(color,1),binding(color,-1)];
   const duration=5+prints.length*3.5+events.length*5;
-  function render(c:HTMLCanvasElement,progress:number){
+  function render(c:HTMLCanvasElement,progress:number,style:StoryStyle="foil"){
     const g=c.getContext("2d")!,time=progress*duration;
     g.setTransform(c.width/400,0,0,c.width/400,c.width/2,c.height/2);
     const bg=g.createRadialGradient(0,-105,10,0,0,436);
@@ -94,23 +94,40 @@ export async function buildFilm(content:InvitationContent,lang:"en"|"ta"="en",lo
       g.beginPath();g.arc(x,y,1+j%4*.41,0,7);g.fill();
     }
     const open=ease((time-.25)/2.1);
+    const courtyard=style==="palace"?palace:null;
+    courtyard?.scenery(g,time,open);
     const index=time<5?0:Math.min(pages.length-1,time<5+prints.length*3.5?1+Math.floor((time-5)/3.5):1+prints.length+Math.floor((time-5-prints.length*3.5)/5));
     const start=index===0?0:5+Math.min(index-1,prints.length)*3.5+Math.max(0,index-1-prints.length)*5;
     const flip=index?ease((time-start)/.96):1;
     const size=.82+.07*open+.008*Math.sin(time*1.5);
+    g.save();
+    if(style==="deck"){
+      // Per-page entrance, lift and settle around the lower corner of the card.
+      const arrive=index?flip:.65+.35*open;
+      if(index&&arrive<1){
+        g.save();g.rotate(-.26*arrive);g.globalAlpha=1-arrive;
+        project(g,pages[index-1]!,0,.5,0,size*(1-.2*arrive));g.restore();
+      }
+      const lift=1-arrive;
+      g.translate(182*lift,630*lift);g.rotate(.58*lift-.036*Math.sin((time-start)*1.4));
+    }
     g.shadowColor="#0009";g.shadowBlur=35;g.shadowOffsetY=16;g.fillStyle="#140f12";
     g.fillRect(-200*size,-250*size,400*size,500*size);g.shadowBlur=0;g.shadowOffsetY=0;
     project(g,pages[index]!,0,.5,0,size);
-    if(flip<1){
+    if(flip<1&&style!=="deck"){
       g.fillStyle="rgba(0,0,0,"+(.4*(1-flip))+")";g.fillRect(-200*size,-250*size,400*size,500*size);
       project(g,pages[index-1]!,-200*size,0,flip*Math.PI/2,size);
     }
-    if(open<1)doors.forEach((d,i)=>project(g,d,(i?1:-1)*200*size,i,open*(i?-1:1)*Math.PI/2,size));
-    g.textAlign="center";g.fillStyle="#ffe4b1";g.font="600 16px Georgia,serif";
-    g.globalAlpha=index===0?1:ease((flip-.85)/.15);
-    g.fillText(index===0?"You’re invited":index<=prints.length?(lines[1]||lines[0]!):"See you there",0,-275,335);
+    g.restore();
+    if(open<1&&style!=="deck"){
+      const span=courtyard?1.44:size;
+      (courtyard?.panels??doors).forEach((d,i)=>project(g,d,(i?1:-1)*200*span,i,open*(i?-1:1)*Math.PI/2,span));
+    }
+    g.textAlign="center";g.fillStyle=courtyard?"#621937":"#ffe4b1";g.font="600 16px Georgia, 'Noto Sans Tamil Variable',serif";
+    g.globalAlpha=index===0?(courtyard?open:1):ease((flip-.85)/.15);
+    g.fillText(index===0?(lang==="ta"?"அன்புடன் அழைக்கிறோம்":"You’re invited"):index<=prints.length?(lines[1]||lines[0]!):(lang==="ta"?"வருக வருக":"See you there"),0,-275,335);
     g.globalAlpha=1;
 
   }
-  return {render,duration,errors:[...new Set(errors)],named:!!lines[1]};
+  return {render,duration,palace:!!palace,errors:[...new Set(errors)],named:!!lines[1]};
 }

@@ -21,7 +21,7 @@ export default function Stories(){
   const [story,set]=useState<ReturnType<typeof sample>|null>(null);
   return <><AnimatedHeader/><main id="main-content" className="motion-gallery">
     <h1 className="text-4xl font-bold">Invitations in motion</h1>
-    <p className="my-4 text-lg">Scroll through a sample or play it as a video. Choose Use design to make your own.</p>
+    <p className="my-4 text-lg">Scroll through a sample, switch the animation and choose your video speed. Select Use design to personalise the card.</p>
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
     {folios.map((id,i)=><article key={id}>
       <button type="button" className="block w-full cursor-pointer transition-transform motion-safe:hover:-translate-y-1" aria-label={"Preview "+captions[i]} onClick={()=>set(sample(i))}>
