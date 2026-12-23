@@ -36,6 +36,8 @@ function Studio(){
   const {status}=useAuth();
   const params=useSearchParams();
   const initial=params.get("template")||"wedding-05";
+  const motion=params.get("motion");
+  const treatment=motion==="palace"||motion==="deck"||motion==="foil"||motion==="ripple"?motion:undefined;
   const personal=params.get("personal")==="1";
   const [viewLang,switchLang]=useState<"en"|"ta">("en");
   const [today,date]=useState("");
@@ -177,7 +179,7 @@ function Studio(){
         </div>
         <GreetingCard language={lang} localPhoto={image?.url} crop={image?.crop} content={card} template={null} editable={!preview} onEditContent={update} onPage={i=>{select(i);setFile(null)}} page={index}/>
         
-        <div className="press-filters maker-exports"><LetterButton content={card} lang={lang} photo={image?.url} crop={image?.crop}/><PalaceButton card={card} lang={lang} photo={image?.url} crop={image?.crop}/><StoryButton lang={lang} content={card} local={image?.url} crop={image?.crop}/>{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>{tell("");const id=++exportId.current;void exportInvitationImage(card,ink,f,lang,index,image?.url,image?.crop,tell).then(result=>{if(result){if(exportId.current===id)setFile(result);else URL.revokeObjectURL(result.url)}})}}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}
+        <div className="press-filters maker-exports"><LetterButton content={card} lang={lang} photo={image?.url} crop={image?.crop}/><PalaceButton card={card} lang={lang} photo={image?.url} crop={image?.crop}/><StoryButton initialStyle={treatment} lang={lang} content={card} local={image?.url} crop={image?.crop}/>{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>{tell("");const id=++exportId.current;void exportInvitationImage(card,ink,f,lang,index,image?.url,image?.crop,tell).then(result=>{if(result){if(exportId.current===id)setFile(result);else URL.revokeObjectURL(result.url)}})}}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}
         {card.ceremonies.length*card.languages.length>1&&<button onClick={()=>{tell("");void printSuite(card,image?.url,image?.crop).catch(e=>tell(e instanceof Error?e.message:"Check your photo and try again"))}}>Print all ({card.ceremonies.length*card.languages.length} pages)</button>}</div>
         {file&&<p role="status">Card ready - <a className="underline" download={file.name} href={file.url}>Save {file.name}</a>{sharing&&<button className="ml-3 underline" onClick={shareFile}>Share image</button>}</p>}
         <p>Free downloads without a watermark{card.ceremonies.length>1?" - exports the selected ceremony":""}</p>

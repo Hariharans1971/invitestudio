@@ -5,18 +5,18 @@ import type {Crop} from "@/lib/photography";
 import {shareLink} from "@/lib/invite-link";
 import {buildFilm,type StoryStyle} from "@/lib/film";
 
-type Options={content:InvitationContent;local?:string;crop?:Crop;lang?:"en"|"ta";guest?:boolean;auto?:boolean;shareUrl?:string};
+type Options={initialStyle?:StoryStyle;content:InvitationContent;local?:string;crop?:Crop;lang?:"en"|"ta";guest?:boolean;auto?:boolean;shareUrl?:string};
 export function StoryButton(props:Options){
   const [show,set]=useState(false);
   return <><button className="film-open" type="button" onClick={()=>set(true)}>{props.guest?"Watch story":"3D story & video"}</button>
     {show&&<Story {...props} close={()=>set(false)}/>}</>;
 }
-export function Story({content,local,crop,lang,guest,auto,shareUrl,close}:Options&{close:()=>void}){
+export function Story({initialStyle,content,local,crop,lang,guest,auto,shareUrl,close}:Options&{close:()=>void}){
   const box=useRef<HTMLDialogElement>(null),scroll=useRef<HTMLDivElement>(null),canvas=useRef<HTMLCanvasElement>(null);
   const frame=useRef(0),position=useRef(0),rec=useRef<MediaRecorder|null>(null);
   const [film,ready]=useState<Awaited<ReturnType<typeof buildFilm>>>();
   const [playing,play]=useState(false),[busy,record]=useState(false),[progress,set]=useState(0);
-  const [style,changeStyle]=useState<StoryStyle>(["wedding","engagement","housewarming","reception","festival"].includes(content.category)?"palace":"foil");
+  const [style,changeStyle]=useState<StoryStyle>(initialStyle??(["wedding","engagement","housewarming","reception","festival"].includes(content.category)?"palace":"foil"));
   const [speed,setSpeed]=useState(1);
   const [video,setVideo]=useState<File>();
   const [message,notify]=useState("");
@@ -104,7 +104,7 @@ export function Story({content,local,crop,lang,guest,auto,shareUrl,close}:Option
         seek(0);film.render(canvas.current!,0,next);
       }}>
         {film.palace&&<option value="palace">Palace doors</option>}
-        <option value="foil">Gold gatefold</option><option value="deck">Floating cards</option>
+        <option value="foil">Gold gatefold</option><option value="deck">Floating cards</option><option value="ripple">Paper ripple</option>
       </select>
       <select aria-label="Playback and export speed" value={speed} disabled={busy} onChange={e=>{halt();setSpeed(+e.target.value);save("");setVideo(undefined)}}>
         {[.75,1,1.25,1.5].map(x=><option value={x} key={x}>{x}×</option>)}

@@ -46,7 +46,26 @@ function project(g:CanvasRenderingContext2D,c:HTMLCanvasElement,hinge:number,anc
     g.drawImage(c,i*4,0,4,1000,x,-y,end-x+.6,2*y);
   }
 }
-export type StoryStyle="palace"|"foil"|"deck";
+// Twelve independent paper strips rotate about their long axes, in a travelling wave.
+function shutters(g:CanvasRenderingContext2D,front:HTMLCanvasElement,prior:HTMLCanvasElement|undefined,phase:number,size:number){
+  g.save();g.scale(size,size);
+  const count=12,width=400/count;
+  for(let i=0;i<count;i++){
+    const angle=Math.PI*ease((phase-.035*i)/.615);
+    const cosine=Math.cos(angle),w=width*Math.abs(cosine);
+    const x=-200+width*(i+.5)-w/2;
+    const face=cosine>0?prior:front;
+    if(!face){
+      const foil=g.createLinearGradient(x,0,x+w,0);
+      foil.addColorStop(0,"#501528");foil.addColorStop(.09,"#f8c77e");foil.addColorStop(.12,"#a44b56");foil.addColorStop(1,"#751a3e");
+      g.fillStyle=foil;g.fillRect(x,-250,w+.6,500);
+    }else if(w>.05)g.drawImage(face,face.width*i/count,0,face.width/count,face.height,x,-250,w+.55,500);
+    g.fillStyle="rgba(25,7,19,"+Math.sin(angle)*.65+")";g.fillRect(x,-250,w,500);
+    if(w<width-1){g.fillStyle="#f5c783";g.fillRect(x,-250,.85,500)}
+  }
+  g.restore();
+}
+export type StoryStyle="palace"|"foil"|"deck"|"ripple";
 export async function buildFilm(content:InvitationContent,lang:"en"|"ta"="en",local?:string,crop:Crop=center){
   const {templateId:id,paletteId}=content.appearance;
   const t=folios.indexOf(id),color=covers[t]??"#452139";
@@ -113,13 +132,14 @@ export async function buildFilm(content:InvitationContent,lang:"en"|"ta"="en",lo
     }
     g.shadowColor="#0009";g.shadowBlur=35;g.shadowOffsetY=16;g.fillStyle="#140f12";
     g.fillRect(-200*size,-250*size,400*size,500*size);g.shadowBlur=0;g.shadowOffsetY=0;
-    project(g,pages[index]!,0,.5,0,size);
-    if(flip<1&&style!=="deck"){
+    if(style==="ripple"&&(index?flip:open)<1)shutters(g,pages[index]!,pages[index-1],index?flip:open,size);
+    else project(g,pages[index]!,0,.5,0,size);
+    if(flip<1&&style!=="deck"&&style!=="ripple"){
       g.fillStyle="rgba(0,0,0,"+(.4*(1-flip))+")";g.fillRect(-200*size,-250*size,400*size,500*size);
       project(g,pages[index-1]!,-200*size,0,flip*Math.PI/2,size);
     }
     g.restore();
-    if(open<1&&style!=="deck"){
+    if(open<1&&style!=="deck"&&style!=="ripple"){
       const span=courtyard?1.44:size;
       (courtyard?.panels??doors).forEach((d,i)=>project(g,d,(i?1:-1)*200*span,i,open*(i?-1:1)*Math.PI/2,span));
     }
