@@ -1,7 +1,8 @@
 "use client";
 import {useState,useEffect} from "react";
 import Link from "next/link";
-import {Lamp,GraduationCap,ArrowRight,Search,Heart,LayoutGrid,HeartHandshake,Cake,House,Baby,PartyPopper,Gem,Flower2,PenLine,X,SlidersHorizontal} from "lucide-react";
+import {ProofTable} from "./ProofTable";
+import {Eye,Columns2,Lamp,GraduationCap,ArrowRight,Search,Heart,LayoutGrid,HeartHandshake,Cake,House,Baby,PartyPopper,Gem,Flower2,PenLine,X,SlidersHorizontal} from "lucide-react";
 import {folios,headlines,phrases} from "@/lib/folio";
 import {editions,editionIds,occasion} from "@/lib/heritage";
 import {photos} from "@/lib/photography";
@@ -45,6 +46,8 @@ export function Library({home=false,initial="",favorites=false}:{home?:boolean;i
   const [headline,change]=useState("");
   const personal=trying?headline:"";
   const [notice,warn]=useState("");
+  const [compare,pick]=useState<string[]>([]);
+  const [preview,view]=useState<string[]>([]);
   const [more,expand]=useState(false);
   useEffect(()=>{
     try{
@@ -65,6 +68,7 @@ export function Library({home=false,initial="",favorites=false}:{home?:boolean;i
   });
   const limit=home&&!filter&&!query&&!onlySaved&&!more?5:shown.length;
   return <section className="inv-library inv-fit" id="templates">
+    {!!preview.length&&<ProofTable cards={preview} initial={personal} close={()=>view([])}/>}
     <div className="inv-title">
       {home?<h2>Explore templates</h2>:<h1>Invitation templates</h1>}
       {home?<Link href="/showcase">View all templates <ArrowRight size={18}/></Link>:
@@ -94,8 +98,17 @@ export function Library({home=false,initial="",favorites=false}:{home?:boolean;i
           <Specimen {...t} personal={personal}/><strong>{name}</strong><span>{t.category.replaceAll("-"," ")}{folios.includes(t.id)?" · 3D story":""}</span>
         </Link>
         <button aria-label={(liked?"Unsave ":"Save ")+name} aria-pressed={liked} onClick={()=>favorite(t.id)}><Heart size={18} fill={liked?"currentColor":"none"}/></button>
+        <div className="proof-actions">
+          <button aria-label={"Preview "+name} onClick={()=>view([t.id])}><Eye size={15}/> Preview</button>
+          <button aria-label={"Compare "+name} disabled={compare.length>=3&&!compare.includes(t.id)} aria-pressed={compare.includes(t.id)} onClick={()=>pick(compare.includes(t.id)?compare.filter(item=>item!==t.id):[...compare,t.id])}><Columns2 size={15}/> {compare.includes(t.id)?"Selected":"Compare"}</button>
+        </div>
       </article>
     })}</div>
+    {!!compare.length&&<div className="proof-bar">
+      <span>{compare.length} of 3 selected</span>
+      <button className="inv-primary" disabled={compare.length<2} onClick={()=>view(compare)}>Compare designs</button>
+      <button onClick={()=>pick([])} aria-label="Clear selection"><X size={19}/></button>
+    </div>}
     {!shown.length&&<div className="inv-empty"><p>{onlySaved&&!saved.length?"Tap the heart on a design to save it in this browser.":"No designs match these filters."}</p><button onClick={clear}>Browse all designs</button></div>}
     {limit<shown.length&&<button className="inv-load" onClick={()=>expand(true)}>Show more designs <ArrowRight size={17}/></button>}
   </section>

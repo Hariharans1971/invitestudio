@@ -15,6 +15,7 @@ import {api,type InvitationContent} from "@/lib/api";
 import {AnimatedHeader} from "@/components/marketing/AnimatedHeader";
 import {GreetingCard} from "@/components/card/GreetingCard";
 import {emptyContent} from "@/components/editor/types";
+import {LetterButton} from "@/components/unbox/Letter";
 import {PalaceButton} from "@/components/PalaceButton";
 import {SchedulePanel} from "@/components/editor/SchedulePanel";
 import {VenuesPanel} from "@/components/editor/VenuesPanel";
@@ -64,9 +65,9 @@ function Studio(){
       const {content}=readTransfer("set-"+setId);
       if(content.appearance.templateId!==initial)throw Error();
       setCard(content);
-      tell("Matching set ready. Review suggested times in Schedule and add your venue.");
+      tell(params.get("proof")==="1"?"Design ready. Review your details and add a start time.":"Matching set ready. Review suggested times in Schedule and add your venue.");
     }catch{tell("This set expired or belongs to a different tab. Start a new set from the home page.")}
-  },[setId,initial]);
+  },[setId,initial,params]);
   const [panel,open]=useState(initial.startsWith("birthday-")||editionIds.includes(initial)||personal?"Wording":"Design");
   const [past,remember]=useState<InvitationContent[]>([]);
   const [future,redo]=useState<InvitationContent[]>([]);
@@ -133,9 +134,9 @@ function Studio(){
     setFile(null);remember([...past.slice(-59),card]);redo([]);tell("");setCard(editCard(card,patch));
   }
   const [busy,lock]=useState(false);
-  async function publish(){
+  async function publish(saveOnly=false){
     if(busy)return;
-    if(!(card.names.en.trim()||card.names.ta?.trim())){showPanel("Wording");tell("Add a headline before setting up RSVP");return}
+    if(!saveOnly&&!(card.names.en.trim()||card.names.ta?.trim())){showPanel("Wording");tell("Add a headline before setting up RSVP");return}
     lock(true);
     try{
       const key=crypto.randomUUID();
@@ -143,8 +144,8 @@ function Studio(){
       const content=card.ceremonies.length===1&&!card.ceremonies[0]?.name.en.trim()
         ?{...card,ceremonies:card.ceremonies.map(e=>({...e,name:{...e.name,en:card.category.replaceAll("-"," ").replace(/^./,s=>s.toUpperCase())}}))}:card;
       writeTransfer(key,{content,image:picture,created:Date.now()});
-      const target="/create?transfer="+key;
-      router.push(status==="authenticated"?target:"/auth?mode=signup&next="+encodeURIComponent(target));
+      const target="/create?transfer="+key+(saveOnly?"&save=1":"");
+      router.push(status==="authenticated"?target:(saveOnly?"/auth?next=":"/auth?mode=signup&next=")+encodeURIComponent(target));
     }catch{lock(false);tell("Could not transfer this card. Allow browser storage or try a smaller image.")}
   }
   async function copy(){
@@ -157,10 +158,11 @@ function Studio(){
     <div className="press-tools"><div><h1>{styles[design(templateId)]}</h1><span className="maker-sub">{card.category.replaceAll("-"," ")} invitation</span></div>
       <div className="press-filters"><button disabled={!past.length} onClick={()=>travel(true)}>Undo</button>
       <button disabled={!future.length} onClick={()=>travel(false)}>Redo</button>
-      <button onClick={saveDraft}>Save draft</button>
+      <button onClick={saveDraft}>Save in tab</button>
+      <button disabled={busy} onClick={()=>void publish(true)}>{status==="authenticated"?"Save to account":"Sign in & save"}</button>
       {saved&&<button onClick={restore}>Restore draft</button>}
       <button aria-pressed={preview} onClick={()=>showPanel(preview?"Wording":"Guest view")}>{preview?"Back to editing":"Review & share"}</button>
-      <button className="press-cta" disabled={busy} onClick={publish}>{busy?"Preparing…":"Live RSVP - ₹99 test"}</button></div></div>
+      <button className="press-cta" disabled={busy} onClick={()=>void publish()}>{busy?"Preparing…":"Live RSVP - ₹99 test"}</button></div></div>
     {notice&&<p role="status">{notice}</p>}
     <div className="press-desk">
       <div className="press-stage">
@@ -175,7 +177,7 @@ function Studio(){
         </div>
         <GreetingCard language={lang} localPhoto={image?.url} crop={image?.crop} content={card} template={null} editable={!preview} onEditContent={update} onPage={i=>{select(i);setFile(null)}} page={index}/>
         
-        <div className="press-filters maker-exports"><PalaceButton card={card} lang={lang} photo={image?.url} crop={image?.crop}/><StoryButton lang={lang} content={card} local={image?.url} crop={image?.crop}/>{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>{tell("");const id=++exportId.current;void exportInvitationImage(card,ink,f,lang,index,image?.url,image?.crop,tell).then(result=>{if(result){if(exportId.current===id)setFile(result);else URL.revokeObjectURL(result.url)}})}}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}
+        <div className="press-filters maker-exports"><LetterButton content={card} lang={lang} photo={image?.url} crop={image?.crop}/><PalaceButton card={card} lang={lang} photo={image?.url} crop={image?.crop}/><StoryButton lang={lang} content={card} local={image?.url} crop={image?.crop}/>{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>{tell("");const id=++exportId.current;void exportInvitationImage(card,ink,f,lang,index,image?.url,image?.crop,tell).then(result=>{if(result){if(exportId.current===id)setFile(result);else URL.revokeObjectURL(result.url)}})}}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}
         {card.ceremonies.length*card.languages.length>1&&<button onClick={()=>{tell("");void printSuite(card,image?.url,image?.crop).catch(e=>tell(e instanceof Error?e.message:"Check your photo and try again"))}}>Print all ({card.ceremonies.length*card.languages.length} pages)</button>}</div>
         {file&&<p role="status">Card ready - <a className="underline" download={file.name} href={file.url}>Save {file.name}</a>{sharing&&<button className="ml-3 underline" onClick={shareFile}>Share image</button>}</p>}
         <p>Free downloads without a watermark{card.ceremonies.length>1?" - exports the selected ceremony":""}</p>

@@ -1,0 +1,47 @@
+.seal-stage{--is-seal:#842342;--is-mid:#ac4360;--is-shadow:#4e0e29;--is-rim:#f9d99d;position:relative;perspective:1100px;isolation:isolate;width:min(95%,630px);aspect-ratio:1.31;margin:auto;container-type:inline-size}
+.seal-stage[data-ink=teal]{--is-seal:#08504b;--is-mid:#187971;--is-shadow:#032521}
+.seal-stage[data-ink=blue]{--is-seal:#1f3454;--is-mid:#43688d;--is-shadow:#0c152c}
+.seal-back,.seal-front,.seal-top{position:absolute;inset:18% 11% 16%;border-radius:5px}
+.seal-aura{position:absolute;inset:25% 11% 12%;box-shadow:0 32px 42px #42142748;border-radius:20px}
+.seal-back{background:linear-gradient(170deg,var(--is-shadow),var(--is-seal) 70%);overflow:hidden}
+.seal-back:before{content:"";position:absolute;inset:5%;background:repeating-linear-gradient(45deg,transparent 0 7px,#fbd3aa3b 7px 8px),repeating-linear-gradient(-45deg,transparent 0 7px,#fbd3aa3b 7px 8px);border:1px solid var(--is-rim)}
+.seal-front{z-index:3;overflow:hidden;pointer-events:none}
+.seal-front div,.seal-top>*{position:absolute;inset:0;background:linear-gradient(128deg,var(--is-mid),var(--is-seal) 68%,var(--is-shadow))}
+.seal-front div:nth-child(1){clip-path:polygon(0 0,56% 60%,0 100%)}
+.seal-front div:nth-child(2){clip-path:polygon(100% 0,44% 60%,100% 100%);transform:scaleY(1.003)}
+.seal-front div:nth-child(3){background:linear-gradient(164deg,var(--is-shadow),var(--is-seal) 51%,var(--is-mid));clip-path:polygon(0 100%,50% 41%,100% 100%)}
+.seal-front:after{content:"";position:absolute;inset:0;background:url(/linen.webp) left center/400%;opacity:.18;mix-blend-mode:soft-light;clip-path:polygon(0 0,50% 50%,100% 0,100% 100%,0 100%)}
+.seal-top{transform-style:preserve-3d;transform-origin:center top;z-index:4}
+.seal-top>*{backface-visibility:hidden;clip-path:polygon(0 0,100% 0,100% 3%,51% 61%,49% 61%,0 3%);background:linear-gradient(160deg,var(--is-mid),var(--is-seal) 42%,var(--is-shadow))}
+.seal-top>div:before,.seal-top>div:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,var(--is-rim),#b77738,var(--is-rim));clip-path:polygon(0 0,50% 58%,100% 0,100% 1%,50% 59%,0 1%)}
+.seal-top>div:after{translate:0 -5%}
+.seal-top span{transform:rotateX(180deg) scaleY(-1);background:repeating-linear-gradient(45deg,transparent 0 11px,#ffd98a44 11px 12px),linear-gradient(var(--is-shadow),var(--is-seal))}
+.seal-stage .seal-wax{position:absolute;left:42%;top:44%;width:16%;padding:.78%;aspect-ratio:1;z-index:6;display:grid;place-items:center;cursor:pointer;border-radius:47% 50% 48% 45%;color:#86481a;border:none;background:conic-gradient(from 10deg,#aa5d20,#f3c07b,#fff3cc,#cc8645,#eebd73,#fff1b0,#b76c21);box-shadow:0 5px 7px #320d1f70,inset 2px 3px 4px #fff6bf,inset -3px -2px 2px #844319;transition:scale .3s}
+.seal-stage .seal-wax:hover{scale:1.09}
+.seal-wax svg{width:100%;filter:drop-shadow(1px 1px .5px #fff4d8)}
+.seal-paper{position:absolute;z-index:2;inset:6% 23.13%;clip-path:inset(24% 0 0 0);transform:translateY(2%) scale(.67);pointer-events:none}
+.seal-paper>img,.seal-paper>div,.seal-paper .press-art{width:100%;max-width:none}
+.seal-paper img{border-radius:5px;box-shadow:0 17px 32px #45182633}
+.seal-stage[data-open=true] .seal-wax{animation:snap-seal .42s both}
+.seal-stage[data-open=true] .seal-top{animation:lift-lid 1.85s .23s both}
+.seal-stage[data-open=true] :is(.seal-front,.seal-back,.seal-aura){animation:sink-letter 1.32s .81s both}
+.seal-stage[data-open=true] .seal-paper{animation:raise-card 2.15s both;pointer-events:auto;clip-path:none}
+@keyframes snap-seal{to{transform:translateZ(90px) translateY(12%) rotateZ(26deg);opacity:0;visibility:hidden}}
+@keyframes lift-lid{0%{z-index:4}25%{z-index:4;transform:rotateX(89deg)}26%{z-index:1}42%{transform:rotateX(172deg) translateY(-4%);z-index:1}100%{z-index:1;transform:translateY(119%) rotateX(175deg);opacity:0}}
+@keyframes sink-letter{0%{opacity:1}45%{opacity:1}100%{transform:translateY(120%) rotate(-7deg);opacity:0;visibility:hidden}}
+@keyframes raise-card{0%,36%{transform:translateY(2%) scale(.67);clip-path:inset(24% 0 0 0)}63%{transform:translateY(-25%) scale(.76) rotate(6deg);clip-path:inset(0)}100%{transform:translateY(0) rotate(0);clip-path:inset(-30%)}}
+.letter-confetti{position:absolute;inset:0;pointer-events:none;z-index:5}
+.letter-confetti i{position:absolute;width:6px;height:12px;background:#b58723;border-radius:50%;animation:confetti-lift 2.7s both}
+.letter-confetti i:nth-child(odd){background:#e8849e;width:8px;height:15px}
+@keyframes confetti-lift{0%{opacity:0;top:60%;transform:translateX(0)}32%{opacity:.95;top:3%;transform:translateX(-35px) rotate(144deg)}100%{opacity:0;top:100%;transform:translateX(38px) rotateY(360deg) rotateZ(540deg)}}
+dialog.seal-modal[open]{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;position:fixed;inset:0;border:0;overflow:auto;background:linear-gradient(#fff8f4b3,#fff4ed80),url(/linen.webp) right center/cover;color:var(--is-cocoa)}
+body:has(.seal-modal[open]){overflow:hidden}
+.seal-inner{min-height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:68px 0 28px;overflow:hidden}
+.seal-inner h2{font:550 clamp(28px,4vw,50px)/1.2 var(--is-romance);overflow-wrap:anywhere;max-width:90%;text-align:center}
+.seal-inner .seal-stage{width:min(100%,82svh,710px);margin:0}
+.seal-inner .seal-buttons,.seal-inner button.seal-skip{display:flex;gap:14px;align-items:center;z-index:8}
+.seal-modal button.seal-skip{position:absolute;top:16px;right:20px;background:var(--is-light);color:var(--is-cocoa);padding:10px 18px;border-radius:26px}
+.seal-modal .seal-buttons .inv-primary{background:var(--is-wine);color:var(--is-light)}
+.seal-modal .seal-paper .press-frame,.seal-modal .seal-paper .press-sheet{margin:0 auto;width:100%;max-width:none}
+.seal-modal .seal-paper select,.seal-modal .seal-paper .press-select{display:none}
+@media(prefers-reduced-motion:reduce){.seal-stage[data-open=true] :is(.seal-front,.seal-back,.seal-aura,.seal-top,.seal-wax,.letter-confetti){display:none;animation:none}.seal-stage[data-open=true] .seal-paper{animation:none;transform:none}}

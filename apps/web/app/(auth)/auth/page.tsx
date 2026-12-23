@@ -3,6 +3,8 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import {Eye,EyeOff,ArrowLeft,ArrowRight} from "lucide-react";
+import {motion,useReducedMotion} from "motion/react";
 import { api } from "@/lib/api";
 import { sanitizeRedirectPath } from "@/lib/auth-redirect";
 import { useAuth } from "@/providers/AuthProvider";
@@ -19,6 +21,8 @@ function AuthInner() {
   const [mode, setMode] = useState<AuthMode>(
     searchParams.get("mode") === "signup" ? "signup" : "login",
   );
+  const reduced=useReducedMotion();
+  const [visible,reveal]=useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -39,6 +43,7 @@ function AuthInner() {
   function switchMode(nextMode: AuthMode) {
     setError(null);
     setNotice(null);
+    setPassword("");reveal(false);setResetCode("");
     setMode(nextMode);
   }
 
@@ -46,6 +51,7 @@ function AuthInner() {
     e.preventDefault();
     setError(null);
     setNotice(null);
+    if(loading)return;
     setLoading(true);
     try {
       if (mode === "signup") {
@@ -61,7 +67,7 @@ function AuthInner() {
       } else if (mode === "forgot") {
         const res = await api.forgotPassword(email);
         setNotice(res.message);
-        setMode("reset");
+        setPassword("");reveal(false);setMode("reset");
       } else {
         const res = await api.resetPassword(email, resetCode, password);
         setAuthenticatedUser(res.user);
@@ -69,205 +75,65 @@ function AuthInner() {
         router.refresh();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Authentication failed");
+      setError(err instanceof Error && !err.message.startsWith("[") ? err.message : "Check your email and password, then try again.");
     } finally {
       setLoading(false);
     }
   }
 
   const titleByMode: Record<AuthMode, string> = {
-    login: "Sign in to continue",
+    login: "Welcome back",
     signup: "Create your account",
     forgot: "Reset your password",
     reset: "Enter your reset code",
   };
 
-  const eyebrowByMode: Record<AuthMode, string> = {
-    login: "Welcome back",
-    signup: "Host studio",
-    forgot: "Password recovery",
-    reset: "Set a new password",
-  };
-
   const subtitleByMode: Record<AuthMode, string> = {
-    login: "Enter your email and password to access your host workspace.",
-    signup: "Join InviteStudio. Create and publish invitations for ₹99 (test mode).",
+    login: "Sign in to continue designing and manage your events.",
+    signup: "Save drafts across devices and organise your invitations in one workspace.",
     forgot: "Enter your account email and we will send a 6-digit verification code.",
     reset: "Enter the 6-digit code sent to your email and choose a new password.",
   };
 
-  return (
-    <div className="flex min-h-screen items-center justify-center px-5 py-10">
-      <div className="auth-paper relative w-full max-w-md">
-        <Link href="/" className="font-display text-2xl font-bold tracking-tight">
-          Invite<span className="text-[var(--is-color-terracotta-600)]">Studio</span>
-        </Link>
-
-        <form onSubmit={handleSubmit} className="mt-7 border-t border-[var(--atelier-rule)] pt-6">
-          <p className="eyebrow">{eyebrowByMode[mode]}</p>
-          <h1 className="font-display mt-2 text-3xl tracking-tight">{titleByMode[mode]}</h1>
-          <p className="mt-2 text-sm text-[var(--is-color-ink-700)]">{subtitleByMode[mode]}</p>
-
-          {notice && (
-            <p
-              role="status"
-              className="mt-4 rounded-[8px] bg-[#f7edd6] px-3 py-2 text-sm text-[var(--is-color-ink-900)]"
-            >
-              {notice}
-            </p>
-          )}
-
-          <div className="mt-6 flex flex-col gap-4">
-            <div>
-              <label htmlFor="email" className="text-sm font-medium">
-                Email address
-              </label>
-              <input
-                id="email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="mt-1.5 min-h-11 w-full rounded-[8px] border border-[var(--is-color-ink-800)]/25 bg-white px-3 py-2.5 focus:outline-2 focus:outline-[var(--is-color-terracotta-500)]"
-                placeholder="you@example.com"
-                autoComplete={mode === "signup" ? "email" : "username"}
-              />
-            </div>
-
-            {mode === "reset" && (
-              <div>
-                <label htmlFor="reset-code" className="text-sm font-medium">
-                  Verification code
-                </label>
-                <input
-                  id="reset-code"
-                  type="text"
-                  inputMode="numeric"
-                  required
-                  value={resetCode}
-                  onChange={(e) => setResetCode(e.target.value)}
-                  className="mt-1.5 min-h-11 w-full rounded-[8px] border border-[var(--is-color-ink-800)]/25 bg-white px-3 py-2.5 font-mono tracking-widest focus:outline-2 focus:outline-[var(--is-color-terracotta-500)]"
-                  placeholder="123456"
-                  autoComplete="one-time-code"
-                />
-              </div>
-            )}
-
-            {mode !== "forgot" && (
-              <div>
-                <div className="flex items-center justify-between">
-                  <label htmlFor="password" className="text-sm font-medium">
-                    {mode === "reset" ? "New password" : "Password"}
-                  </label>
-                  {mode === "login" && (
-                    <button
-                      type="button"
-                      onClick={() => switchMode("forgot")}
-                      className="text-xs font-medium text-[var(--is-color-terracotta-600)] hover:underline"
-                    >
-                      Forgot password?
-                    </button>
-                  )}
-                </div>
-                <input
-                  id="password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="mt-1.5 min-h-11 w-full rounded-[8px] border border-[var(--is-color-ink-800)]/25 bg-white px-3 py-2.5 focus:outline-2 focus:outline-[var(--is-color-terracotta-500)]"
-                  placeholder="••••••••"
-                  autoComplete={mode === "signup" || mode === "reset" ? "new-password" : "current-password"}
-                />
-                {(mode === "signup" || mode === "reset") && (
-                  <p className="mt-1 text-[0.7rem] text-[var(--is-color-ink-600)]">
-                    At least 8 characters
-                  </p>
-                )}
-              </div>
-            )}
-
-            {mode === "signup" && (
-              <div>
-                <label htmlFor="name" className="text-sm font-medium">
-                  Your name <span className="font-normal text-[var(--is-color-ink-600)]">(optional)</span>
-                </label>
-                <input
-                  id="name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="mt-1.5 min-h-11 w-full rounded-[8px] border border-[var(--is-color-ink-800)]/25 bg-white px-3 py-2.5 focus:outline-2 focus:outline-[var(--is-color-terracotta-500)]"
-                  autoComplete="name"
-                />
-              </div>
-            )}
-
-            {error && (
-              <p role="alert" className="text-sm text-[var(--is-color-semantic-danger)]">
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="min-h-11 rounded-[8px] bg-[var(--is-color-terracotta-600)] px-5 font-medium text-[var(--is-color-paper-50)] hover:bg-[var(--is-color-terracotta-500)] disabled:opacity-50"
-            >
-              {loading
-                ? mode === "signup"
-                  ? "Creating…"
-                  : mode === "login"
-                    ? "Signing in…"
-                    : mode === "forgot"
-                      ? "Sending code…"
-                      : "Updating password…"
-                : mode === "signup"
-                  ? "Create account"
-                  : mode === "login"
-                    ? "Sign in"
-                    : mode === "forgot"
-                      ? "Send reset code"
-                      : "Reset password & sign in"}
-            </button>
-          </div>
-
-          <div className="mt-4 space-y-2 text-center text-sm text-[var(--is-color-ink-600)]">
-            {(mode === "login" || mode === "signup") && (
-              <p>
-                {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
-                <button
-                  type="button"
-                  onClick={() => switchMode(mode === "login" ? "signup" : "login")}
-                  className="font-medium text-[var(--is-color-terracotta-600)] hover:underline"
-                >
-                  {mode === "login" ? "Sign up" : "Sign in"}
-                </button>
-              </p>
-            )}
-            {(mode === "forgot" || mode === "reset") && (
-              <p>
-                Remembered your password?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchMode("login")}
-                  className="font-medium text-[var(--is-color-terracotta-600)] hover:underline"
-                >
-                  Back to sign in
-                </button>
-              </p>
-            )}
-          </div>
-        </form>
-
-        <p className="mt-6 text-center text-[0.75rem] text-[var(--is-color-ink-600)]">
-          Payments run in test mode. No real charges.
-        </p>
+  const creating=mode==="signup";
+  const credentials=mode==="login"||creating;
+  return <main className="house-auth" id="main-content">
+    <aside aria-hidden="true">
+      <div className="auth-stack">
+        {["engagement-07","wedding-09","wedding-08"].map((id,i)=><motion.img key={id} alt="" width={600} height={750} src={"/samples/"+id+".webp"}
+          initial={false} animate={{rotate:reduced?[-15,14,-3][i]:[0,[-15,14,-3][i]!],x:(i===2?0:i?46:-46)+"%"}} transition={{duration:reduced?0:.8,type:"spring"}}/>)}
       </div>
-    </div>
-  );
+    </aside>
+    <section>
+      <Link className="home-brand" href="/"><img alt="" src="/mark.svg" width={36} height={36}/>InviteStudio</Link>
+      <div className="login-paper">
+        {credentials&&<div className="auth-modes">
+          {(["login","signup"] as const).map(m=><button key={m} aria-label={m==="login"&&mode==="login"?"Sign in mode":undefined} disabled={loading} aria-pressed={mode===m} onClick={()=>switchMode(m)}>{m==="login"?"Sign in":"Sign up"}</button>)}
+        </div>}
+        <motion.form key={mode} initial={false} animate={reduced?{}:{opacity:[.5,1],y:[9,0]}} onSubmit={handleSubmit}>
+          <h1>{titleByMode[mode]}</h1>
+          <p>{safeNext.startsWith("/create?transfer=")&&credentials?"Your design is waiting. Continue to your workspace to save it.":subtitleByMode[mode]}</p>
+          {notice&&<p role="status">{notice}</p>}
+          {creating&&<label>Your name (optional)<input id="name" value={name} maxLength={80} onChange={e=>setName(e.target.value)} autoComplete="name" placeholder="Your name"/></label>}
+          <label>Email address<input id="email" type="email" placeholder="you@example.com" required maxLength={254} readOnly={mode==="reset"} value={email} onChange={e=>setEmail(e.target.value)} autoComplete={creating?"email":"username"}/></label>
+          {mode==="reset"&&<label>Verification code<input id="code" required pattern="[0-9]{6}" placeholder="6 digits" maxLength={6} autoComplete="one-time-code" inputMode="numeric" value={resetCode} onChange={e=>setResetCode(e.target.value)}/></label>}
+          {mode!=="forgot"&&<>
+            <div className="pass-head"><label htmlFor="password">{mode==="reset"?"New password":"Password"}</label>
+              {mode==="login"&&<button type="button" onClick={()=>switchMode("forgot")}>Forgot password?</button>}
+            </div>
+            <div className="show-password"><input id="password" type={visible?"text":"password"} placeholder={mode==="login"?"Your password":"At least 8 characters"} autoComplete={mode==="login"?"current-password":"new-password"} required minLength={mode==="login"?1:8} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/>
+              <button type="button" onClick={()=>reveal(!visible)} aria-label={visible?"Hide password":"Show password"}>{visible?<EyeOff size={19}/>:<Eye size={19}/>}</button>
+            </div>
+          </>}
+          {error&&<p role="alert">{error}</p>}
+          <button className="inv-primary" type="submit" disabled={loading||status==="loading"}>{loading?"Please wait…":creating?"Create account":mode==="login"?"Sign in":mode==="forgot"?"Send reset code":"Reset password & sign in"}<ArrowRight size={17}/></button>
+          {!credentials&&<button type="button" className="back-login" onClick={()=>switchMode("login")}><ArrowLeft size={16}/> Back to sign in</button>}
+        </motion.form>
+      </div>
+      <Link href="/showcase">Browse templates without an account ↗</Link>
+    </section>
+  </main>
 }
-
 export default function AuthPage() {
   return (
     <Suspense>

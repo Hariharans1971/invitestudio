@@ -9,6 +9,7 @@ import { pickTextColor } from "@/lib/contrast";
 import { enrichTemplatePalettes } from "@/lib/palettes";
 import { api, type GuestInvitation } from "@/lib/api";
 import { TripPlan } from "@/components/TripPlan";
+import {LetterModal} from "@/components/unbox/Letter";
 import {ScrollEntranceDoors} from "@/components/marketing/ScrollEntranceDoors";
 import { GreetingCard, bestContrastOn } from "@/components/card/GreetingCard";
 import { InvitationEnvelope } from "@/components/card/InvitationEnvelope";
@@ -30,6 +31,7 @@ export function GuestInvitationClient() {
   const [password, setPassword] = useState("");
   const [pwError, setPwError] = useState<string | null>(null);
   const [lang, setLang] = useState<"en" | "ta">("en");
+  const [letter,setLetter]=useState(false);
   const [palace,setPalace]=useState(false);
   const [opened, setOpened] = useState(false);
   const [watch,setWatch]=useState(false);
@@ -44,7 +46,8 @@ export function GuestInvitationClient() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const view=new URLSearchParams(window.location.search).get("view");
     setOrigin(window.location.origin);
-    if(reduced||view==="card"||view==="video"||view==="palace")setOpened(true);
+    if(reduced||view==="card"||view==="video"||view==="palace"||view==="envelope")setOpened(true);
+    if(view==="envelope"&&!reduced)setLetter(true);
     if(view==="palace"&&!reduced)setPalace(true);
     if(view==="video"&&!reduced)setWatch(true);
     return () => {
@@ -201,7 +204,7 @@ export function GuestInvitationClient() {
       className={`min-h-screen overflow-x-clip transition-colors duration-300 ${elderMode ? "text-lg leading-relaxed" : ""}`}
       style={{ background: outerBackdrop, color: controlFg }}
     >
-      {/* Clean floating guest controls */}
+      {letter&&<LetterModal guest content={content} lang={lang} close={()=>setLetter(false)}/>}
       <div className="mx-auto flex max-w-[1000px] flex-wrap items-center justify-between gap-2 px-5 pt-5">
         {bilingual ? (
           <div

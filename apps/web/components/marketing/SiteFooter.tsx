@@ -25,6 +25,9 @@ export function SiteFooter() {
           <nav className="grid grid-cols-2 gap-x-10 gap-y-2.5 text-sm sm:grid-cols-3" aria-label="Footer">
             {[
               { href: "/studio", label: "Free studio" },
+              { href: "/palace", label: "Palace entrance" },
+              { href: "/sets", label: "Card sets" },
+              { href: "/planning", label: "Guest planning" },
               { href: "/showcase", label: "Templates" },
               { href: "/features", label: "Features" },
               { href: "/how-it-works", label: "How it works" },

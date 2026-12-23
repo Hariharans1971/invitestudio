@@ -6,6 +6,7 @@ import "@fontsource-variable/noto-sans-tamil";
 import "@fontsource/great-vibes/latin.css";
 import "./globals.css";
 import "./celebrate.css";
+import "./house.css";
 import { ProductSurface } from "@/components/ProductSurface";
 
 export const metadata: Metadata = {

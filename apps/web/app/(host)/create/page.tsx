@@ -299,6 +299,13 @@ function EditorInner() {
     }catch(err){setSaveState("error");setError(err instanceof Error?err.message:"Save failed")}
     finally{pending.current=false}
   },[content,user,invitationId,picture,transfer,invitationParam,router,resetHistory]);
+  const autoSaved=useRef(false);
+  const saveOnEntry=searchParams.get("save")==="1";
+  useEffect(()=>{
+    if(!saveOnEntry||!transfer||!content||!user||autoSaved.current||invitationId||invitationParam)return;
+    autoSaved.current=true;
+    void persist().then(id=>{if(id)router.replace("/create?invitation="+id)});
+  },[saveOnEntry,transfer,content,user,invitationId,invitationParam,persist,router]);
   const saveCloud=async()=>{await persist()};
   const runHealth=async()=>{
     const id=await persist();if(!id)return;
