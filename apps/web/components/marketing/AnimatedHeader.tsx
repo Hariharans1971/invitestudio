@@ -5,7 +5,7 @@ import Link from "next/link";
 import {ArrowUpRight,ChevronDown,Menu,X,Heart} from "lucide-react";
 import {useAuth} from "@/providers/AuthProvider";
 
-const links=[["/story","3D stories"],["/how-it-works","How it works"],["/features","Features"],["/pricing","Pricing"]] as const;
+const links=[["/story","3D stories"],["/#sets","Card sets"],["/features","Features"],["/pricing","Pricing"]] as const;
 export function AnimatedHeader(){
   const path=usePathname();
   const logged=useAuth().status==="authenticated";
@@ -29,7 +29,7 @@ export function AnimatedHeader(){
         <Link className="inv-mobile" href="/showcase">Templates</Link>
         {open==="categories"&&<div className="inv-dropdown">
           <Link href="/showcase">All templates</Link>
-          {["wedding","engagement","birthday","housewarming","baby-shower","anniversary","reception"].map(cat=><Link href={"/showcase?occasion="+cat} key={cat}>{cat.replace("-"," ")}</Link>)}
+          {["wedding","engagement","birthday","housewarming","baby-shower","anniversary","reception","festival","naming-ceremony","graduation"].map(cat=><Link href={"/showcase?occasion="+cat} key={cat}>{cat.replace("-"," ")}</Link>)}
           <Link href="/showcase?saved=1"><Heart size={16}/> Saved designs</Link>
         </div>}</div>
         {links.map(([href,label])=><Link key={href} href={href} aria-current={path===href?"page":undefined}>{label}</Link>)}

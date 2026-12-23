@@ -9,6 +9,7 @@ import { pickTextColor } from "@/lib/contrast";
 import { enrichTemplatePalettes } from "@/lib/palettes";
 import { api, type GuestInvitation } from "@/lib/api";
 import { TripPlan } from "@/components/TripPlan";
+import {ScrollEntranceDoors} from "@/components/marketing/ScrollEntranceDoors";
 import { GreetingCard, bestContrastOn } from "@/components/card/GreetingCard";
 import { InvitationEnvelope } from "@/components/card/InvitationEnvelope";
 import { LiveCountdown } from "@/components/card/LiveCountdown";
@@ -29,6 +30,7 @@ export function GuestInvitationClient() {
   const [password, setPassword] = useState("");
   const [pwError, setPwError] = useState<string | null>(null);
   const [lang, setLang] = useState<"en" | "ta">("en");
+  const [palace,setPalace]=useState(false);
   const [opened, setOpened] = useState(false);
   const [watch,setWatch]=useState(false);
   const [origin,setOrigin]=useState("");
@@ -42,7 +44,8 @@ export function GuestInvitationClient() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const view=new URLSearchParams(window.location.search).get("view");
     setOrigin(window.location.origin);
-    if(reduced||view==="card"||view==="video")setOpened(true);
+    if(reduced||view==="card"||view==="video"||view==="palace")setOpened(true);
+    if(view==="palace"&&!reduced)setPalace(true);
     if(view==="video"&&!reduced)setWatch(true);
     return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -193,7 +196,7 @@ export function GuestInvitationClient() {
 
   const speechAvailable = typeof window !== "undefined" && "speechSynthesis" in window;
 
-  return (
+  const invitation=(
     <div
       className={`min-h-screen overflow-x-clip transition-colors duration-300 ${elderMode ? "text-lg leading-relaxed" : ""}`}
       style={{ background: outerBackdrop, color: controlFg }}
@@ -384,4 +387,5 @@ export function GuestInvitationClient() {
       )}
     </div>
   );
+  return palace?<ScrollEntranceDoors guest={content.names[lang]||content.names.en||content.names.ta||""} ta={lang==="ta"}>{invitation}</ScrollEntranceDoors>:invitation;
 }

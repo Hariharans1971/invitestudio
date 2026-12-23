@@ -1,7 +1,7 @@
 "use client";
 import {useState,useEffect} from "react";
 import Link from "next/link";
-import {ArrowRight,Search,Heart,LayoutGrid,HeartHandshake,Cake,House,Baby,PartyPopper,Gem,Flower2,PenLine,X,SlidersHorizontal} from "lucide-react";
+import {Lamp,GraduationCap,ArrowRight,Search,Heart,LayoutGrid,HeartHandshake,Cake,House,Baby,PartyPopper,Gem,Flower2,PenLine,X,SlidersHorizontal} from "lucide-react";
 import {folios,headlines,phrases} from "@/lib/folio";
 import {editions,editionIds,occasion} from "@/lib/heritage";
 import {photos} from "@/lib/photography";
@@ -30,7 +30,8 @@ export function Specimen({id,category,ink="default",personal=""}:{id:string;cate
 const categories=[
   ["","All",LayoutGrid],["wedding","Wedding",HeartHandshake],["birthday","Birthday",Cake],
   ["engagement","Engagement",Gem],["housewarming","Housewarming",House],
-  ["baby-shower","Baby shower",Baby],["anniversary","Anniversary",Flower2],["reception","Reception",PartyPopper]
+  ["baby-shower","Baby shower",Baby],["anniversary","Anniversary",Flower2],["reception","Reception",PartyPopper],
+  ["festival","Festival",Lamp],["naming-ceremony","Naming ceremony",Heart],["graduation","Graduation",GraduationCap]
 ] as const;
 const favoriteKey="invitestudio-fav-templates";
 export function Library({home=false,initial="",favorites=false}:{home?:boolean;initial?:string;favorites?:boolean}){

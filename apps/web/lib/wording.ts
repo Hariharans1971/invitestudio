@@ -39,7 +39,7 @@ export function editCard(prev:Card,patch:Partial<Card>):Card{
 export function distinct(parts:string[]){
   return parts.filter((s,i)=>s.trim()&&!parts.slice(0,i).some(t=>same(t,s)));
 }
-export const tamilOccasions:Record<string,string>={wedding:"திருமணம்",engagement:"நிச்சயதார்த்தம்",birthday:"பிறந்தநாள்",housewarming:"புதுமனை புகுவிழா",anniversary:"திருமண நாள்","baby-shower":"வளைகாப்பு",reception:"வரவேற்பு"};
+export const tamilOccasions:Record<string,string>={wedding:"திருமணம்",engagement:"நிச்சயதார்த்தம்",birthday:"பிறந்தநாள்",housewarming:"புதுமனை புகுவிழா",anniversary:"திருமண நாள்","baby-shower":"வளைகாப்பு",reception:"வரவேற்பு","naming-ceremony":"பெயர் சூட்டு விழா",festival:"திருவிழா",graduation:"பட்டமளிப்பு விழா"};
 export function shareText(c:Card,language:"en"|"ta"="en"){
   const tamil=c.languages.length===1?c.languages[0]==="ta":language==="ta";
   if(tamil){

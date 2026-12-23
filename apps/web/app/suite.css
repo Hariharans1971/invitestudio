@@ -33,4 +33,4 @@
 @keyframes suite-arrive{from{opacity:.3;transform:perspective(800px) rotateX(-9deg) translateY(8px)}}
 @media(max-width:1000px){.suite-tour,.ed-focus>.suite-plan{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:780px){.suite-guest{grid-template-columns:minmax(0,1fr);max-width:500px}.suite-guest>div:first-child{position:static}}
-@media(max-width:550px){.suite-reply{grid-template-columns:1fr;gap:16px}.suite-reply canvas{max-width:155px;margin:auto}.suite-tour{padding-bottom:32px}.suite-buttons button{padding:10px 12px}}
+@media(max-width:550px){.suite-reply{grid-template-columns:1fr;gap:16px}.suite-reply canvas{max-width:155px;margin:auto}.suite-tour{padding-bottom:32px}.suite-buttons button{padding:10px 12px}}.suite-trip label select{border:1px solid var(--is-edge);border-radius:8px;padding:8px;color:var(--is-cocoa);background:var(--is-light);min-width:0;max-width:57%}

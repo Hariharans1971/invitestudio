@@ -7,7 +7,11 @@ export const editions = [
   ["birthday-08","Birthday bear","Aanya turns one","Join us for cake and fun","Maple Garden"],
   ["baby-shower-01","Little dreamer","Oh, baby!","A little one is on the way","Jasmine Hall"],
   ["reception-01","Midnight gold","Diya & Akash","An evening of celebration","The Grand Ballroom"],
-  ["anniversary-01","Lemon coast","Leela & Hari","Celebrating 25 years","Ocean Terrace"]
+  ["anniversary-01","Lemon coast","Leela & Hari","Celebrating 25 years","Ocean Terrace"],
+  ["wedding-10","Temple bells","Kavin & Nila","Join us for our wedding","Madurai"],
+  ["naming-ceremony-01","Rose cradle","Little Anika","Celebrate our little one","Chennai"],
+  ["festival-01","Festival of lights","Diwali","An evening of light and joy","Lotus Garden"],
+  ["graduation-01","Golden tassel","Class of 2027","Join us to celebrate Priya","Auditorium"]
 ] as const;
 export const editionIds:string[]=editions.map(e=>e[0]);
 export function occasion(id:string){
@@ -17,7 +21,7 @@ export const signature = "'Great Vibes', 'Noto Sans Tamil Variable', cursive";
 const sheets = new Map<string,Promise<HTMLImageElement>>();
 const loaded:HTMLImageElement[]=[];
 export async function loadEdition(index:number){
-  const src=index<4?"/art.webp":"/party.webp";
+  const src=index<4?"/art.webp":index<8?"/party.webp":"/festive.webp";
   if(!sheets.has(src)){
     const img=new Image();
     img.src=src;

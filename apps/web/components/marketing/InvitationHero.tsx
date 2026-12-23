@@ -4,7 +4,7 @@ import Link from "next/link";
 import {ArrowRight,Play,Check,ChevronLeft,ChevronRight} from "lucide-react";
 import {Specimen} from "../PressLibrary";
 import {editions,occasion} from "@/lib/heritage";
-const order=[0,2,4,3,7,5,6,1];
+const order=[0,2,8,4,9,3,10,7,5,11,6,1];
 export function InvitationHero(){
   const [at,select]=useState(0);
   const start=useRef<number|null>(null);
@@ -23,15 +23,25 @@ export function InvitationHero(){
         <div className="inv-perks">{["Free downloads","No watermark","No signup to design"].map(t=><span key={t}><Check size={15} strokeWidth={2.5}/>{t}</span>)}</div>
       </div>
       <div className="inv-carousel" role="region" aria-label="Featured invitations" aria-roledescription="carousel">
-        <div className="inv-fan" onTouchStart={e=>{start.current=e.touches[0]?.clientX??null}} onTouchEnd={e=>{
+        <div className="inv-fan" onPointerMove={e=>{
+          if(e.pointerType!=="mouse"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+          const box=e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty("--tilt",((e.clientX-box.left)/box.width-.5)*15+"deg");
+        }} onPointerLeave={e=>e.currentTarget.style.removeProperty("--tilt")} onTouchStart={e=>{start.current=e.touches[0]?.clientX??null}} onTouchEnd={e=>{
           const dx=(e.changedTouches[0]?.clientX??0)-(start.current??0);
           if(start.current!==null&&Math.abs(dx)>42)turn(dx<0?1:-1);start.current=null;
         }}>
-          {[-1,0,1].map(offset=>{
-            const [id,name]=editions[order[(at+offset+order.length)%order.length]!]!;
-            const art=<Specimen id={id} category={occasion(id)}/>;
-            return offset===0?<Link key={id} className="inv-print front" aria-label={"Personalise "+name} href={"/studio?template="+id}>{art}</Link>:
-            <button key={id} className={"inv-print "+(offset<0?"left":"right")} aria-label={"Preview "+name} onClick={()=>turn(offset)}>{art}</button>
+          {order.map((edition,i)=>{
+            const [id,name]=editions[edition]!;
+            const position=(i-at+order.length)%order.length;
+            const offset=position===order.length-1?-1:position;
+            const away=offset>1;
+            return <Link key={id} href={"/studio?template="+id}
+              className={"inv-print "+(away?"away":offset===0?"front":offset<0?"left":"right")}
+              tabIndex={away?-1:0} aria-hidden={away} aria-label={(offset===0?"Personalise ":"Preview ")+name}
+              onClick={e=>{if(offset){e.preventDefault();turn(offset)}}}>
+              <Specimen id={id} category={occasion(id)}/>
+            </Link>
           })}
         </div>
         <div className="inv-controls">

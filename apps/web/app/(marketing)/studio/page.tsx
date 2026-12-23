@@ -15,6 +15,7 @@ import {api,type InvitationContent} from "@/lib/api";
 import {AnimatedHeader} from "@/components/marketing/AnimatedHeader";
 import {GreetingCard} from "@/components/card/GreetingCard";
 import {emptyContent} from "@/components/editor/types";
+import {PalaceButton} from "@/components/PalaceButton";
 import {SchedulePanel} from "@/components/editor/SchedulePanel";
 import {VenuesPanel} from "@/components/editor/VenuesPanel";
 import {starters,Specimen,catalogue} from "@/components/PressLibrary";
@@ -56,6 +57,16 @@ function Studio(){
   useEffect(()=>{exportId.current++},[card,image,page,lang]);
   useEffect(()=>()=>{if(file)URL.revokeObjectURL(file.url)},[file]);
   const [notice,tell]=useState("");
+  const setId=params.get("set");
+  useEffect(()=>{
+    if(!setId)return;
+    try{
+      const {content}=readTransfer("set-"+setId);
+      if(content.appearance.templateId!==initial)throw Error();
+      setCard(content);
+      tell("Matching set ready. Review suggested times in Schedule and add your venue.");
+    }catch{tell("This set expired or belongs to a different tab. Start a new set from the home page.")}
+  },[setId,initial]);
   const [panel,open]=useState(initial.startsWith("birthday-")||editionIds.includes(initial)||personal?"Wording":"Design");
   const [past,remember]=useState<InvitationContent[]>([]);
   const [future,redo]=useState<InvitationContent[]>([]);
@@ -164,7 +175,7 @@ function Studio(){
         </div>
         <GreetingCard language={lang} localPhoto={image?.url} crop={image?.crop} content={card} template={null} editable={!preview} onEditContent={update} onPage={i=>{select(i);setFile(null)}} page={index}/>
         
-        <div className="press-filters maker-exports"><StoryButton lang={lang} content={card} local={image?.url} crop={image?.crop}/>{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>{tell("");const id=++exportId.current;void exportInvitationImage(card,ink,f,lang,index,image?.url,image?.crop,tell).then(result=>{if(result){if(exportId.current===id)setFile(result);else URL.revokeObjectURL(result.url)}})}}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}
+        <div className="press-filters maker-exports"><PalaceButton card={card} lang={lang} photo={image?.url} crop={image?.crop}/><StoryButton lang={lang} content={card} local={image?.url} crop={image?.crop}/>{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>{tell("");const id=++exportId.current;void exportInvitationImage(card,ink,f,lang,index,image?.url,image?.crop,tell).then(result=>{if(result){if(exportId.current===id)setFile(result);else URL.revokeObjectURL(result.url)}})}}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}
         {card.ceremonies.length*card.languages.length>1&&<button onClick={()=>{tell("");void printSuite(card,image?.url,image?.crop).catch(e=>tell(e instanceof Error?e.message:"Check your photo and try again"))}}>Print all ({card.ceremonies.length*card.languages.length} pages)</button>}</div>
         {file&&<p role="status">Card ready - <a className="underline" download={file.name} href={file.url}>Save {file.name}</a>{sharing&&<button className="ml-3 underline" onClick={shareFile}>Share image</button>}</p>}
         <p>Free downloads without a watermark{card.ceremonies.length>1?" - exports the selected ceremony":""}</p>

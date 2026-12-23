@@ -37,7 +37,7 @@ export function InvitationShare({slug,id,title}:{slug:string;id:string;title:str
     <h2>Share your invitation</h2>
     <p>One link includes the card, 3D video and RSVP. Choose what guests see first.</p>
     <div className="invite-actions" role="group" aria-label="Start invitation with">
-      {(["card","video"] as const).map(v=><button key={v} aria-pressed={view===v} onClick={()=>{if(view!==v){setQR("");setView(v);notice("")}}}>{v==="card"?"Card first":"Video first"}</button>)}
+      {(["card","video","palace"] as const).map(v=><button key={v} aria-pressed={view===v} onClick={()=>{if(view!==v){setQR("");setView(v);notice("")}}}>{v==="card"?"Card first":v==="video"?"Video first":"Palace doors"}</button>)}
     </div>
     <div className="invite-send">
       <div>
