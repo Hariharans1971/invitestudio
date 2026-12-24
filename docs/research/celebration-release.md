@@ -149,3 +149,23 @@ Twelve illustrated layouts join the existing catalogue. Temple bells, Rose cradl
 ## First validation sprint
 
 Recruit Tamil-speaking families, mixed-language households and independent planners. Give every participant the same fictional three-function invitation. Ask them to personalise two designs, correct an overnight overlap, send a test link to a second device and produce dinner and pickup counts without disclosing guest notes. Observe without coaching. Record only task outcomes and times with permission. Ask where they expected a charge and which details they would not share with a vendor. Repeat after changes before setting conversion or retention targets.
+
+## Palace comparison
+
+[Palace](https://invitestudio-palace.vercel.app/) opens with peacock doors. [Celebrate](https://invitestudio-celebrate.vercel.app/) opens with a card carousel. Both are evaluation builds. Compare how quickly someone can reach the correct card, spot the language controls and create a file they can send. Keep Templates accessible in the navigation without a forced animation.
+
+### Additional public reference review
+
+| Reference | What informed the new design |
+| --- | --- |
+| [Greenvelope](https://www.greenvelope.com/) and [Paperless Post](https://www.paperlesspost.com/cards) | Public samples, personalised cards and digital delivery belong together. In Palace, the selected card appears in the scroll scene, envelope and film preview. Sample times and places never become a new host's event details. |
+| [Greetings Island weddings](https://www.greetingsisland.com/invitations/wedding) and [Joy](https://withjoy.com/wedding-website/) | Wedding stationery spans several pieces. Schedules and guest replies must remain easy to find after the first impression. Palace can collect the bilingual versions of multiple ceremony cards into one phone image. Guests can exit to the invitation and RSVP after watching a story. |
+| [Codrops marquee](https://tympanus.net/codrops/2020/03/31/css-only-marquee-effect/), [GSAP seamless loop](https://gsap.com/docs/v3/HelperFunctions/helpers/seamlessLoop/) and [W3C pause guidance](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide) | The continuous row has two runs and one accessible sequence. Auto-scroll pauses on focus, hover or touch and stops offscreen. Reduced motion gets a single manual row. |
+| [Motion scroll values](https://motion.dev/docs/react-use-scroll) and [scroll-driven demos](https://scroll-driven-animations.style/) | A single progress value directs the envelope flap, seal, letter and tilt. Scroll backward to reverse it. The homepage doors reverse too. On a shared guest link the doors retire once opened to prevent an interaction conflict with the video. |
+| [Awwwards scrolling](https://www.awwwards.com/websites/scrolling/), [MotionSites](https://www.motionsites.ai/), [GetLayers](https://www.getlayers.ai/) and [Design Spells](https://designspells.com/) | Use depth at the entrance, on the design itself and at the envelope. Keep form fields and the editor stationary. The night landscape was made for this version. |
+
+This round reviewed publicly readable pages and documentation. Dribbble returned no readable content, and WedMeGood blocked the request. The earlier walkthroughs above provide the interaction evidence. No market ranking or conversion improvement has been established.
+
+### Suggested comparison exercise
+
+Give each participant the same names, ceremony schedule and file request, and alternate which version they see first. Record time to first correct file, wrong taps, exits during the entrance and any mistaken sample details. Have a second person open a test link on a phone, reach RSVP, choose events and save directions. Check Tamil readability, motion sensitivity and low-bandwidth phones separately.

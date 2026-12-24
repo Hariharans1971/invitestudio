@@ -1,6 +1,6 @@
 # PROJECT_STATUS — InviteStudio
 
-Last updated 2026-12-23. See the Invitation design and account release at the end for current scope and verification.
+Last updated 2026-12-24. See the Palace comparison at the end for current scope and verification.
 
 ## 2026-12-21 - One published invitation for card and video
 
@@ -427,3 +427,13 @@ The approved Celebrate alias now serves web application commit `26ba1b1` from `f
 - The local workspace type and package tests passed. FastAPI passed all 64 tests with a Starlette test client deprecation warning.
 - Both production builds passed. The customer app generated 41 pages. All four local production browser scenarios passed in e2e/specs/auth.spec.ts. They cover protected routes, sign-up and refresh persistence, sign-out, restored sign-in destination, handling an unavailable session endpoint, password reset using the local mock provider, and creating, saving, reloading and finding a cloud invitation from an anonymous design. No account was created on the public deployment. Production reset-email delivery is unverified.
 - To repeat, run the FastAPI mock instance on port 8100, set API_BASE_URL_INTERNAL=http://127.0.0.1:8100 and INVITESTUDIO_BUILD_DIR=.next-verify, then run pnpm turbo run typecheck test followed by pnpm turbo run build. Use the same variables for Next start, run the auth tests locally and keep mock recovery confined to that instance.
+
+## 2026-12-24 • Palace comparison
+
+[Palace](https://invitestudio-palace.vercel.app/) is the public comparison for app commit 89c9559 on feat/palace-edition. The original and Celebrate aliases were checked against their prior deployment IDs and remain unchanged. Only the Palace alias has a new public access override.
+
+- Added the illustrated night scene, a daylight option, scroll-driven doors and envelope, a moving gallery with pause and keyboard support, and shared tab preview wording across the fan, comparisons, sets, 3D samples, films and editor. Guest links use lightweight entrances. They drop the scroll runway once opened to preserve access to video and RSVP.
+- Grouped editor tools into Save, Preview and Download. Publishing lives in Review & share. One phone PNG can contain up to 12 ceremony and language combinations. Print all remains available for longer sets.
+- Local production verification passed both builds, all package type and test commands, 29 core tests and 64 FastAPI tests. FastAPI still reports the Starlette test client deprecation warning. All 48 Playwright cases from auth.spec.ts and landing.spec.ts passed across desktop and phone-sized Chromium using the local API on port 8100. These include the original two regressions found during this pass, the night entrance video transition and the next design in the envelope.
+- All 31 anonymous Vercel route, asset, API and access checks returned their expected statuses. Phone viewport checks on the public build passed for the Tamil homepage to studio workflow and the night guest link to film and RSVP using a synthetic guest response. Separate live desktop and phone runs checked gallery movement and pause, opening the personalised envelope and arriving in the studio with the same headline.
+- Payment remains in test mode. Physical-device testing, production email recovery, merchant onboarding and the enterprise launch checks in docs/research/celebration-release.md remain open. No live payment was attempted.
