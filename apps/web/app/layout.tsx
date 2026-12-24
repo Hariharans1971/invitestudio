@@ -7,6 +7,7 @@ import "@fontsource/great-vibes/latin.css";
 import "./globals.css";
 import "./celebrate.css";
 import "./house.css";
+import "./jade.css";
 import { ProductSurface } from "@/components/ProductSurface";
 
 export const metadata: Metadata = {

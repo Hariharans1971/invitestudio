@@ -1,5 +1,8 @@
 "use client";
+import {ChevronDown,Undo2,Redo2,Download,Eye,Save} from "lucide-react";
+import type {ReactNode} from "react";
 import {occasion,editionIds} from "@/lib/heritage";
+import {applyHeading,readHeading} from "@/lib/heading";
 import {review} from "@/lib/review";
 import {folios} from "@/lib/folio";
 import {StoryButton} from "@/components/Story";
@@ -22,8 +25,30 @@ import {VenuesPanel} from "@/components/editor/VenuesPanel";
 import {starters,Specimen,catalogue} from "@/components/PressLibrary";
 import {colors,design,styles} from "@/lib/press";
 import {DESIGNER_PALETTES} from "@/lib/palettes";
-import {exportInvitationImage,printSuite} from "@/lib/export-card";
+import {exportInvitationImage,printSuite,exportSet} from "@/lib/export-card";
 import {useAuth} from "@/providers/AuthProvider";
+
+function Tools({title,children}:{title:"Save"|"Preview"|"Download";children:ReactNode}){
+  const box=useRef<HTMLDetailsElement>(null);
+  const Icon=title==="Preview"?Eye:title==="Save"?Save:Download;
+  useEffect(()=>{
+    const el=box.current!;
+    function close(e:Event){
+      if(el.open&&!el.contains(e.target as Node)&&!el.querySelector("dialog[open]"))el.open=false;
+    }
+    document.addEventListener("pointerdown",close);
+    document.addEventListener("focusin",close);
+    return ()=>{document.removeEventListener("pointerdown",close);document.removeEventListener("focusin",close)};
+  },[]);
+  return <details ref={box} className="studio-tools" onKeyDown={e=>{
+    if(e.key==="Escape"&&!box.current?.querySelector("dialog[open]")){
+      box.current!.open=false;box.current!.querySelector("summary")?.focus();
+    }
+  }}>
+    <summary><Icon size={17}/>{title}<ChevronDown size={15}/></summary>
+    <div onClick={e=>{if(title!=="Preview"&&(e.target as Element).closest("button"))box.current!.open=false}}>{children}</div>
+  </details>
+}
 
 function fresh(id:string){
   const c=emptyContent(occasion(id),id);
@@ -39,6 +64,7 @@ function Studio(){
   const motion=params.get("motion");
   const treatment=motion==="palace"||motion==="deck"||motion==="foil"||motion==="ripple"?motion:undefined;
   const personal=params.get("personal")==="1";
+  const shared=params.get("heading")==="1";
   const [viewLang,switchLang]=useState<"en"|"ta">("en");
   const [today,date]=useState("");
   useEffect(()=>{const now=new Date();date(new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10))},[]);
@@ -46,12 +72,17 @@ function Studio(){
   const [card,setCard]=useState(()=>fresh(initial));
   const lang=card.languages.length===1?card.languages[0]!:viewLang;
   useEffect(()=>{
+    if(shared){
+      const name=readHeading();
+      if(name)setCard(prev=>applyHeading(prev,name));
+      return;
+    }
     if(!personal)return;
     try{
       const text=sessionStorage.getItem("inv-preview:"+initial);
-      if(text)setCard(prev=>editCard(prev,{names:{en:text,ta:""}}));
+      if(text)setCard(prev=>applyHeading(prev,text));
     }catch{}
-  },[initial,personal]);
+  },[initial,personal,shared]);
   const [image,setImage]=useState<LocalPhoto>();
   useEffect(()=>{const url=image?.url;return ()=>{if(url)URL.revokeObjectURL(url)}},[image?.url]);
   const [file,setFile]=useState<{url:string;name:string;blob:Blob}|null>(null);
@@ -90,7 +121,7 @@ function Studio(){
     }catch{tell("Unable to save in this tab. Allow storage or use a smaller picture.")}
   }
   async function restore(){
-    if((past.length||image||card.names.en)&&!confirm("Replace the current card with your saved draft?"))return;
+    if((past.length||image||card.names.en||card.names.ta||setId)&&!confirm("Replace the current card with your saved draft?"))return;
     try{
       const draft=readTransfer("studio");
       let photo:LocalPhoto|undefined;
@@ -158,13 +189,14 @@ function Studio(){
   const index=card.ceremonies[page]?page:0;
   return <><AnimatedHeader/><main className="press-wrap maker" id="main-content">
     <div className="press-tools"><div><h1>{styles[design(templateId)]}</h1><span className="maker-sub">{card.category.replaceAll("-"," ")} invitation</span></div>
-      <div className="press-filters"><button disabled={!past.length} onClick={()=>travel(true)}>Undo</button>
-      <button disabled={!future.length} onClick={()=>travel(false)}>Redo</button>
+      <div className="press-filters"><button aria-label="Undo" title="Undo" disabled={!past.length} onClick={()=>travel(true)}><Undo2 size={16}/></button>
+      <button aria-label="Redo" title="Redo" disabled={!future.length} onClick={()=>travel(false)}><Redo2 size={16}/></button>
+      <Tools title="Save">
       <button onClick={saveDraft}>Save in tab</button>
       <button disabled={busy} onClick={()=>void publish(true)}>{status==="authenticated"?"Save to account":"Sign in & save"}</button>
-      {saved&&<button onClick={restore}>Restore draft</button>}
+      {saved&&<button onClick={restore}>Restore draft</button>}</Tools>
       <button aria-pressed={preview} onClick={()=>showPanel(preview?"Wording":"Guest view")}>{preview?"Back to editing":"Review & share"}</button>
-      <button className="press-cta" disabled={busy} onClick={()=>void publish()}>{busy?"Preparing…":"Live RSVP - ₹99 test"}</button></div></div>
+      </div></div>
     {notice&&<p role="status">{notice}</p>}
     <div className="press-desk">
       <div className="press-stage">
@@ -179,10 +211,19 @@ function Studio(){
         </div>
         <GreetingCard language={lang} localPhoto={image?.url} crop={image?.crop} content={card} template={null} editable={!preview} onEditContent={update} onPage={i=>{select(i);setFile(null)}} page={index}/>
         
-        <div className="press-filters maker-exports"><LetterButton content={card} lang={lang} photo={image?.url} crop={image?.crop}/><PalaceButton card={card} lang={lang} photo={image?.url} crop={image?.crop}/><StoryButton initialStyle={treatment} lang={lang} content={card} local={image?.url} crop={image?.crop}/>{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>{tell("");const id=++exportId.current;void exportInvitationImage(card,ink,f,lang,index,image?.url,image?.crop,tell).then(result=>{if(result){if(exportId.current===id)setFile(result);else URL.revokeObjectURL(result.url)}})}}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}
-        {card.ceremonies.length*card.languages.length>1&&<button onClick={()=>{tell("");void printSuite(card,image?.url,image?.crop).catch(e=>tell(e instanceof Error?e.message:"Check your photo and try again"))}}>Print all ({card.ceremonies.length*card.languages.length} pages)</button>}</div>
+        <div className="press-filters maker-exports"><Tools title="Preview"><LetterButton content={card} lang={lang} photo={image?.url} crop={image?.crop}/><PalaceButton card={card} lang={lang} photo={image?.url} crop={image?.crop}/><StoryButton initialStyle={treatment} lang={lang} content={card} local={image?.url} crop={image?.crop}/></Tools><Tools title="Download">{(["png","jpeg","print"] as const).map(f=><button key={f} onClick={()=>{tell("");const id=++exportId.current;void exportInvitationImage(card,ink,f,lang,index,image?.url,image?.crop,tell).then(result=>{if(result){if(exportId.current===id)setFile(result);else URL.revokeObjectURL(result.url)}})}}>{f==="print"?"Print / PDF":f==="png"?"Download PNG":"Download JPG"}</button>)}
+        {card.ceremonies.length*card.languages.length>1&&<>
+        <button onClick={async()=>{
+          const id=++exportId.current;tell("Preparing all cards…");
+          try{
+            const result=await exportSet(card,image?.url,image?.crop);
+            if(id===exportId.current){setFile(result);tell("")}
+            else URL.revokeObjectURL(result.url);
+          }catch(err){tell(err instanceof Error?err.message:"Use Print all to save this set.")}
+        }}>All cards in one image</button>
+        <button onClick={()=>{tell("");void printSuite(card,image?.url,image?.crop).catch(e=>tell(e instanceof Error?e.message:"Check your photo and try again"))}}>Print all ({card.ceremonies.length*card.languages.length} pages)</button></>}</Tools></div>
         {file&&<p role="status">Card ready - <a className="underline" download={file.name} href={file.url}>Save {file.name}</a>{sharing&&<button className="ml-3 underline" onClick={shareFile}>Share image</button>}</p>}
-        <p>Free downloads without a watermark{card.ceremonies.length>1?" - exports the selected ceremony":""}</p>
+        {card.ceremonies.length>1&&<p>Single cards use the selected ceremony.</p>}
       </div>
       <section id="studio-controls"><div className="maker-tabs">{["Wording","Design","Photo","Schedule","Venue"].map(x=><button key={x} aria-pressed={panel===x} onClick={()=>showPanel(x)}>{x}</button>)}</div>
       {panel==="Wording"?<DetailsPanel content={card} update={update}/>:panel==="Design"?<>
@@ -200,6 +241,7 @@ function Studio(){
         <h2>Before you share</h2>
         {checks.length?<><p>Check these details, or skip any you don’t need.</p>
         {checks.map((c,i)=><button key={i} onClick={()=>{select(c.index);setFile(null);showPanel(c.panel)}}>{c.message}<span>{c.panel} →</span></button>)}</>:<p>Headline, schedule and location are filled in.</p>}
+        <button className="press-cta" disabled={busy} onClick={()=>void publish()}>{busy?"Preparing…":"Publish with RSVP · ₹99 test"}</button>
         <h3>WhatsApp message</h3>
         <p className="maker-message">{shareText(card,lang)||"Your invitation text will appear here"}</p>
         <button className="press-cta" onClick={copy}>Copy for WhatsApp</button>

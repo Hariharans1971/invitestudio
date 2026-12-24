@@ -60,3 +60,36 @@ export async function printSuite(card:InvitationContent,local?:string,crop?:Crop
   document.body.append(wrap);
   try{window.print()}finally{wrap.remove()}
 }
+
+// One phone image in ceremony order, with translations next to each original.
+// Bound the raster size so that creating a set does not exhaust a mobile canvas.
+export async function exportSet(card:InvitationContent,local?:string,crop?:Crop){
+  const {templateId,paletteId,typographyId}=card.appearance;
+  const count=card.ceremonies.length*card.languages.length;
+  if(!count||count>12)throw Error("Use Print all for sets with more than 12 cards.");
+  const width=Math.min(1080,Math.floor(11520/(count*5))*4);
+  const height=width*1.25;
+  const poster=document.createElement("canvas");
+  poster.width=width;poster.height=count*height;
+  const ctx=poster.getContext("2d");
+  if(!ctx)throw Error("Use Print all to save this set.");
+  const page=document.createElement("canvas");
+  const photo=await artwork(templateId,local);
+  await document.fonts.ready;
+  let row=0;
+  for(let i=0;i<card.ceremonies.length;i++){
+    for(const lang of card.languages){
+      if(!card.names[lang]?.trim())throw Error(lang==="ta"?"Add a Tamil headline for the second version.":"Add an English headline for this version.");
+      const errors=draw(page,templateId,colors(templateId,paletteId),linesOf(card,lang,i),width,photo,crop,typographyId);
+      if(errors.length)throw Error("Event "+(i+1)+" ("+lang+") — shorten "+errors.join(", "));
+      ctx.drawImage(page,0,row++*height);
+    }
+  }
+  const blob=await new Promise<Blob|null>(done=>poster.toBlob(done,"image/png"));
+  if(!blob)throw Error("Use Print all to save this set.");
+  const url=URL.createObjectURL(blob),name="invitation-set.png";
+  const a=document.createElement("a");
+  a.href=url;a.download=name;document.body.append(a);
+  try{a.click()}finally{a.remove()}
+  return {url,name,blob};
+}

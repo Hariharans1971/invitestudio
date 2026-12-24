@@ -2,7 +2,7 @@
 .seal-stage[data-ink=teal]{--is-seal:#08504b;--is-mid:#187971;--is-shadow:#032521}
 .seal-stage[data-ink=blue]{--is-seal:#1f3454;--is-mid:#43688d;--is-shadow:#0c152c}
 .seal-back,.seal-front,.seal-top{position:absolute;inset:18% 11% 16%;border-radius:5px}
-.seal-aura{position:absolute;inset:25% 11% 12%;box-shadow:0 32px 42px #42142748;border-radius:20px}
+.seal-aura{position:absolute;inset:25% 11% 16%;box-shadow:0 32px 42px #42142748;border-radius:20px}
 .seal-back{background:linear-gradient(170deg,var(--is-shadow),var(--is-seal) 70%);overflow:hidden}
 .seal-back:before{content:"";position:absolute;inset:5%;background:repeating-linear-gradient(45deg,transparent 0 7px,#fbd3aa3b 7px 8px),repeating-linear-gradient(-45deg,transparent 0 7px,#fbd3aa3b 7px 8px);border:1px solid var(--is-rim)}
 .seal-front{z-index:3;overflow:hidden;pointer-events:none}

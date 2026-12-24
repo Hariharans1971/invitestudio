@@ -32,7 +32,7 @@ export function GuestInvitationClient() {
   const [pwError, setPwError] = useState<string | null>(null);
   const [lang, setLang] = useState<"en" | "ta">("en");
   const [letter,setLetter]=useState(false);
-  const [palace,setPalace]=useState(false);
+  const [palace,setPalace]=useState<"palace"|"dusk"|null>(null);
   const [opened, setOpened] = useState(false);
   const [watch,setWatch]=useState(false);
   const [origin,setOrigin]=useState("");
@@ -46,9 +46,9 @@ export function GuestInvitationClient() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const view=new URLSearchParams(window.location.search).get("view");
     setOrigin(window.location.origin);
-    if(reduced||view==="card"||view==="video"||view==="palace"||view==="envelope")setOpened(true);
+    if(reduced||view==="card"||view==="video"||view==="palace"||view==="dusk"||view==="envelope")setOpened(true);
     if(view==="envelope"&&!reduced)setLetter(true);
-    if(view==="palace"&&!reduced)setPalace(true);
+    if((view==="palace"||view==="dusk")&&!reduced)setPalace(view);
     if(view==="video"&&!reduced)setWatch(true);
     return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -390,5 +390,5 @@ export function GuestInvitationClient() {
       )}
     </div>
   );
-  return palace?<ScrollEntranceDoors guest={content.names[lang]||content.names.en||content.names.ta||""} ta={lang==="ta"}>{invitation}</ScrollEntranceDoors>:invitation;
+  return palace?<ScrollEntranceDoors night={palace==="dusk"} guest={content.names[lang]||content.names.en||content.names.ta||""} ta={lang==="ta"}>{invitation}</ScrollEntranceDoors>:invitation;
 }

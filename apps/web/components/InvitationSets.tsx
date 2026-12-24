@@ -2,6 +2,7 @@
 import {useState,useEffect} from "react";
 import {ArrowRight} from "lucide-react";
 import {useRouter} from "next/navigation";
+import {inTamil,readHeading} from "@/lib/heading";
 import {plans,buildSet} from "@/lib/sets";
 import {writeTransfer} from "@/lib/transfer";
 import {colors} from "@/lib/press";
@@ -10,7 +11,11 @@ import "./sets.css";
 
 export function InvitationSets(){
   const [ready,setReady]=useState(false);
-  useEffect(()=>setReady(true),[]);
+  useEffect(()=>{
+    const heading=readHeading();
+    if(inTamil(heading))tamil(heading);else english(heading);
+    setReady(true);
+  },[]);
   const router=useRouter();
   const [index,choose]=useState(0);
   const [skip,setSkip]=useState<string[]>([]);

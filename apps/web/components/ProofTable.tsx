@@ -8,6 +8,7 @@ import {PressCanvas} from "./card/PressCanvas";
 import {editionIds,occasion} from "@/lib/heritage";
 import {emptyContent} from "./editor/types";
 import {colors,design,styles,linesOf} from "@/lib/press";
+import {inTamil} from "@/lib/heading";
 import {autoTitle} from "@/lib/wording";
 import {writeTransfer} from "@/lib/transfer";
 
@@ -15,8 +16,8 @@ export function ProofTable({cards,initial,close}:{cards:string[];initial:string;
  const router=useRouter();
  const box=useRef<HTMLDialogElement>(null);
  const reduced=useReducedMotion();
- const [en,change]=useState(initial),[ta,tamil]=useState(""),[date,choose]=useState(""),[where,setPlace]=useState("");
- const [script,switchLang]=useState<"en"|"ta">("en");
+ const [en,change]=useState(inTamil(initial)?"":initial),[ta,tamil]=useState(inTamil(initial)?initial:""),[date,choose]=useState(""),[where,setPlace]=useState("");
+ const [script,switchLang]=useState<"en"|"ta">(inTamil(initial)?"ta":"en");
  const [error,say]=useState("");
  useEffect(()=>{
    const el=box.current!;el.showModal();

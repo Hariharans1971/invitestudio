@@ -2,7 +2,7 @@
 import {useEffect,useState,useRef} from "react";
 import {usePathname} from "next/navigation";
 import Link from "next/link";
-import {Menu,X,Heart,UserRound,ChevronDown} from "lucide-react";
+import {Menu,X,UserRound,ChevronDown} from "lucide-react";
 import {AnimatePresence,motion,useReducedMotion} from "motion/react";
 import {useAuth} from "@/providers/AuthProvider";
 
@@ -25,7 +25,7 @@ export function AnimatedHeader(){
   }} onClick={e=>{if((e.target as Element).closest("a"))set("")}}>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <div className="inv-fit">
-      <Link className="inv-brand" href="/"><img alt="" width="39" height="38" src="/mark.svg"/>InviteStudio</Link>
+      <Link className="inv-brand" href="/"><img alt="" width="39" height="38" src="/jade.svg"/>InviteStudio</Link>
       <nav id="house-navigation" aria-label="Main" className={open==="menu"?"is-open":""}>
         {links.map(([href,label])=><Link key={href} href={href} aria-current={path===href?"page":undefined}>{label}</Link>)}
         <Link className="inv-mobile" href="/showcase?saved=1">Saved designs</Link>
@@ -33,7 +33,7 @@ export function AnimatedHeader(){
         {logged?<button className="inv-mobile" onClick={()=>void signOut()}>Sign out</button>:<Link href="/auth?mode=signup" className="inv-mobile">Create account</Link>}
       </nav>
       <div className="inv-actions">
-        <Link href="/showcase?saved=1" aria-label="Saved designs" className="heart-nav"><Heart size={19}/></Link>
+
         {logged?<div className="profile-menu">
           <button aria-label="Account menu" aria-expanded={open==="profile"} onClick={()=>set(open==="profile"?"":"profile")}><UserRound size={18}/><ChevronDown size={14}/></button>
           <AnimatePresence>{open==="profile"&&<motion.div className="inv-dropdown" initial={{opacity:0,y:reduced?0:-10}} animate={{opacity:1,y:0}} exit={{opacity:0}}>
@@ -42,7 +42,7 @@ export function AnimatedHeader(){
             <button onClick={()=>void signOut()}>Sign out</button>
           </motion.div>}</AnimatePresence>
         </div>:<Link className="house-login" href="/auth">Sign in</Link>}
-        <Link className="inv-primary" href={logged?"/dashboard":"/auth?mode=signup"}>{logged?"Dashboard":<>Sign up<span> free</span></>}</Link>
+        <Link className="inv-primary" href={logged?"/dashboard":"/auth?mode=signup"}>{logged?"Dashboard":<>Sign up</>}</Link>
         <button aria-label="Menu" aria-controls="house-navigation" aria-expanded={open==="menu"} onClick={()=>set(open==="menu"?"":"menu")}>{open==="menu"?<X/>:<Menu/>}</button>
       </div>
     </div>

@@ -18,18 +18,18 @@ export function SiteFooter() {
               Invite<span className="text-[var(--is-color-terracotta-600)]">Studio</span>
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[var(--is-color-ink-700)]">
-              Free card downloads - optional live RSVPs
+              Design in English or Tamil. Download for free.
             </p>
           </div>
 
           <nav className="grid grid-cols-2 gap-x-10 gap-y-2.5 text-sm sm:grid-cols-3" aria-label="Footer">
             {[
               { href: "/studio", label: "Free studio" },
-              { href: "/palace", label: "Palace entrance" },
+              { href: "/unbox", label: "Wax seal" },
               { href: "/sets", label: "Card sets" },
               { href: "/planning", label: "Guest planning" },
               { href: "/showcase", label: "Templates" },
-              { href: "/features", label: "Features" },
+              { href: "/story", label: "3D stories" },
               { href: "/how-it-works", label: "How it works" },
               { href: "/pricing", label: "Pricing" },
               { href: "/faq", label: "FAQ" },
@@ -49,8 +49,8 @@ export function SiteFooter() {
         </div>
 
         <div className="rule mt-8 flex flex-col gap-2 pt-5 text-sm text-[var(--is-color-ink-600)] sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} InviteStudio - Razorpay test mode</p>
-          <p>Free PNG &amp; PDF exports - ₹99 interactive publishing</p>
+          <p>© {new Date().getFullYear()} InviteStudio</p>
+          <p>Interactive publishing · ₹99 in test mode</p>
         </div>
       </div>
     </footer>

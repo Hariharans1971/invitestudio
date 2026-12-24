@@ -31,8 +31,16 @@ test("saved template, personal wording, bilingual review and print",async({page}
   await page.getByLabel("Preview & export").selectOption("ta");
   await expect(page.locator(".press-stage canvas")).toHaveAttribute("aria-label",/ராணி/);
   await page.evaluate(()=>{window.print=()=>document.body.dataset.pages=String(document.querySelectorAll("#press-print canvas").length)});
+  await page.locator("summary").filter({hasText:"Download"}).click();
   await page.getByRole("button",{name:"Print all (2 pages)"}).click();
   await expect(page.locator("body")).toHaveAttribute("data-pages","2");
+  await page.locator("summary").filter({hasText:"Download"}).click();
+  const downloading=page.waitForEvent("download");
+  await page.getByRole("button",{name:"All cards in one image"}).click();
+  const {readFile}=await import("node:fs/promises");
+  const image=await readFile(await (await downloading).path());
+  expect(image.readUInt32BE(16)).toBe(1080);
+  expect(image.readUInt32BE(20)).toBe(2700);
   await page.getByRole("button",{name:"Review & share"}).click();
   await expect(page.locator(".maker-message")).toContainText("ராணி & ரவி");
 });
@@ -47,6 +55,7 @@ test("edit directly without clearing a sample and download a free PNG",async({pa
   await page.getByRole("button",{name:"Marigold",exact:true}).click();
   await expect(page.locator(".press-stage canvas")).toHaveAttribute("aria-label",/Studio test/);
   const file=page.waitForEvent("download");
+  await page.locator("summary").filter({hasText:"Download"}).click();
   await page.getByRole("button",{name:"Download PNG"}).click();
   expect((await file).suggestedFilename()).toBe("invitation-1.png");
 });
@@ -101,6 +110,7 @@ test("illustrated story scroll, replay and blank editor",async({page})=>{
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await page.locator('a[href="/studio?template=birthday-03"]').click();
+  await page.locator("summary").filter({hasText:"Preview"}).click();
   await page.getByRole("button",{name:"3D story & video"}).click();
   await expect(page.getByText("Add a headline to export")).toBeVisible();
 });
@@ -118,7 +128,7 @@ test("review points to missing fields and preserves the card",async({page})=>{
   expect(new Set(chips).size).toBe(8);
 });
 
-for (const view of ["card","video","palace","envelope"]) {
+for (const view of ["card","video","palace","dusk","envelope"]) {
   test("published guest link - "+view+" first",async({page})=>{
     await page.emulateMedia({reducedMotion:"no-preference"});
     await page.route("**/api/guest/share-check",route=>route.fulfill({json:{invitation:{
@@ -134,7 +144,8 @@ for (const view of ["card","video","palace","envelope"]) {
       await expect(letter.locator("canvas")).toBeVisible();
       await letter.getByRole("button",{name:"See details & RSVP"}).click();
     }
-    if(view==="palace"){
+    if(view==="palace"||view==="dusk"){
+      await expect(page.locator(".gate-scene")).toHaveAttribute("data-night",String(view==="dusk"));
       await expect(page.locator(".gate-letter h1")).toHaveText("Open house");
       await page.getByRole("button",{name:"Open invitation"}).click();
       await expect(page.locator(".gate-scene")).toBeHidden();
@@ -171,9 +182,11 @@ test("matching bilingual wedding set crosses a year boundary and previews a pala
   await sets.getByLabel("தமிழில் தலைப்பு").fill("சீதா & அருண்");
   await sets.getByRole("checkbox",{name:/Wedding feast/}).uncheck();
   await sets.getByRole("button",{name:"Customise 2 cards"}).click();
+  await page.locator("summary").filter({hasText:"Download"}).click();
   await expect(page.getByRole("button",{name:"Print all (4 pages)"})).toBeVisible();
   await page.getByRole("button",{name:"Schedule",exact:true}).click();
   await expect(page.locator('#studio-controls input[type="date"]').nth(1)).toHaveValue("2029-01-01");
+  await page.locator("summary").filter({hasText:"Preview"}).click();
   await page.getByRole("button",{name:"Palace reveal"}).click();
   const modal=page.getByRole("dialog");
   await expect(modal.locator(".gate-letter h1")).toHaveText("Sita & Arun");
@@ -258,6 +271,27 @@ test("paper ripple travels from live display to editor",async({page})=>{
   await mode.click();
   await expect(mode).toHaveAttribute("aria-pressed","true");
   await page.getByRole("link",{name:"Personalise",exact:true}).click();
+  await page.locator("summary").filter({hasText:"Preview"}).click();
   await page.getByRole("button",{name:"3D story & video"}).click();
   await expect(page.getByLabel("Story animation")).toHaveValue("ripple");
+});
+
+test("night doors, daylight, gallery and a Tamil headline from home to the editor",async({page})=>{
+  await page.goto("/");
+  const scene=page.locator(".gate-scene");
+  await expect(scene).toHaveAttribute("data-night","true");
+  await page.getByRole("button",{name:"Switch to daylight"}).click();
+  await expect(scene).toHaveAttribute("data-night","false");
+  await page.getByRole("button",{name:"Scroll to open"}).click();
+  await expect(scene).toBeHidden();
+  await page.getByLabel("See your names on the cards").fill("மீரா & ஆரவ்");
+  await expect(page.locator(".inv-print.front canvas")).toHaveAttribute("aria-label",/மீரா/);
+  await page.getByRole("button",{name:"Pause gallery"}).click();
+  await expect(page.getByRole("button",{name:"Play gallery"})).toBeVisible();
+  await page.getByRole("button",{name:"Preview Birthday bear",exact:true}).first().click();
+  const proof=page.getByRole("dialog");
+  await expect(proof.getByLabel("தமிழில் தலைப்பு")).toHaveValue("மீரா & ஆரவ்");
+  await proof.getByRole("button",{name:"Use design"}).click();
+  await expect(page.getByLabel("Card headline — தமிழ்",{exact:true})).toHaveValue("மீரா & ஆரவ்");
+  expect(page.url()).not.toContain(encodeURIComponent("மீரா"));
 });

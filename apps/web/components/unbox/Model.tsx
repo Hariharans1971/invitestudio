@@ -51,20 +51,25 @@ export function Model({src,place,back}:{src:string;place:string;back:boolean}){
    }
    function center(){pointerX=pointerY=0}
    parent.addEventListener("pointermove",move);parent.addEventListener("pointerleave",center);
+   let last=0,visible=true;
+   const viewport=new IntersectionObserver(([e])=>{visible=!!e?.isIntersecting});
+   viewport.observe(parent);
    function tick(time:number){
      if(disposed)return;
      frame=requestAnimationFrame(tick);
-     if(!ready)return;
+     if(!ready||!visible)return;
+     const delta=Math.min(time-last,65);last=time;
+     const blend=1-Math.exp(-delta*.006);
      const a=(flip.current?Math.PI:0)+pointerX*.72+Math.sin(time/1300)*.085;
-     paper.rotation.y+=(a-paper.rotation.y)*.095;
-     paper.rotation.x+=(-pointerY*.49-paper.rotation.x)*.1;
+     paper.rotation.y+=(a-paper.rotation.y)*blend;
+     paper.rotation.x+=(-pointerY*.49-paper.rotation.x)*blend;
      paper.position.y=.042*Math.sin(time/760);
      renderer.render(scene,camera);
      if(!displayed){el.appendChild(canvas);parent.dataset.rendered="true";displayed=true}
    }
    frame=requestAnimationFrame(tick);
    return ()=>{
-     disposed=true;cancelAnimationFrame(frame);observer.disconnect();
+     disposed=true;cancelAnimationFrame(frame);observer.disconnect();viewport.disconnect();
      parent.removeEventListener("pointermove",move);parent.removeEventListener("pointerleave",center);
      canvas.removeEventListener("webglcontextlost",unavailable);unavailable();
      paper.geometry.dispose();[front,rear,ink,other,edge].forEach(x=>x.dispose());renderer.dispose();

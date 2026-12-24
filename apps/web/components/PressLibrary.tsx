@@ -1,6 +1,7 @@
 "use client";
 import {useState,useEffect} from "react";
 import Link from "next/link";
+import {readHeading} from "@/lib/heading";
 import {ProofTable} from "./ProofTable";
 import {Eye,Columns2,Lamp,GraduationCap,ArrowRight,Search,Heart,LayoutGrid,HeartHandshake,Cake,House,Baby,PartyPopper,Gem,Flower2,PenLine,X,SlidersHorizontal} from "lucide-react";
 import {folios,headlines,phrases} from "@/lib/folio";
@@ -51,6 +52,7 @@ export function Library({home=false,initial="",favorites=false}:{home?:boolean;i
   const [more,expand]=useState(false);
   useEffect(()=>{
     try{
+      const name=readHeading();if(name){change(name);personalise(true)}
       const items=JSON.parse(localStorage.getItem(favoriteKey)||"[]");
       if(Array.isArray(items))save(items.filter(x=>typeof x==="string"));
     }catch{}
@@ -86,7 +88,7 @@ export function Library({home=false,initial="",favorites=false}:{home?:boolean;i
       <span role="status">{shown.length} {shown.length===1?"design":"designs"}</span>
       {(query||filter||onlySaved||medium!=="All styles")&&<button onClick={clear}>Clear filters <X size={15}/></button>}
     </div>}
-    {trying&&<div className="inv-try"><label>Preview your headline on every design<input maxLength={70} autoFocus value={headline} onChange={e=>change(e.target.value)} placeholder="Your names or event title"/></label>
+    {trying&&<div className="inv-try"><label>Preview your headline on every design<input maxLength={70} value={headline} onChange={e=>change(e.target.value)} placeholder="Your names or event title"/></label>
     <p>Choose a design to keep your headline. Sample dates and venues stay here.</p></div>}
     {notice&&<p role="status">{notice}</p>}
     <div className="inv-grid">{shown.slice(0,limit).map(t=>{
@@ -98,7 +100,7 @@ export function Library({home=false,initial="",favorites=false}:{home?:boolean;i
           <Specimen {...t} personal={personal}/><strong>{name}</strong><span>{t.category.replaceAll("-"," ")}{folios.includes(t.id)?" · 3D story":""}</span>
         </Link>
         <button aria-label={(liked?"Unsave ":"Save ")+name} aria-pressed={liked} onClick={()=>favorite(t.id)}><Heart size={18} fill={liked?"currentColor":"none"}/></button>
-        <div className="proof-actions">
+        <div className="proof-actions" data-active={compare.includes(t.id)}>
           <button aria-label={"Preview "+name} onClick={()=>view([t.id])}><Eye size={15}/> Preview</button>
           <button aria-label={"Compare "+name} disabled={compare.length>=3&&!compare.includes(t.id)} aria-pressed={compare.includes(t.id)} onClick={()=>pick(compare.includes(t.id)?compare.filter(item=>item!==t.id):[...compare,t.id])}><Columns2 size={15}/> {compare.includes(t.id)?"Selected":"Compare"}</button>
         </div>

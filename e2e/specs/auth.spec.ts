@@ -92,6 +92,7 @@ test.describe("Phase 2: authentication & route protection", () => {
 test("an anonymous design survives sign-up, saves to the account and can be reopened",async({page})=>{
   await page.goto("/studio?template=wedding-08");
   await page.getByLabel("Card headline — English",{exact:true}).fill("QA wedding");
+  await page.locator("summary").filter({hasText:"Save"}).click();
   await page.getByRole("button",{name:"Sign in & save"}).click();
   await expect(page.getByText(/Your design is waiting/)).toBeVisible();
   await page.getByRole("button",{name:"Sign up",exact:true}).click();

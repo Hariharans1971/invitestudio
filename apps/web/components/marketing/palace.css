@@ -72,5 +72,35 @@ dialog.gate-preview{position:fixed;inset:0;width:100%;max-width:none;height:100d
 .gate-preview .gate-letter button.inv-primary{background:var(--is-wine);color:var(--is-light);border:none}
 .gate-guest .gate-content{opacity:calc(1 - var(--fold));transform:translateY(calc(var(--fold)*80px))}
 .gate-guest .gate-stage{min-height:100svh}
+.gate-guest .gate-path[hidden]{display:none}
 .inv-nav .inv-dropdown{max-height:75svh;overflow:auto}
 @media(prefers-reduced-motion:reduce){.gate-preview .gate-paper>button{display:none}}
+
+.gate-scene{--is-midnight:#021a2a;--is-moon:#fff5da;--is-lamplight:#ffda96}
+.gate-scene[data-night=true]{background:var(--is-midnight);--is-deep:var(--is-moon);--is-cocoa:var(--is-moon);--is-wine:var(--is-lamplight);--is-brass:var(--is-lamplight)}
+.gate-scene[data-night=true] .gate-lake{background:center bottom/max(100%,117svh) 82% no-repeat url(/night.webp);mask-image:linear-gradient(transparent 18%,black 38%)}
+.gate-scene[data-night=true] .gate-wing{filter:brightness(.84) saturate(.9)}
+.gate-scene[data-night=true] .gate-letter{inset-block:0 48%;gap:min(1.85svh,19px)}
+.gate-scene[data-night=true] .gate-letter h1{color:var(--is-moon);text-shadow:0 3px 22px var(--is-midnight)}
+.gate-scene[data-night=true] .gate-letter p{color:var(--is-moon);font-weight:400}
+.gate-scene[data-night=true] .gate-letter .inv-primary{color:var(--is-midnight);background:linear-gradient(115deg,var(--is-lamplight),var(--is-moon),var(--is-lamplight));box-shadow:0 5px 38px #fcbe6d35}
+.gate-scene[data-night=true] .gate-petals i{background:var(--is-lamplight);box-shadow:0 0 10px 2px var(--is-lamplight);width:4px;height:4px;border-radius:50%;animation-direction:reverse;animation-iteration-count:1}
+.gate-scene[data-night=true] .gate-petals i:nth-child(3n){animation-name:glow;top:16%;animation-iteration-count:1}
+@keyframes glow{0%,100%{opacity:0}50%{opacity:1;transform:translate(-20px,65px)}}
+.gate-scene button.gate-sky{position:absolute;right:24.5%;top:3%;display:grid;place-items:center;color:var(--is-cocoa);width:42px;height:42px;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 32%,transparent);opacity:var(--words);z-index:2;transition:background .25s}
+.gate-scene button.gate-sky:hover{background:color-mix(in srgb,currentColor 15%,transparent)}
+.gate-content:focus{outline:0}
+.gate-scene .gate-letter button svg{animation-iteration-count:2}
+@media(orientation:portrait){
+ .gate-scene[data-night=true] .gate-lake{background-size:auto 70%;mask-image:linear-gradient(transparent 30%,black 51%)}
+ .gate-scene[data-night=true] .gate-letter{inset-block:2% 44%}
+ .gate-scene button.gate-sky{right:17%;top:2%;width:37px;height:37px}
+ .gate-scene .gate-wing{width:26svh}
+ .gate-scene .gate-left{left:calc(15vw - 26svh)}
+ .gate-scene .gate-right{right:calc(15vw - 26svh)}
+}
+@media(max-height:650px) and (orientation:landscape){
+ .gate-scene[data-night=true] .gate-ornament{display:none}
+ .gate-scene[data-night=true] .gate-letter h1{font-size:10svh}
+ .gate-scene[data-night=true] .gate-letter .inv-primary{min-height:36px;margin:0}
+}

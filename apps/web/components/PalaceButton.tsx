@@ -10,7 +10,7 @@ export function PalaceButton({card,lang,photo,crop}:{card:InvitationContent;lang
   const [show,toggle]=useState(false);
   return <><button onClick={()=>{toggle(true);dialog.current?.showModal();dialog.current?.scrollTo(0,0)}}>Palace reveal</button>
     <dialog ref={dialog} className="gate-preview" onClose={()=>toggle(false)} aria-label="Palace invitation preview">
-      {show&&<ScrollEntranceDoors guest={card.names[lang]||card.names.en||card.names.ta||""} ta={lang==="ta"} inside>
+      {show&&<ScrollEntranceDoors night guest={card.names[lang]||card.names.en||card.names.ta||""} ta={lang==="ta"} inside>
         <section className="gate-paper">
           <GreetingCard language={lang} localPhoto={photo} crop={crop} content={card} template={null}/>
           <button onClick={()=>dialog.current?.scrollTo({top:0,behavior:"smooth"})}>Replay entrance</button>

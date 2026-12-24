@@ -1,4 +1,4 @@
-export type View="card"|"video"|"palace"|"envelope";
+export type View="card"|"video"|"palace"|"dusk"|"envelope";
 export function invitationUrl(slug:string,view:View,origin:string){
   const base=new URL(origin);
   // Prefer our public alias over a protected deployment-specific preview.
